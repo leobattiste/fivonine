@@ -109,7 +109,6 @@ export default function Header({ locale, viewer }: { locale: Locale; viewer: Vie
           <nav className="drawer-menu" aria-label={d.nav.menu}>
             {viewer ? (
               <>
-                <Link className="drawer-row" href={L("/dashboard")}><span className="r-t">{n.profile}</span></Link>
                 <Link className="drawer-row" href={L("/fundraisers")}><span className="r-t">{m.fundraisers}</span></Link>
                 <Link className="drawer-row" href={L("/impact")}><span><span className="r-t">{m.impact}</span><small>{m.impactSub}</small></span></Link>
                 <Link className="drawer-row" href={L("/notifications")}><span className="r-t">{n.notifications}{viewer.unread > 0 && <span className="count" aria-label={n.unread(viewer.unread)}>{viewer.unread}</span>}</span></Link>
