@@ -90,8 +90,8 @@ async function Profile({ locale, viewer }: { locale: Locale; viewer: Awaited<Ret
         {p.public_profile && <Link className="btn small" href={`/${locale}/u/${viewer.id}`}><Icon name="eye" size={16} />{pf.preview}</Link>}
       </header>
       <div className="manage-grid">
-        <ActionForm action={saveProfile} locale={locale} className="panel">
-          <label className="field"><span>{x.displayName}</span><input className="input" name="display_name" required maxLength={80} defaultValue={p.display_name} /></label>
+        <ActionForm action={saveProfile} locale={locale} className="panel profile-form">
+          <label className="field"><span>{pf.name}</span><input className="input" name="display_name" required maxLength={80} defaultValue={p.display_name} /></label>
           <AvatarInput locale={locale} initial={p.avatar_path} name={p.display_name} />
           <BioField locale={locale} label={x.bio} defaultValue={p.bio} />
           <ProfileLocation locale={locale} country={p.country_code ?? null} department={p.department} city={p.city} />
@@ -115,14 +115,6 @@ async function Profile({ locale, viewer }: { locale: Locale; viewer: Awaited<Ret
             <h2>{ac.privacy}</h2>
             <input type="hidden" name="profile_visibility" value="1" />
             {toggle("public_profile", ac.profilePublic, pf.privacyHint.public, p.public_profile)}
-            {toggle("show_bio", ac.bioPublic, pf.privacyHint.bio, p.show_bio)}
-            {toggle("show_location", ac.locationPublic, pf.privacyHint.loc, p.show_location)}
-            <p className="small muted">{ac.privacyHint}</p>
-          </div>
-          <div className="stack tight account-info">
-            <span className="small muted">{pf.email}</span>
-            <strong>{viewer.email}</strong>
-            <span className="small muted">{pf.emailHint} <Link href={`/${locale}/dashboard?tab=settings`}>{pf.emailLink}</Link></span>
           </div>
           <div><Submit>{d.common.save}</Submit></div>
         </ActionForm>

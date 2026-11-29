@@ -7,7 +7,6 @@ export const SOCIALS: { key: Exclude<SocialKey, "other">; label: string; icon: I
   { key: "tiktok", label: "TikTok", icon: "tiktok", url: (u) => `https://www.tiktok.com/@${u}`, hint: "yourname" },
   { key: "youtube", label: "YouTube", icon: "youtube", url: (u) => `https://www.youtube.com/@${u}`, hint: "yourchannel" },
   { key: "x", label: "X", icon: "x_twitter", url: (u) => `https://x.com/${u}`, hint: "yourname" },
-  { key: "linkedin", label: "LinkedIn", icon: "linkedin", url: (u) => `https://www.linkedin.com/in/${u}`, hint: "yourname" },
 ];
 const NAME = /^[A-Za-z0-9._-]{1,60}$/;
 /** Accepts "@name", "name" or a pasted profile link and returns the bare username, or "" if unusable. */

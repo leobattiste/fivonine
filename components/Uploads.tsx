@@ -77,7 +77,7 @@ export function AvatarInput({ locale, initial, name = "" }: { locale: Locale; in
       <span>{d.dash.photo}</span>
       <input type="hidden" name="avatar_path" value={path} />
       <div className="avatar-edit">
-        <Avatar name={name || "?"} path={path} size={72} />
+        <Avatar name={name || "?"} path={path} size={96} />
         <div className="row tight">
           <label className="btn small" style={{ cursor: "pointer" }}>
             <input type="file" accept="image/*" disabled={busy} className="visually-hidden-input" onChange={async (e) => {

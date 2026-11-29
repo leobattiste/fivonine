@@ -406,7 +406,7 @@ dialog::backdrop { background: rgba(17,17,17, .45); }
 .fcard .badges { position: absolute; z-index: 2; left: 10px; top: 10px; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
 .fcard .badges .tag { background: var(--white); padding: 4px 9px; border-radius: 16px; }
 .fcard .badges .tag.solid { background: var(--green); }
-.avatar { display: inline-grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 999px; background: var(--green); color: var(--white); font-size: var(--text-tiny); font-weight: 400; object-fit: cover; }
+.avatar { display: inline-grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: min(16px, 22%); background: var(--green); color: var(--white); font-size: var(--text-tiny); font-weight: 400; object-fit: cover; }
 
 /* ---------- Explore ---------- */
 .explore-head { display: grid; gap: 16px; padding-top: 8px; }
@@ -848,7 +848,7 @@ details > summary.btn { min-height: var(--h); height: var(--h); }
    Cards, photos, modals and panels use a 16px radius; the full-screen drawer stays square. */
 .btn, .input, select.input, .searchbar, .chip, .tag.solid, .tag.line, .status, .main-nav a, .section-tabs a, .tabs, .tabs button, .tabs a,
 .lang select, .filterbar select, .toolbar select, .toolbar .searchbar, .choice, .cause-link, .method-cloud li, .toc a, .side-nav a,
-.pop a, .pop button, .bulkbar .input, .skip, .story-toolbar .tool, .fcard .go, .person .avatar { border-radius: var(--pill); }
+.pop a, .pop button, .bulkbar .input, .skip, .story-toolbar .tool, .fcard .go { border-radius: var(--pill); }
 .input:not(textarea) { padding-inline: 20px; }
 select.input { background-position: right 20px center; padding-right: 48px; }
 textarea.input { border-radius: var(--r); padding: 14px 18px; }
@@ -1285,3 +1285,6 @@ textarea.input { border-radius: var(--r); padding: 14px 18px; }
 .social-links a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; min-width: 44px; justify-content: center; padding: 0 12px; border: 1.5px solid var(--sage); border-radius: 999px; text-decoration: none; color: var(--ink); }
 .social-links a:hover { border-color: var(--green); }
 @media (max-width: 699px) { .side-nav { flex-wrap: wrap; overflow-x: visible; } .side-nav a { padding: 0 14px; } }
+
+/* Profile editor: field titles match section titles */
+.profile-form .field > span:first-child, .profile-form .field > legend { font-size: var(--text-heading); font-weight: 650; letter-spacing: -0.025em; line-height: 1.1; color: var(--ink); }
