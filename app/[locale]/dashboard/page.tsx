@@ -8,17 +8,15 @@ import AccountSettings from "@/components/AccountSettings";
 import { accountCopy } from "@/lib/account-copy";
 import { FundraiserCard } from "@/components/Campaign";
 import { AvatarInput } from "@/components/Uploads";
-import { markNotificationsRead, saveProfile } from "@/app/actions";
+import { saveProfile } from "@/app/actions";
 import { db } from "@/lib/supabase/server";
 import { requireViewer } from "@/lib/auth";
 import { followUp } from "@/lib/dict/follow-up";
-import { fmtMoney } from "@/lib/format";
-import { getCategories, mySupport, getThreads, myBookmarks, myNotifications, unreadCount } from "@/lib/data";
+import { getCategories, getThreads, myBookmarks } from "@/lib/data";
 import { DEPARTMENTS } from "@/lib/constants";
-import { fmtDate } from "@/lib/format";
 import { isLocale, t, type Locale } from "@/lib/i18n";
 export const metadata: Metadata = { robots: { index: false } };
-const TABS = ["profile", "campaigns", "support", "saved", "messages", "notifications", "settings"] as const;
+const TABS = ["profile", "saved", "messages", "settings"] as const;
 
 export default async function Dashboard({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ tab?: string }> }) {
   const { locale } = await params;
@@ -26,18 +24,17 @@ export default async function Dashboard({ params, searchParams }: { params: Prom
   const viewer = await requireViewer(locale, `/${locale}/dashboard`);
   const d = t(locale), sp = await searchParams;
   if (sp.tab === "campaigns") redirect(`/${locale}/fundraisers`);
+  if (sp.tab === "support") redirect(`/${locale}/impact`);
+  if (sp.tab === "notifications") redirect(`/${locale}/notifications`);
   const tab = (TABS as readonly string[]).includes(sp.tab ?? "") ? (sp.tab as (typeof TABS)[number]) : "profile";
-  const unread = await unreadCount(viewer.id);
   return (
     <div className="wrap page">
       <div className="dash-shell">
-        <DashNav locale={locale} tab={tab} unread={unread} />
+        <DashNav locale={locale} tab={tab} />
         <div className="stack" style={{ gap: 28, minWidth: 0 }}>
           {viewer.profile.banned && <p className="notice err"><Icon name="lock" size={18} />{d.dash.restricted}</p>}
-          {tab === "support" && <MySupportTab locale={locale} viewerId={viewer.id} />}
           {tab === "messages" && <MessagesTab locale={locale} />}
           {tab === "saved" && <Saved locale={locale} viewerId={viewer.id} />}
-          {tab === "notifications" && <Notifications locale={locale} viewerId={viewer.id} />}
           {tab === "profile" && <Profile locale={locale} viewer={viewer} />}
           {tab === "settings" && <Settings locale={locale} viewer={viewer} />}
         </div>
@@ -68,35 +65,6 @@ async function MessagesTab({ locale }: { locale: Locale }) {
     </>
   );
 }
-async function MySupportTab({ locale, viewerId }: { locale: Locale; viewerId: string }) {
-  const fu = followUp[locale], items = await mySupport(viewerId);
-  return (
-    <>
-      <header className="stack tight"><h1>{fu.mine.title}</h1><p className="muted measure">{fu.mine.intro}</p></header>
-      {!items.length ? <div className="empty"><span className="icon-box"><Icon name="heart" size={24} /></span><p>{fu.mine.empty}</p><Link className="btn" href={`/${locale}/explore`}>{fu.mine.find}</Link></div> : (
-        <ul className="list">
-          {items.map((k) => (
-            <li key={k.id}>
-              <div className="stack tight" style={{ flex: "1 1 280px" }}>
-                <strong>{fmtMoney(k.amount, k.currency, locale)} <span className="muted small">· {fmtDate(k.created_at, locale)}</span></strong>
-                {k.campaign && ["live", "completed"].includes(k.campaign.status) ? <Link href={`/${locale}/campaigns/${k.campaign.slug}`}>{k.campaign.title}</Link> : <span className="small muted">{fu.mine.gone}</span>}
-                {(k.reference || k.sent_on || k.sender_phone || k.receipt_url) && (
-                  <dl className="transfer-facts">
-                    {k.reference && <div><dt>{fu.send.ref}</dt><dd><code>{k.reference}</code></dd></div>}
-                    {k.sent_on && <div><dt>{fu.send.date}</dt><dd>{fmtDate(k.sent_on, locale)}</dd></div>}
-                    {k.sender_phone && <div><dt>{fu.send.phone}</dt><dd>{k.sender_phone}</dd></div>}
-                    {k.receipt_url && <div><dt>{fu.send.receipt}</dt><dd><a href={k.receipt_url} target="_blank" rel="noopener noreferrer">{fu.send.view}</a></dd></div>}
-                  </dl>
-                )}
-                <span className="xs muted">{k.received_at ? fu.mine.confirmed(fmtDate(k.received_at, locale)) : fu.mine.waiting}</span>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-    </>
-  );
-}
 async function Saved({ locale, viewerId }: { locale: Locale; viewerId: string }) {
   const d = t(locale);
   const [items, cats] = await Promise.all([myBookmarks(viewerId), getCategories(true)]);
@@ -105,34 +73,6 @@ async function Saved({ locale, viewerId }: { locale: Locale; viewerId: string })
       <h1>{d.x.nav.saved}</h1>
       {!items.length ? <div className="empty"><span className="icon-box"><Icon name="bookmark" size={24} /></span><p>{d.dash.noSaved}</p><Link className="btn" href={`/${locale}/explore`}>{d.x.nav.explore}</Link></div>
         : <div className="grid-cards">{items.map((c) => <FundraiserCard key={c.id} c={c} locale={locale} cats={cats} />)}</div>}
-    </>
-  );
-}
-async function Notifications({ locale, viewerId }: { locale: Locale; viewerId: string }) {
-  const d = t(locale), items = await myNotifications(viewerId);
-  const text = d.notif as Record<string, (title: string) => string>;
-  return (
-    <>
-      <header className="row spread"><h1>{d.x.nav.notifications}</h1>
-        {items.some((n) => !n.read_at) && <form action={markNotificationsRead}><input type="hidden" name="locale" value={locale} /><button className="btn small"><Icon name="done" size={16} />{d.dash.markRead}</button></form>}
-      </header>
-      {!items.length ? <div className="empty"><span className="icon-box"><Icon name="bell" size={24} /></span><p>{d.dash.noNotifications}</p></div> : (
-        <ul className="list">
-          {items.map((n) => {
-            const toManage = ["campaign_needs_changes", "campaign_rejected", "campaign_suspended", "campaign_live", "new_contribution", "vouch_approved", "changes_needed", "changes_approved"].includes(n.kind);
-            const href = n.kind === "message" && n.campaign_id ? `/${locale}/dashboard/messages/${n.campaign_id}${n.payload.with ? `?with=${n.payload.with}` : ""}` : n.kind === "appeal_accepted" || n.kind === "appeal_declined" ? `/${locale}/dashboard?tab=settings#appeals` : n.kind.startsWith("admin_") ? `/${locale}/admin` : n.campaign_id && toManage ? `/${locale}/dashboard/campaigns/${n.campaign_id}` : n.payload.slug ? `/${locale}/campaigns/${n.payload.slug}` : `/${locale}/dashboard`;
-            return (
-              <li key={n.id} className={n.read_at ? "" : "unread"}>
-                <div className="stack tight" style={{ flex: "1 1 300px" }}>
-                  <Link href={href}>{text[n.kind]?.(n.payload.title ?? "") ?? n.kind}</Link>
-                  {n.payload.note && <p className="small muted" style={{ fontWeight: 400 }}>{n.payload.note}</p>}
-                </div>
-                <time className="xs muted" dateTime={n.created_at}>{fmtDate(n.created_at, locale)}</time>
-              </li>
-            );
-          })}
-        </ul>
-      )}
     </>
   );
 }
