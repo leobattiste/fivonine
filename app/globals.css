@@ -1257,3 +1257,11 @@ textarea.input { border-radius: var(--r); padding: 14px 18px; }
   .f-li .f-row .thumbnail { width: 88px; border-radius: 12px; }
   .f-li .f-row > .feedback, .f-li .f-row > .row { grid-column: 1 / -1; }
 }
+.fl-facts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--text-body); font-weight: 600; }
+.fl-facts li { white-space: nowrap; }
+.f-li .thumbnail .credit-over { display: none; }
+@media (max-width: 699px) {
+  .f-li .f-row { grid-template-columns: 1fr; }
+  .f-li .f-row .thumbnail { width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; }
+  .f-li .f-row > .row { justify-content: space-between !important; }
+}
