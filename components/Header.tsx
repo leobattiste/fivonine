@@ -46,9 +46,9 @@ export default function Header({ locale, viewer }: { locale: Locale; viewer: Vie
     <>
       {includeProfile && <Link href={L("/dashboard")}><Icon name="userCircle" size={18} />{n.profile}</Link>}
       <Link href={L("/fundraisers")}><Icon name="hand" size={18} />{n.fundraisers}</Link>
-      <Link href={L("/dashboard/impact")}><Icon name="heart" size={18} />{followUp[locale].mine.tab}</Link>
+      <Link href={L("/impact")}><Icon name="heart" size={18} />{followUp[locale].mine.tab}</Link>
       <Link href={L("/dashboard?tab=saved")}><Icon name="bookmark" size={18} />{n.saved}</Link>
-      <Link href={L("/dashboard?tab=notifications")}><Icon name="bell" size={18} />{n.notifications}{viewer.unread > 0 && <span className="count" aria-label={n.unread(viewer.unread)}>{viewer.unread}</span>}</Link>
+      <Link href={L("/notifications")}><Icon name="bell" size={18} />{n.notifications}{viewer.unread > 0 && <span className="count" aria-label={n.unread(viewer.unread)}>{viewer.unread}</span>}</Link>
       <Link href={L("/dashboard?tab=settings")}><Icon name="settings" size={18} />{n.settings}</Link>
       {viewer.admin && <Link href={L("/admin")}><Icon name="settings" size={18} />{n.admin}</Link>}
       <hr />
@@ -111,8 +111,8 @@ export default function Header({ locale, viewer }: { locale: Locale; viewer: Vie
               <>
                 <Link className="drawer-row" href={L("/dashboard")}><span className="r-t">{n.profile}</span></Link>
                 <Link className="drawer-row" href={L("/fundraisers")}><span className="r-t">{m.fundraisers}</span></Link>
-                <Link className="drawer-row" href={L("/dashboard?tab=support")}><span><span className="r-t">{m.impact}</span><small>{m.impactSub}</small></span></Link>
-                <Link className="drawer-row" href={L("/dashboard?tab=notifications")}><span className="r-t">{n.notifications}{viewer.unread > 0 && <span className="count" aria-label={n.unread(viewer.unread)}>{viewer.unread}</span>}</span></Link>
+                <Link className="drawer-row" href={L("/impact")}><span><span className="r-t">{m.impact}</span><small>{m.impactSub}</small></span></Link>
+                <Link className="drawer-row" href={L("/notifications")}><span className="r-t">{n.notifications}{viewer.unread > 0 && <span className="count" aria-label={n.unread(viewer.unread)}>{viewer.unread}</span>}</span></Link>
                 <Link className="drawer-row" href={L("/dashboard?tab=settings")}><span className="r-t">{n.settings}</span></Link>
                 {viewer.admin && <Link className="drawer-row" href={L("/admin")}><span className="r-t">{n.admin}</span></Link>}
               </>

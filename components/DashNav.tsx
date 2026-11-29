@@ -4,7 +4,7 @@ import Link from "next/link";
 import Icon, { type IconName } from "./Icon";
 import { t, type Locale } from "@/lib/i18n";
 import { followUp } from "@/lib/dict/follow-up";
-export default function DashNav({ locale, tab, unread }: { locale: Locale; tab: string; unread: number }) {
+export default function DashNav({ locale, tab }: { locale: Locale; tab: string }) {
   const n = t(locale).x.nav;
   const navRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -20,11 +20,11 @@ export default function DashNav({ locale, tab, unread }: { locale: Locale; tab: 
       nav.scrollLeft += activeRect.right - navRect.right + margin;
     }
   }, [tab]);
-  const items: [string, string, IconName, number?][] = [["profile", n.profile, "userCircle"], ["support", followUp[locale].mine.tab, "heart"], ["saved", n.saved, "bookmark"], ["messages", followUp[locale].msg.tab, "mail"], ["notifications", n.notifications, "bell", unread], ["settings", n.settings, "settings"]];
+  const items: [string, string, IconName][] = [["profile", n.profile, "userCircle"], ["saved", n.saved, "bookmark"], ["messages", followUp[locale].msg.tab, "mail"], ["settings", n.settings, "settings"]];
   return (
     <nav ref={navRef} className="side-nav" aria-label={n.account}>
-      {items.map(([k, label, icon, count]) => (
-        <Link key={k} href={`/${locale}/dashboard${k === "profile" ? "" : `?tab=${k}`}`} aria-current={tab === k ? "page" : undefined}><Icon name={icon} size={18} />{label}{count ? <span className="count">{count}</span> : null}</Link>
+      {items.map(([k, label, icon]) => (
+        <Link key={k} href={`/${locale}/dashboard${k === "profile" ? "" : `?tab=${k}`}`} aria-current={tab === k ? "page" : undefined}><Icon name={icon} size={18} />{label}</Link>
       ))}
     </nav>
   );

@@ -9,7 +9,7 @@ function pathFor(job: EmailJob) {
   if (job.kind.startsWith("admin_")) return "admin";
   if (job.kind.startsWith("appeal_")) return "dashboard?tab=profile#appeals";
   if (job.kind === "message") return "dashboard?tab=messages";
-  if (job.kind === "support_confirmed") return "dashboard?tab=support";
+  if (job.kind === "support_confirmed") return "impact";
   if (["campaign_needs_changes", "campaign_rejected", "campaign_suspended", "new_contribution"].includes(job.kind) || !job.payload.slug) return "dashboard";
   return `campaigns/${job.payload.slug}`;
 }
