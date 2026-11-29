@@ -25,7 +25,7 @@ export default async function Dashboard({ params, searchParams }: { params: Prom
   if (!isLocale(locale)) notFound();
   const viewer = await requireViewer(locale, `/${locale}/dashboard`);
   const d = t(locale), sp = await searchParams;
-  if (sp.tab === "campaigns") redirect(`/${locale}/dashboard/fundraisers`);
+  if (sp.tab === "campaigns") redirect(`/${locale}/fundraisers`);
   const tab = (TABS as readonly string[]).includes(sp.tab ?? "") ? (sp.tab as (typeof TABS)[number]) : "profile";
   const unread = await unreadCount(viewer.id);
   return (
