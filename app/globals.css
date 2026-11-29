@@ -272,7 +272,7 @@ dialog::backdrop { background: rgba(17,17,17, .45); }
 .drawer-menu { display: flex; flex-direction: column; }
 .drawer-menu a, .drawer-menu button { text-decoration: none; color: inherit; }
 .drawer-profile { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; color: var(--muted, #6b6b6b); font-size: var(--text-body); }
-.drawer-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 72px; padding: 14px 0; }
+.drawer-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 18px 0; }
 .drawer-row .r-t { display: inline-flex; align-items: center; gap: 10px; font-size: clamp(22px, 6.4vw, 28px); letter-spacing: -0.03em; line-height: 1.15; }
 .drawer-row small { display: block; margin-top: 4px; font-size: var(--text-body); line-height: 1.35; color: var(--muted, #6b6b6b); }
 .drawer-row > svg { flex: none; }
