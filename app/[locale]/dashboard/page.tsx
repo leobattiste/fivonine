@@ -1,24 +1,22 @@
 import type { Metadata } from "next";
-import { formText } from "@/lib/dict/form";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Icon from "@/components/Icon";
 import ActionForm, { Submit } from "@/components/ActionForm";
 import DashNav from "@/components/DashNav";
 import AccountSettings from "@/components/AccountSettings";
 import { accountCopy } from "@/lib/account-copy";
-import { Cover, FundraiserCard, StatusPill } from "@/components/Campaign";
+import { FundraiserCard } from "@/components/Campaign";
 import { AvatarInput } from "@/components/Uploads";
 import { markNotificationsRead, saveProfile } from "@/app/actions";
 import { db } from "@/lib/supabase/server";
 import { requireViewer } from "@/lib/auth";
 import { followUp } from "@/lib/dict/follow-up";
 import { fmtMoney } from "@/lib/format";
-import { getCategories, mySupport, getThreads, myBookmarks, myCampaigns, myChanges, myNotifications, reviewNotes, unreadCount } from "@/lib/data";
+import { getCategories, mySupport, getThreads, myBookmarks, myNotifications, unreadCount } from "@/lib/data";
 import { DEPARTMENTS } from "@/lib/constants";
 import { fmtDate } from "@/lib/format";
 import { isLocale, t, type Locale } from "@/lib/i18n";
-import type { Campaign, Status } from "@/lib/types";
 export const metadata: Metadata = { robots: { index: false } };
 const TABS = ["profile", "campaigns", "support", "saved", "messages", "notifications", "settings"] as const;
 
@@ -27,6 +25,7 @@ export default async function Dashboard({ params, searchParams }: { params: Prom
   if (!isLocale(locale)) notFound();
   const viewer = await requireViewer(locale, `/${locale}/dashboard`);
   const d = t(locale), sp = await searchParams;
+  if (sp.tab === "campaigns") redirect(`/${locale}/dashboard/fundraisers`);
   const tab = (TABS as readonly string[]).includes(sp.tab ?? "") ? (sp.tab as (typeof TABS)[number]) : "profile";
   const unread = await unreadCount(viewer.id);
   return (
@@ -35,7 +34,6 @@ export default async function Dashboard({ params, searchParams }: { params: Prom
         <DashNav locale={locale} tab={tab} unread={unread} />
         <div className="stack" style={{ gap: 28, minWidth: 0 }}>
           {viewer.profile.banned && <p className="notice err"><Icon name="lock" size={18} />{d.dash.restricted}</p>}
-          {tab === "campaigns" && <Overview locale={locale} viewerId={viewer.id} />}
           {tab === "support" && <MySupportTab locale={locale} viewerId={viewer.id} />}
           {tab === "messages" && <MessagesTab locale={locale} />}
           {tab === "saved" && <Saved locale={locale} viewerId={viewer.id} />}
@@ -48,58 +46,6 @@ export default async function Dashboard({ params, searchParams }: { params: Prom
   );
 }
 
-const ATTN: Status[] = ["needs_changes", "draft", "rejected", "suspended"];
-async function Overview({ locale, viewerId }: { locale: Locale; viewerId: string }) {
-  const d = t(locale), x = d.x.dash, L = (p: string) => `/${locale}${p}`;
-  const [items, changes] = await Promise.all([myCampaigns(viewerId), myChanges(viewerId)]);
-  const notes = await reviewNotes(items.map((c) => c.id));
-  const changeOf = new Map(changes.map((c) => [c.campaign_id, c]));
-  const attention = items.filter((c) => ATTN.includes(c.status) || changeOf.get(c.id)?.status === "needs_changes");
-  const rest = items.filter((c) => !attention.includes(c));
-  const row = (c: Campaign) => {
-    const ch = changeOf.get(c.id);
-    const note = ch?.status === "needs_changes" ? ch.review_note : ["needs_changes", "rejected", "suspended"].includes(c.status) ? notes[c.id] : null;
-    const manage = L(`/dashboard/campaigns/${c.id}`);
-    const primary = c.status === "draft" || c.status === "needs_changes" || ch?.status === "needs_changes" ? L(`/dashboard/campaigns/${c.id}/edit`) : c.status === "live" ? `${manage}#update` : c.status === "completed" || c.status === "closed" ? L(`/campaigns/${c.slug}`) : manage;
-    const label = ch?.status === "needs_changes" ? x.action.needs_changes : x.action[c.status];
-    return (
-      <li key={c.id} className={`f-row ${note ? "has-feedback attn" : ""}`}>
-        <Cover c={c} className="thumbnail" sizes="150px" />
-        <div className="stack tight" style={{ minWidth: 0 }}>
-          <div className="row tight"><StatusPill status={c.status} locale={locale} />{ch && <span className="tag line">{ch.status === "pending" ? x.changesPending : x.changesNeeded}</span>}</div>
-          <h3><Link href={manage}>{c.title || formText[locale].intro.untitled}</Link></h3>
-          <p className="explain">{ch?.status === "pending" ? x.changesPendingBody : x.explain[c.status]}</p>
-          <p className="xs muted">{x.updatedOn} {fmtDate(c.updated_at, locale)}</p>
-        </div>
-        {note && <div className="feedback"><strong>{x.feedback}</strong>{note}</div>}
-        <div className="row" style={{ justifyContent: "flex-end" }}>
-          <Link className={`btn small ${ATTN.includes(c.status) || ch?.status === "needs_changes" ? "primary" : ""}`} href={primary}>{label}</Link>
-          <Link className="btn small quiet icon-only" href={manage} aria-label={`${d.dash.manage}: ${c.title || formText[locale].intro.untitled}`}><Icon name="more" size={18} /></Link>
-        </div>
-      </li>
-    );
-  };
-  return (
-    <>
-      <header className="row spread end">
-        <div className="stack tight"><h1>{d.x.nav.fundraisers}</h1></div>
-        <Link className="btn primary" href={L("/create")}><Icon name="plus" size={18} />{d.x.nav.share}</Link>
-      </header>
-      {!items.length ? (
-        <div className="empty">
-          <span className="icon-box"><Icon name="hand" size={26} /></span>
-          <h2>{x.none}</h2><p>{x.noneBody}</p>
-          <div className="row"><Link className="btn primary" href={L("/create")}><Icon name="plus" size={18} />{d.x.nav.share}</Link><Link className="btn quiet" href={L("/resources")}>{d.x.home.organizerLink}</Link></div>
-        </div>
-      ) : (
-        <>
-          {attention.length > 0 && <section className="stack" aria-labelledby="attn"><h2 id="attn">{x.attention}</h2><ul className="f-rows">{attention.map(row)}</ul></section>}
-          {rest.length > 0 && <section className="stack" aria-labelledby="all"><h2 id="all">{x.all}</h2><ul className="f-rows">{rest.map(row)}</ul></section>}
-        </>
-      )}
-    </>
-  );
-}
 async function MessagesTab({ locale }: { locale: Locale }) {
   const m = followUp[locale].msg, items = await getThreads();
   const fmt = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });

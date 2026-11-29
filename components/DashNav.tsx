@@ -24,7 +24,7 @@ export default function DashNav({ locale, tab, unread }: { locale: Locale; tab: 
   return (
     <nav ref={navRef} className="side-nav" aria-label={n.account}>
       {items.map(([k, label, icon, count]) => (
-        <Link key={k} href={`/${locale}/dashboard${k === "profile" ? "" : `?tab=${k}`}`} aria-current={tab === k ? "page" : undefined}><Icon name={icon} size={18} />{label}{count ? <span className="count">{count}</span> : null}</Link>
+        <Link key={k} href={k === "campaigns" ? `/${locale}/dashboard/fundraisers` : `/${locale}/dashboard${k === "profile" ? "" : `?tab=${k}`}`} aria-current={tab === k ? "page" : undefined}><Icon name={icon} size={18} />{label}{count ? <span className="count">{count}</span> : null}</Link>
       ))}
     </nav>
   );

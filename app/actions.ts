@@ -480,7 +480,7 @@ export async function deleteCampaign(f: FormData) {
   if (!sb || !user || !UUID.test(id)) return;
   await sb.from("campaigns").delete().eq("id", id).eq("owner_id", user.id);
   revalidatePath(`/${locale}/dashboard`);
-  redirect(`/${locale}/dashboard?tab=campaigns`);
+  redirect(`/${locale}/dashboard/fundraisers`);
 }
 export async function postUpdate(_: ActionResult, f: FormData): Promise<ActionResult> {
   const { locale, d, sb, user } = await ctx(f);

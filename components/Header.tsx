@@ -7,11 +7,8 @@ import Icon from "./Icon";
 import { Wordmark } from "./Brand";
 import { LOCALE_COOKIE, localeNames, locales, localizedPath, t, type Locale } from "@/lib/i18n";
 import { signOut } from "@/app/actions";
-import { mediaUrl } from "@/lib/format";
-import SafeImg from "./SafeImg";
-import { DRAFT_STEPS } from "@/lib/draft-progress";
 
-type Viewer = { name: string; admin: boolean; unread: number; avatar: string | null; mine: { id: string; title: string; status: string; cover: string | null; step: number | null }[] };
+type Viewer = { name: string; admin: boolean; unread: number; avatar: string | null };
 
 export default function Header({ locale, viewer }: { locale: Locale; viewer: Viewer | null }) {
   const d = t(locale), n = d.x.nav, m = followUp[locale].menu, path = usePathname();
@@ -48,7 +45,7 @@ export default function Header({ locale, viewer }: { locale: Locale; viewer: Vie
   const accountItems = (includeProfile: boolean) => viewer && (
     <>
       {includeProfile && <Link href={L("/dashboard")}><Icon name="userCircle" size={18} />{n.profile}</Link>}
-      <Link href={L("/dashboard?tab=campaigns")}><Icon name="hand" size={18} />{n.fundraisers}</Link>
+      <Link href={L("/dashboard/fundraisers")}><Icon name="hand" size={18} />{n.fundraisers}</Link>
       <Link href={L("/dashboard/impact")}><Icon name="heart" size={18} />{followUp[locale].mine.tab}</Link>
       <Link href={L("/dashboard?tab=saved")}><Icon name="bookmark" size={18} />{n.saved}</Link>
       <Link href={L("/dashboard?tab=notifications")}><Icon name="bell" size={18} />{n.notifications}{viewer.unread > 0 && <span className="count" aria-label={n.unread(viewer.unread)}>{viewer.unread}</span>}</Link>
@@ -113,17 +110,7 @@ export default function Header({ locale, viewer }: { locale: Locale; viewer: Vie
             {viewer ? (
               <>
                 <Link className="drawer-row" href={L("/dashboard")}><span className="r-t">{n.profile}</span></Link>
-                <Link className="drawer-row" href={L("/dashboard?tab=campaigns")}><span className="r-t">{m.fundraisers}</span></Link>
-                {viewer.mine.length > 0 ? viewer.mine.map((c) => {
-                  const open = c.status === "draft" || c.status === "needs_changes";
-                  const img = mediaUrl(c.cover);
-                  return (
-                    <Link key={c.id} className="drawer-camp" href={L(`/dashboard/campaigns/${c.id}${open ? "/edit" : ""}`)}>
-                      {img ? <SafeImg src={img} alt="" width={64} height={64} className="ph" /> : <span className="ph" aria-hidden="true" />}
-                      <span><strong>{c.title}</strong><small>{(d.status as Record<string, string>)[c.status] ?? c.status}{open ? ` · ${c.step ? d.x.form.stepOf(c.step, DRAFT_STEPS) : m.cont}` : ""}</small></span>
-                    </Link>
-                  );
-                }) : <Link className="drawer-camp empty" href={L("/create")}><span className="ph" aria-hidden="true"><Icon name="plus" size={22} /></span><span><strong>{m.start}</strong></span></Link>}
+                <Link className="drawer-row" href={L("/dashboard/fundraisers")}><span className="r-t">{m.fundraisers}</span></Link>
                 <Link className="drawer-row" href={L("/dashboard?tab=support")}><span><span className="r-t">{m.impact}</span><small>{m.impactSub}</small></span></Link>
                 <Link className="drawer-row" href={L("/dashboard?tab=notifications")}><span className="r-t">{n.notifications}{viewer.unread > 0 && <span className="count" aria-label={n.unread(viewer.unread)}>{viewer.unread}</span>}</span></Link>
                 <Link className="drawer-row" href={L("/dashboard?tab=settings")}><span className="r-t">{n.settings}</span></Link>

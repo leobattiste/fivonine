@@ -12,6 +12,7 @@ type Copy = {
   imp: Record<"helped"|"confirmed"|"causes"|"given"|"recent"|"all", string>;
   wall: { title: string; empty: string; all: (n: number) => string; anon: string };
   ver: { title: string; lead: string; badges: string; steps: string; stepList: string[]; not: string; notList: string[]; link: string; timeline: string; fromHelped: string; noNews: string };
+  fl: { intro: string; f: Record<"all"|"live"|"pending"|"draft"|"needs"|"ended", string>; search: string; sort: string; newest: string; oldest: string; none: string; clear: string; more: string; edit: string; share: string; update: string; view: string; del: string; delConfirm: string; visits: (n: number) => string; left: (n: number) => string; endsToday: string; supporters: (n: number) => string; goal: (s: string) => string };
   review: { title: string; steps: [string, string, string]; by: Record<string, { h: string; p: string }> };
 };
 
@@ -38,6 +39,7 @@ export const followUp: Record<Locale, Copy> = {
       closed: { h: "Fèmen", p: "Kolèk la pa aktif ankò." },
       suspended: { h: "Sispann pou kounye a", p: "Li nòt la anba a epi kontakte nou." },
     } },
+    fl: { intro: "Tout kanpay ou kòmanse yo, nan yon sèl kote.", f: { all: "Tout", live: "Pibliye", pending: "Nan revizyon", draft: "Bouyon", needs: "Pou korije", ended: "Fini" }, search: "Chèche nan kanpay ou yo", sort: "Ranje", newest: "Pi resan", oldest: "Pi ansyen", none: "Pa gen anyen la a.", clear: "Retire filt la", more: "Plis aksyon", edit: "Modifye", share: "Pataje", update: "Poste yon nouvèl", view: "Wè paj piblik la", del: "Efase bouyon an", delConfirm: "Peze ankò pou efase", visits: (n) => `${n} vizit`, left: (n) => n === 1 ? "1 jou rete" : `${n} jou rete`, endsToday: "Fini jodi a", supporters: (n) => n === 1 ? "1 moun ede" : `${n} moun ede`, goal: (s) => `Objektif ${s}` },
   },
   fr: {
     support: { title: "Personnes qui disent avoir envoyé de l’aide", intro: "Quand l’argent arrive, marquez-le. La personne reçoit une notification et la page publique affiche le nombre de confirmations.", empty: "Personne n’a encore signalé d’envoi.", got: "Je l’ai reçu", undo: "Annuler", gotOn: (d) => `Reçu le ${d}`, waiting: "En attente de votre confirmation", anon: "Anonyme", saveFailed: "Impossible d’enregistrer. Réessayez." },
@@ -61,6 +63,7 @@ export const followUp: Record<Locale, Copy> = {
       closed: { h: "Fermée", p: "La collecte n’est plus active." },
       suspended: { h: "Suspendue pour le moment", p: "Lisez la note ci-dessous et contactez-nous." },
     } },
+    fl: { intro: "Toutes les collectes que vous avez lancées, au même endroit.", f: { all: "Toutes", live: "Publiées", pending: "En vérification", draft: "Brouillons", needs: "À corriger", ended: "Terminées" }, search: "Rechercher dans vos collectes", sort: "Trier", newest: "Plus récentes", oldest: "Plus anciennes", none: "Rien ici.", clear: "Retirer le filtre", more: "Plus d’actions", edit: "Modifier", share: "Partager", update: "Publier une nouvelle", view: "Voir la page publique", del: "Supprimer le brouillon", delConfirm: "Touchez encore pour supprimer", visits: (n) => `${n} visite${n === 1 ? "" : "s"}`, left: (n) => n === 1 ? "1 jour restant" : `${n} jours restants`, endsToday: "Se termine aujourd’hui", supporters: (n) => n === 1 ? "1 personne a aidé" : `${n} personnes ont aidé`, goal: (s) => `Objectif ${s}` },
   },
   en: {
     support: { title: "People who say they sent help", intro: "When the money arrives, mark it. The person gets a notification and the public page shows how many were confirmed.", empty: "No one has said they sent help yet.", got: "I received it", undo: "Undo", gotOn: (d) => `Received ${d}`, waiting: "Waiting for your confirmation", anon: "Anonymous", saveFailed: "Couldn’t save that. Try again." },
@@ -84,6 +87,7 @@ export const followUp: Record<Locale, Copy> = {
       closed: { h: "Closed", p: "The fundraiser is no longer active." },
       suspended: { h: "Paused for now", p: "Read the note below and contact us." },
     } },
+    fl: { intro: "Every fundraiser you’ve started, in one place.", f: { all: "All", live: "Published", pending: "In review", draft: "Drafts", needs: "Needs changes", ended: "Ended" }, search: "Search your fundraisers", sort: "Sort", newest: "Newest", oldest: "Oldest", none: "Nothing here.", clear: "Clear filter", more: "More actions", edit: "Edit", share: "Share", update: "Post an update", view: "View public page", del: "Delete draft", delConfirm: "Tap again to delete", visits: (n) => `${n} visit${n === 1 ? "" : "s"}`, left: (n) => n === 1 ? "1 day left" : `${n} days left`, endsToday: "Ends today", supporters: (n) => n === 1 ? "1 person helped" : `${n} people helped`, goal: (s) => `Goal ${s}` },
   },
   es: {
     support: { title: "Personas que dicen haber enviado ayuda", intro: "Cuando llegue el dinero, márcalo. La persona recibe un aviso y la página pública muestra cuántos se confirmaron.", empty: "Nadie ha dicho todavía que envió ayuda.", got: "Lo recibí", undo: "Deshacer", gotOn: (d) => `Recibido el ${d}`, waiting: "Esperando tu confirmación", anon: "Anónimo", saveFailed: "No se pudo guardar. Inténtalo de nuevo." },
@@ -107,5 +111,6 @@ export const followUp: Record<Locale, Copy> = {
       closed: { h: "Cerrada", p: "La recaudación ya no está activa." },
       suspended: { h: "En pausa por ahora", p: "Lee la nota de abajo y contáctanos." },
     } },
+    fl: { intro: "Todas las recaudaciones que has iniciado, en un solo lugar.", f: { all: "Todas", live: "Publicadas", pending: "En revisión", draft: "Borradores", needs: "Por corregir", ended: "Terminadas" }, search: "Buscar en tus recaudaciones", sort: "Ordenar", newest: "Más recientes", oldest: "Más antiguas", none: "No hay nada aquí.", clear: "Quitar filtro", more: "Más acciones", edit: "Editar", share: "Compartir", update: "Publicar una novedad", view: "Ver página pública", del: "Eliminar borrador", delConfirm: "Toca otra vez para eliminar", visits: (n) => `${n} visita${n === 1 ? "" : "s"}`, left: (n) => n === 1 ? "Queda 1 día" : `Quedan ${n} días`, endsToday: "Termina hoy", supporters: (n) => n === 1 ? "1 persona ayudó" : `${n} personas ayudaron`, goal: (s) => `Meta ${s}` },
   },
 };
