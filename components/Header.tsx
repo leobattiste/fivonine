@@ -107,21 +107,22 @@ export default function Header({ locale, viewer }: { locale: Locale; viewer: Vie
         </div>
         <div className="drawer-body">
           <nav className="drawer-menu" aria-label={d.nav.menu}>
-            {([["/explore", n.explore, m.donateSub], ["/fundraise", n.fundraiser, m.fundraiseSub]] as [string, string, string][]).map(([href, label, sub]) => (
-              <Link key={href} className="drawer-row" href={L(href)} aria-current={isActive(href) ? "page" : undefined}><span><span className="r-t">{label}</span><small>{sub}</small></span></Link>
+            {([["/explore", n.explore], ["/fundraise", n.fundraiser]] as [string, string][]).map(([href, label]) => (
+              <Link key={href} className="drawer-row" href={L(href)} aria-current={isActive(href) ? "page" : undefined}><span className="r-t">{label}</span></Link>
             ))}
             <hr className="drawer-rule" />
             {viewer ? (
               <>
                 <Link className="drawer-row" href={L("/fundraisers")}><span className="r-t">{m.fundraisers}</span></Link>
-                <Link className="drawer-row" href={L("/impact")}><span><span className="r-t">{m.impact}</span><small>{m.impactSub}</small></span></Link>
+                <Link className="drawer-row" href={L("/impact")}><span className="r-t">{m.impact}</span></Link>
                 <Link className="drawer-row" href={L("/notifications")}><span className="r-t">{n.notifications}{viewer.unread > 0 && <span className="count" aria-label={n.unread(viewer.unread)}>{viewer.unread}</span>}</span></Link>
                 <Link className="drawer-row" href={L("/dashboard?tab=settings")}><span className="r-t">{n.settings}</span></Link>
                 {viewer.admin && <Link className="drawer-row" href={L("/admin")}><span className="r-t">{n.admin}</span></Link>}
               </>
             ) : (
-              <Link className="drawer-row" href={L("/login")}><span><span className="r-t">{m.signIn}</span><small>{m.signInSub}</small></span></Link>
+              <Link className="drawer-row" href={L("/login")}><span className="r-t">{m.signIn}</span></Link>
             )}
+            <hr className="drawer-rule" />
             <details className="drawer-about" open={["/about", "/how-it-works", "/help"].some(isActive) || undefined}>
               <summary className="drawer-row"><span className="r-t">{n.about}</span><span className="pm" aria-hidden="true" /></summary>
               <div className="drawer-sub">
