@@ -9,7 +9,7 @@ import type { Appeal, Campaign, CampaignChange, CampaignPrivate, Category, Contr
 
 async function dataDb() { return (await db()) ?? unavailable("connection"); }
 
-const OWNER = "owner:profiles!campaigns_owner_id_fkey(id,display_name,avatar_path,kind,org_name,org_verified)";
+const OWNER = "owner:profiles!campaigns_owner_id_fkey(id,username,display_name,avatar_path,kind,org_name,org_verified)";
 const defaults: Settings = { emergency: { active: false, ht: "", fr: "", en: "", es: "" }, rate: { htg_per_usd: 131 } };
 const spanishCategories: Record<string, string> = { medical: "Salud", education: "Educación", emergency: "Emergencia", community: "Comunidad", personal: "Necesidades personales", funeral: "Funerales", housing: "Vivienda", food: "Alimentación", business: "Pequeños negocios", other: "Otras necesidades" };
 
@@ -171,9 +171,11 @@ export async function getManaged(id: string): Promise<ManageData | null> {
 
 export async function getProfile(id: string): Promise<Profile | null> {
   if (FIXTURES) return (await import("./fixtures")).fxProfile;
-  if (!/^[0-9a-f-]{36}$/.test(id)) return null;
+  const byId = /^[0-9a-f-]{36}$/.test(id);
+  if (!byId && !/^[A-Za-z0-9_]{3,30}$/.test(id)) return null;
   const sb = await dataDb();
-  const { data } = checked(await sb.from("profiles").select("*").eq("id", id).maybeSingle(), "profile");
+  const q = sb.from("profiles").select("*");
+  const { data } = checked(await (byId ? q.eq("id", id) : q.eq("username", id.toLowerCase())).maybeSingle(), "profile");
   return (data ?? null) as Profile | null;
 }
 

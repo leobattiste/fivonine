@@ -1,6 +1,7 @@
 import Icon from "./Icon";
 import ProfileLocation from "./ProfileLocation";
 import BioField from "./BioField";
+import UsernameField from "./UsernameField";
 import ActionForm, { Submit } from "./ActionForm";
 import { AvatarInput } from "./Uploads";
 import { saveProfile } from "@/app/actions";
@@ -24,6 +25,7 @@ export default function ProfileSetup({ locale, profile, next }: { locale: Locale
         <input type="hidden" name="setup" value="1" />
         <input type="hidden" name="next" value={next} />
         <label className="field"><span>{s.name}</span><input className="input" name="display_name" required maxLength={80} defaultValue={name} autoComplete="name" /></label>
+        <UsernameField locale={locale} defaultValue={profile.username} />
         <ProfileLocation locale={locale} country={profile.country_code ?? null} department={profile.department} city={profile.city} />
         <BioField locale={locale} label={s.bio} defaultValue={profile.bio} required minLength={10} />
         <AvatarInput locale={locale} initial={profile.avatar_path} name={name} />

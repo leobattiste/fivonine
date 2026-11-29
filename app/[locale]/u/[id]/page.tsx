@@ -29,6 +29,7 @@ export default async function ProfilePage({ params }: P) {
         <Avatar name={name} path={p.avatar_path} size={96} />
         <div className="stack tight">
           <h1>{name}</h1>
+          <p className="muted">@{p.username}</p>
           <p className="f-meta">
             {p.org_verified && <span className="check-tag"><Icon name="badge" size={16} />{d.profile.verifiedOrg}</span>}
             {p.kind === "organization" && p.org_type && <span>{p.org_type}</span>}

@@ -1,7 +1,7 @@
 import type { Locale } from "./i18n";
 
 export type Profile = {
-  id: string; display_name: string; bio: string; avatar_path: string | null; department: string | null; city: string | null; country_code?: string | null; socials?: Record<string, string> | null;
+  id: string; display_name: string; username: string; bio: string; avatar_path: string | null; department: string | null; city: string | null; country_code?: string | null; socials?: Record<string, string> | null;
   kind: "individual" | "organization"; org_name: string | null; org_type: string | null; org_verified: boolean;
   role: "user" | "admin"; banned: boolean; locale: Locale; email_notifications: boolean; created_at: string;
   display_locale: Locale; date_style: "long" | "short"; currency_style: "code" | "symbol";
@@ -9,7 +9,7 @@ export type Profile = {
   notify_fundraisers: boolean; notify_bookmarks: boolean; notify_reminders: boolean; notify_marketing: boolean;
   public_profile: boolean; show_bio: boolean; show_location: boolean; default_anonymous: boolean;
 };
-export type OwnerLite = Pick<Profile, "id" | "display_name" | "avatar_path" | "kind" | "org_name" | "org_verified">;
+export type OwnerLite = Pick<Profile, "id" | "display_name" | "avatar_path" | "kind" | "org_name" | "org_verified"> & { username?: string };
 export type Status = "draft" | "pending" | "needs_changes" | "live" | "completed" | "closed" | "rejected" | "suspended";
 export type Tier = "none" | "id_checked" | "community" | "organization";
 export type Progress = { total_htg: number; total_usd: number; supporters: number };

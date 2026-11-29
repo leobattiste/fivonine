@@ -103,7 +103,7 @@ export default async function FundraiserPage({ params }: P) {
 
         </div>
                 {team.length > 0 && <p className="small"><Icon name="group" size={16} /> {x.team}: {team.map((m) => m.profile?.display_name).filter(Boolean).join(", ")}</p>}
-                <Link className="arrow-link small" href={`/${locale}/u/${c.owner.id}`}>{x.profile}<Icon name="arrow" size={16} /></Link>
+                <Link className="arrow-link small" href={`/${locale}/u/${c.owner.username ?? c.owner.id}`}>{x.profile}<Icon name="arrow" size={16} /></Link>
                 {c.status === "live" && !mine && (viewer ? (
                   <details className="contact-org"><summary className="btn small"><Icon name="mail" size={16} />{followUp[locale].msg.contact}</summary><p className="small muted">{followUp[locale].msg.contactHint}</p><MessageForm locale={locale} id={c.id} /></details>
                 ) : (

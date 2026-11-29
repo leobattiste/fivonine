@@ -9,6 +9,7 @@ import { accountCopy } from "@/lib/account-copy";
 import { FundraiserCard } from "@/components/Campaign";
 import { AvatarInput } from "@/components/Uploads";
 import BioField from "@/components/BioField";
+import UsernameField from "@/components/UsernameField";
 import ProfileLocation from "@/components/ProfileLocation";
 import { SOCIALS } from "@/lib/socials";
 import { saveProfile } from "@/app/actions";
@@ -87,11 +88,12 @@ async function Profile({ locale, viewer }: { locale: Locale; viewer: Awaited<Ret
   return (
     <>
       <header className="row spread end"><h1>{d.x.nav.profile}</h1>
-        {p.public_profile && <Link className="btn small" href={`/${locale}/u/${viewer.id}`}><Icon name="eye" size={16} />{pf.preview}</Link>}
+        {p.public_profile && <Link className="btn small" href={`/${locale}/u/${p.username ?? viewer.id}`}><Icon name="eye" size={16} />{pf.preview}</Link>}
       </header>
       <div className="manage-grid">
         <ActionForm action={saveProfile} locale={locale} className="panel profile-form">
           <label className="field"><span>{pf.name}</span><input className="input" name="display_name" required maxLength={80} defaultValue={p.display_name} /></label>
+          <UsernameField locale={locale} defaultValue={p.username} />
           <AvatarInput locale={locale} initial={p.avatar_path} name={p.display_name} />
           <BioField locale={locale} label={x.bio} defaultValue={p.bio} />
           <ProfileLocation locale={locale} country={p.country_code ?? null} department={p.department} city={p.city} />
