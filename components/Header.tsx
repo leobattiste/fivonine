@@ -130,7 +130,7 @@ export default function Header({ locale, viewer }: { locale: Locale; viewer: Vie
                 ))}
               </div>
             </details>
-            {viewer && <form action={signOut} className="drawer-out"><input type="hidden" name="locale" value={locale} /><button><Icon name="logout" size={20} />{n.signOut}</button></form>}
+            {viewer && <><hr className="drawer-rule" /><form action={signOut} className="drawer-out"><input type="hidden" name="locale" value={locale} /><button className="drawer-row"><span className="r-t">{n.signOut}</span></button></form></>}
           </nav>
         </div>
       </dialog>
