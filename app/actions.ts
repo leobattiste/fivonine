@@ -146,8 +146,8 @@ export async function saveProfile(_: ActionResult, f: FormData): Promise<ActionR
       if (count && count > 0) return fail(accountCopy(locale).cannotHide);
     }
     patch.public_profile = publicProfile;
-    patch.show_bio = f.get("show_bio") === "on";
-    patch.show_location = f.get("show_location") === "on";
+    if (f.has("show_bio")) patch.show_bio = f.get("show_bio") === "on";
+    if (f.has("show_location")) patch.show_location = f.get("show_location") === "on";
   }
   const { error } = await sb.from("profiles").update(patch).eq("id", user.id);
   if (error) return fail(d.common.error);
