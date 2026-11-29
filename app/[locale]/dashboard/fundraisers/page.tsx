@@ -77,7 +77,7 @@ export default async function Fundraisers({ params, searchParams }: { params: Pr
               {step && <span className="tag line">{d.x.form.stepOf(step, DRAFT_STEPS)}</span>}
             </div>
             <h3><Link href={fix ? edit : manage}>{title}</Link></h3>
-            {facts.length > 0 && <p className="small fl-facts">{facts.join(" · ")}</p>}
+            {facts.length > 0 && <ul className="fl-facts">{facts.map((f) => <li key={f}>{f}</li>)}</ul>}
             <p className="explain">{ch?.status === "pending" ? x.changesPendingBody : x.explain[c.status]}</p>
             <p className="xs muted">{x.updatedOn} {fmtDate(c.updated_at, locale)}</p>
           </div>
