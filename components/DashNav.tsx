@@ -20,11 +20,11 @@ export default function DashNav({ locale, tab, unread }: { locale: Locale; tab: 
       nav.scrollLeft += activeRect.right - navRect.right + margin;
     }
   }, [tab]);
-  const items: [string, string, IconName, number?][] = [["profile", n.profile, "userCircle"], ["campaigns", n.fundraisers, "hand"], ["support", followUp[locale].mine.tab, "heart"], ["saved", n.saved, "bookmark"], ["messages", followUp[locale].msg.tab, "mail"], ["notifications", n.notifications, "bell", unread], ["settings", n.settings, "settings"]];
+  const items: [string, string, IconName, number?][] = [["profile", n.profile, "userCircle"], ["support", followUp[locale].mine.tab, "heart"], ["saved", n.saved, "bookmark"], ["messages", followUp[locale].msg.tab, "mail"], ["notifications", n.notifications, "bell", unread], ["settings", n.settings, "settings"]];
   return (
     <nav ref={navRef} className="side-nav" aria-label={n.account}>
       {items.map(([k, label, icon, count]) => (
-        <Link key={k} href={k === "campaigns" ? `/${locale}/dashboard/fundraisers` : `/${locale}/dashboard${k === "profile" ? "" : `?tab=${k}`}`} aria-current={tab === k ? "page" : undefined}><Icon name={icon} size={18} />{label}{count ? <span className="count">{count}</span> : null}</Link>
+        <Link key={k} href={`/${locale}/dashboard${k === "profile" ? "" : `?tab=${k}`}`} aria-current={tab === k ? "page" : undefined}><Icon name={icon} size={18} />{label}{count ? <span className="count">{count}</span> : null}</Link>
       ))}
     </nav>
   );
