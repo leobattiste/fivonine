@@ -1,8 +1,9 @@
 import Icon from "./Icon";
+import ProfileLocation from "./ProfileLocation";
+import BioField from "./BioField";
 import ActionForm, { Submit } from "./ActionForm";
 import { AvatarInput } from "./Uploads";
 import { saveProfile } from "@/app/actions";
-import { DEPARTMENTS } from "@/lib/constants";
 import { t, type Locale } from "@/lib/i18n";
 import type { Profile } from "@/lib/types";
 /** Step zero of fundraising: a public profile supporters can see. */
@@ -23,12 +24,9 @@ export default function ProfileSetup({ locale, profile, next }: { locale: Locale
         <input type="hidden" name="setup" value="1" />
         <input type="hidden" name="next" value={next} />
         <label className="field"><span>{s.name}</span><input className="input" name="display_name" required maxLength={80} defaultValue={name} autoComplete="name" /></label>
-        <div className="cols-2">
-          <label className="field"><span>{d.create.department}</span><select className="input" name="department" defaultValue={profile.department ?? ""}><option value="">{d.create.choose}</option>{DEPARTMENTS.map((v) => <option key={v}>{v}</option>)}</select></label>
-          <label className="field"><span>{d.dash.city}</span><input className="input" name="city" maxLength={80} defaultValue={profile.city ?? ""} autoComplete="address-level2" /></label>
-        </div>
-        <label className="field"><span>{s.bio}</span><textarea className="input" name="bio" rows={3} required minLength={10} maxLength={600} defaultValue={profile.bio} placeholder={s.bioHint} /></label>
-        <AvatarInput locale={locale} initial={profile.avatar_path} />
+        <ProfileLocation locale={locale} country={profile.country_code ?? null} department={profile.department} city={profile.city} />
+        <BioField locale={locale} label={s.bio} defaultValue={profile.bio} required minLength={10} />
+        <AvatarInput locale={locale} initial={profile.avatar_path} name={name} />
         <div><Submit className="btn primary large">{s.cont}<Icon name="right" size={18} /></Submit></div>
       </ActionForm>
     </div>

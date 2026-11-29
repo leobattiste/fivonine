@@ -1,7 +1,7 @@
 import type { Locale } from "./i18n";
 
 export type Profile = {
-  id: string; display_name: string; bio: string; avatar_path: string | null; department: string | null; city: string | null;
+  id: string; display_name: string; bio: string; avatar_path: string | null; department: string | null; city: string | null; country_code?: string | null; socials?: Record<string, string> | null;
   kind: "individual" | "organization"; org_name: string | null; org_type: string | null; org_verified: boolean;
   role: "user" | "admin"; banned: boolean; locale: Locale; email_notifications: boolean; created_at: string;
   display_locale: Locale; date_style: "long" | "short"; currency_style: "code" | "symbol";

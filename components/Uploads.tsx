@@ -7,6 +7,8 @@ import { postUpdate } from "@/app/actions";
 import { t, type Locale } from "@/lib/i18n";
 import { uploadImage } from "@/lib/upload";
 import { mediaUrl } from "@/lib/format";
+import { Avatar } from "./Campaign";
+import { followUp } from "@/lib/dict/follow-up";
 import { memberCopy } from "@/lib/dict/member-launch";
 export function UpdateForm({ locale, id }: { locale: Locale; id: string }) {
   const [proof, setProof] = useState<string[]>([]);
@@ -66,24 +68,30 @@ function UpdateFields({ locale, id, proof, setProof, body, setBody, busy, setBus
     </>
   );
 }
-export function AvatarInput({ locale, initial }: { locale: Locale; initial: string | null }) {
-  const d = t(locale);
+export function AvatarInput({ locale, initial, name = "" }: { locale: Locale; initial: string | null; name?: string }) {
+  const d = t(locale), pf = followUp[locale].pf;
   const [path, setPath] = useState(initial ?? "");
   const [busy, setBusy] = useState(false);
   return (
     <div className="field">
       <span>{d.dash.photo}</span>
       <input type="hidden" name="avatar_path" value={path} />
-      <label className={`upload-zone small ${path ? "has" : ""}`}>
-        <input type="file" accept="image/*" disabled={busy} onChange={async (e) => {
-          const file = e.target.files?.[0];
-          e.target.value = "";
-          if (!file) return;
-          setBusy(true);
-          try { setPath(await uploadImage("media", file, { max: 400, ratio: 1 })); } catch {} finally { setBusy(false); }
-        }} />
-        <Icon name={path ? "check" : "camera"} size={18} /><span>{busy ? d.create.uploading : path ? d.create.changePhoto : d.create.addPhoto}</span>
-      </label>
+      <div className="avatar-edit">
+        <Avatar name={name || "?"} path={path} size={72} />
+        <div className="row tight">
+          <label className="btn small" style={{ cursor: "pointer" }}>
+            <input type="file" accept="image/*" disabled={busy} className="visually-hidden-input" onChange={async (e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (!file) return;
+              setBusy(true);
+              try { setPath(await uploadImage("media", file, { max: 400, ratio: 1 })); } catch {} finally { setBusy(false); }
+            }} />
+            <Icon name="camera" size={16} />{busy ? d.create.uploading : path ? d.create.changePhoto : d.create.addPhoto}
+          </label>
+          {path && !busy && <button type="button" className="btn small quiet" onClick={() => setPath("")}>{pf.remove}</button>}
+        </div>
+      </div>
     </div>
   );
 }

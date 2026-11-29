@@ -1265,3 +1265,23 @@ textarea.input { border-radius: var(--r); padding: 14px 18px; }
   .f-li .f-row .thumbnail { width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; }
   .f-li .f-row > .row { justify-content: space-between !important; }
 }
+
+/* Profile editor */
+.avatar-edit { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.visually-hidden-input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.switch { appearance: none; -webkit-appearance: none; flex: none; width: 46px !important; height: 28px !important; border-radius: 999px; background: var(--sage); position: relative; transition: background var(--fast); cursor: pointer; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform var(--fast); }
+.switch:checked { background: var(--green); }
+.switch:checked::after { transform: translateX(18px); }
+.settings-toggle small { display: block; margin-top: 2px; font-size: var(--text-tiny); }
+.social-fields { display: grid; gap: 10px; }
+.social-field { display: flex; align-items: center; gap: 10px; }
+.social-field .si { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 1.5px solid var(--sage); border-radius: 999px; }
+.social-field .at { color: var(--muted); }
+.social-field .input { flex: 1; min-width: 0; }
+.account-info { padding: 14px 16px; border: 1.5px solid var(--sage); border-radius: 14px; }
+.social-links { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 0; padding: 0; }
+.social-links a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; min-width: 44px; justify-content: center; padding: 0 12px; border: 1.5px solid var(--sage); border-radius: 999px; text-decoration: none; color: var(--ink); }
+.social-links a:hover { border-color: var(--green); }
+@media (max-width: 699px) { .side-nav { flex-wrap: wrap; overflow-x: visible; } .side-nav a { padding: 0 14px; } }
