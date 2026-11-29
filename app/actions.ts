@@ -16,7 +16,8 @@ import { cleanStory, storyText } from "@/lib/story";
 import { drainOutbox } from "@/lib/email";
 import { slugify } from "@/lib/format";
 import { isMissingSession, magicLinkFailure } from "@/lib/auth-errors";
-import { METHOD_IDS, REASONS, RELATIONS, VOUCH_ROLES, DEPARTMENTS, SITE_URL } from "@/lib/constants";
+import { METHOD_IDS, REASONS, RELATIONS, VOUCH_ROLES, DEPARTMENTS, US_STATES, SITE_URL } from "@/lib/constants";
+import { SOCIALS, cleanOtherLink, cleanUsername } from "@/lib/socials";
 import type { ActionResult } from "@/lib/types";
 
 const L = (f: FormData): Locale => {
@@ -101,14 +102,29 @@ export async function changePassword(_: ActionResult, f: FormData): Promise<Acti
   const { error } = await sb.auth.updateUser({ password });
   return error ? fail(d.common.error) : done(d.dash.passwordChanged);
 }
+function profilePlace(f: FormData) {
+  const country = s(f, "country_code", 2).toUpperCase();
+  const city = s(f, "city", 80) || null;
+  const dept = s(f, "department", 40);
+  if (!isCountry(country)) return { country_code: null, department: null, city };
+  if (country === "HT") return { country_code: "HT", department: (DEPARTMENTS as readonly string[]).includes(dept) && dept !== "Diaspora" ? dept : null, city };
+  if (country === "US") return { country_code: "US", department: (US_STATES as readonly string[]).includes(dept) ? dept : null, city };
+  return { country_code: country, department: "Diaspora", city };
+}
+function profileSocials(f: FormData) {
+  const out: Record<string, string> = {};
+  for (const n of SOCIALS) { const v = cleanUsername(s(f, `social_${n.key}`, 200)); if (v) out[n.key] = v; }
+  const other = cleanOtherLink(s(f, "social_other", 200)); if (other) out.other = other;
+  return out;
+}
 export async function saveProfile(_: ActionResult, f: FormData): Promise<ActionResult> {
   const { locale, d, sb, user } = await ctx(f);
   if (!sb || !user) return fail(d.common.signInFirst);
   const display_name = s(f, "display_name", 80);
   if (!display_name) return fail(d.common.required);
   if (f.get("setup") === "1") {
-    const department = s(f, "department", 40), avatar = s(f, "avatar_path", 200);
-    const patch: Record<string, unknown> = { display_name, bio: s(f, "bio", 600), city: s(f, "city", 80) || null, department: (DEPARTMENTS as readonly string[]).includes(department) ? department : null };
+    const avatar = s(f, "avatar_path", 200);
+    const patch: Record<string, unknown> = { display_name, bio: s(f, "bio", 600), ...profilePlace(f) };
     if (avatar && avatar.startsWith(`${user.id}/`)) patch.avatar_path = avatar;
     if (!profileReady(patch as Parameters<typeof profileReady>[0])) return fail(d.x.setup.need);
     const { error } = await sb.from("profiles").update(patch).eq("id", user.id);
@@ -116,13 +132,9 @@ export async function saveProfile(_: ActionResult, f: FormData): Promise<ActionR
     revalidatePath(`/${locale}`, "layout");
     redirect(safeNext(s(f, "next", 300), `/${locale}/create`));
   }
-  const kind = s(f, "kind") === "organization" ? "organization" : "individual";
-  const department = s(f, "department", 40), avatar = s(f, "avatar_path", 200);
-  const patch: Record<string, unknown> = {
-    display_name, bio: s(f, "bio", 600), city: s(f, "city", 80) || null,
-    department: (DEPARTMENTS as readonly string[]).includes(department) ? department : null,
-    kind, org_name: kind === "organization" ? s(f, "org_name", 120) || null : null, org_type: kind === "organization" ? s(f, "org_type", 60) || null : null,
-  };
+  const avatar = s(f, "avatar_path", 200);
+  const patch: Record<string, unknown> = { display_name, bio: s(f, "bio", 600), ...profilePlace(f), socials: profileSocials(f) };
+  if (f.has("avatar_path") && !avatar) patch.avatar_path = null;
   if (avatar && avatar.startsWith(`${user.id}/`)) patch.avatar_path = avatar;
   if (f.get("profile_visibility") === "1") {
     const publicProfile = f.get("public_profile") === "on";

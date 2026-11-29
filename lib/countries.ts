@@ -9,3 +9,8 @@ export function countryOptions(locale: Locale) {
   const lang = locale === "ht" ? "fr" : locale;
   return COUNTRY_CODES.map((code) => ({ code, name: countryName(code, locale) })).sort((a,b) => a.code === "HT" ? -1 : b.code === "HT" ? 1 : a.name.localeCompare(b.name, lang));
 }
+
+export function profileLocation(p: { city?: string | null; department?: string | null; country_code?: string | null }, locale: Locale = "en") {
+  const country = p.country_code && p.country_code !== "HT" ? countryName(p.country_code, locale) : "";
+  return [p.city, p.department && p.department !== "Diaspora" ? p.department : "", country].filter(Boolean).join(", ");
+}

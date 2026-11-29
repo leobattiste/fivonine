@@ -8,12 +8,14 @@ import AccountSettings from "@/components/AccountSettings";
 import { accountCopy } from "@/lib/account-copy";
 import { FundraiserCard } from "@/components/Campaign";
 import { AvatarInput } from "@/components/Uploads";
+import BioField from "@/components/BioField";
+import ProfileLocation from "@/components/ProfileLocation";
+import { SOCIALS } from "@/lib/socials";
 import { saveProfile } from "@/app/actions";
 import { db } from "@/lib/supabase/server";
 import { requireViewer } from "@/lib/auth";
 import { followUp } from "@/lib/dict/follow-up";
 import { getCategories, getThreads, myBookmarks } from "@/lib/data";
-import { DEPARTMENTS } from "@/lib/constants";
 import { isLocale, t, type Locale } from "@/lib/i18n";
 export const metadata: Metadata = { robots: { index: false } };
 const TABS = ["profile", "saved", "messages", "settings"] as const;
@@ -77,34 +79,50 @@ async function Saved({ locale, viewerId }: { locale: Locale; viewerId: string })
   );
 }
 async function Profile({ locale, viewer }: { locale: Locale; viewer: Awaited<ReturnType<typeof requireViewer>> }) {
-  const d = t(locale), x = d.dash, p = viewer.profile;
+  const d = t(locale), x = d.dash, p = viewer.profile, pf = followUp[locale].pf, ac = accountCopy(locale);
+  const soc = (p.socials ?? {}) as Record<string, string>;
+  const toggle = (name: string, label: string, hint: string, on: boolean) => (
+    <label className="settings-toggle"><span>{label}<small className="muted">{hint}</small></span><input type="checkbox" className="switch" name={name} defaultChecked={on} /></label>
+  );
   return (
     <>
       <header className="row spread end"><h1>{d.x.nav.profile}</h1>
-        {p.public_profile && <Link className="arrow-link small" href={`/${locale}/u/${viewer.id}`}>{x.publicProfile}<Icon name="arrow" size={16} /></Link>}
+        {p.public_profile && <Link className="btn small" href={`/${locale}/u/${viewer.id}`}><Icon name="eye" size={16} />{pf.preview}</Link>}
       </header>
       <div className="manage-grid">
         <ActionForm action={saveProfile} locale={locale} className="panel">
           <label className="field"><span>{x.displayName}</span><input className="input" name="display_name" required maxLength={80} defaultValue={p.display_name} /></label>
-          <AvatarInput locale={locale} initial={p.avatar_path} />
-          <label className="field"><span>{x.bio}</span><textarea className="input" name="bio" rows={3} maxLength={600} defaultValue={p.bio} /></label>
-          <div className="cols-2">
-            <label className="field"><span>{d.create.department}</span><select className="input" name="department" defaultValue={p.department ?? ""}><option value="">{d.create.choose}</option>{DEPARTMENTS.map((v) => <option key={v}>{v}</option>)}</select></label>
-            <label className="field"><span>{x.city}</span><input className="input" name="city" maxLength={80} defaultValue={p.city ?? ""} /></label>
+          <AvatarInput locale={locale} initial={p.avatar_path} name={p.display_name} />
+          <BioField locale={locale} label={x.bio} defaultValue={p.bio} />
+          <ProfileLocation locale={locale} country={p.country_code ?? null} department={p.department} city={p.city} />
+          <div className="stack">
+            <h2>{d.x.nav.socials}</h2>
+            <div className="social-fields">
+              {SOCIALS.map((n) => (
+                <label key={n.key} className="social-field"><span className="si"><Icon name={n.icon} size={20} /></span>
+                  <span className="visually-hidden">{n.label}</span>
+                  <span className="at">{n.key === "tiktok" || n.key === "youtube" ? "@" : "/"}</span>
+                  <input className="input" name={`social_${n.key}`} maxLength={200} placeholder={n.hint} defaultValue={soc[n.key] ?? ""} autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+                </label>
+              ))}
+              <label className="social-field"><span className="si"><Icon name="link" size={20} /></span>
+                <span className="visually-hidden">{d.x.nav.otherLink}</span>
+                <input className="input" name="social_other" maxLength={200} placeholder={d.x.nav.otherLink} defaultValue={soc.other ?? ""} inputMode="url" autoCapitalize="none" spellCheck={false} />
+              </label>
+            </div>
           </div>
-          <label className="field"><span>{x.accountType}</span><select className="input" name="kind" defaultValue={p.kind}><option value="individual">{x.individual}</option><option value="organization">{x.organization}</option></select></label>
-          <div className="cols-2">
-            <label className="field"><span>{x.orgName}</span><input className="input" name="org_name" maxLength={120} defaultValue={p.org_name ?? ""} /></label>
-            <label className="field"><span>{x.orgType}</span><input className="input" name="org_type" maxLength={60} placeholder={x.orgTypeHint} defaultValue={p.org_type ?? ""} /></label>
-          </div>
-          {p.kind === "organization" && <p className="small muted">{p.org_verified ? x.orgVerified : x.orgPending}</p>}
           <div className="stack" style={{ marginTop: 6 }}>
-            <h2>{accountCopy(locale).privacy}</h2>
+            <h2>{ac.privacy}</h2>
             <input type="hidden" name="profile_visibility" value="1" />
-            <label className="settings-toggle"><span>{accountCopy(locale).profilePublic}</span><input type="checkbox" name="public_profile" defaultChecked={p.public_profile} /></label>
-            <label className="settings-toggle"><span>{accountCopy(locale).bioPublic}</span><input type="checkbox" name="show_bio" defaultChecked={p.show_bio} /></label>
-            <label className="settings-toggle"><span>{accountCopy(locale).locationPublic}</span><input type="checkbox" name="show_location" defaultChecked={p.show_location} /></label>
-            <p className="small muted">{accountCopy(locale).privacyHint}</p>
+            {toggle("public_profile", ac.profilePublic, pf.privacyHint.public, p.public_profile)}
+            {toggle("show_bio", ac.bioPublic, pf.privacyHint.bio, p.show_bio)}
+            {toggle("show_location", ac.locationPublic, pf.privacyHint.loc, p.show_location)}
+            <p className="small muted">{ac.privacyHint}</p>
+          </div>
+          <div className="stack tight account-info">
+            <span className="small muted">{pf.email}</span>
+            <strong>{viewer.email}</strong>
+            <span className="small muted">{pf.emailHint} <Link href={`/${locale}/dashboard?tab=settings`}>{pf.emailLink}</Link></span>
           </div>
           <div><Submit>{d.common.save}</Submit></div>
         </ActionForm>

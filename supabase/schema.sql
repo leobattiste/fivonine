@@ -1821,3 +1821,23 @@ end $$;
 revoke all on function private.record_stat(uuid,text),public.record_stat(uuid,text),private.campaign_stat_totals(uuid),public.campaign_stat_totals(uuid),private.block_thread(uuid,uuid,boolean),public.block_thread(uuid,uuid,boolean),private.thread_blocked(uuid,uuid),public.thread_blocked(uuid,uuid) from public,anon,authenticated;
 grant execute on function private.record_stat(uuid,text),public.record_stat(uuid,text) to anon,authenticated;
 grant execute on function private.campaign_stat_totals(uuid),public.campaign_stat_totals(uuid),private.block_thread(uuid,uuid,boolean),public.block_thread(uuid,uuid,boolean),private.thread_blocked(uuid,uuid),public.thread_blocked(uuid,uuid) to authenticated;
+-- Profile location: country first, then department (Haiti) / state (US) / city.
+alter table public.profiles
+  add column if not exists country_code text check (country_code ~ '^[A-Z]{2}$');
+-- Existing profiles with a Haiti department are in Haiti.
+update public.profiles set country_code = 'HT'
+ where country_code is null and department is not null and department <> 'Diaspora';
+-- Social links on profiles: plain usernames per network plus one optional https link.
+create or replace function private.valid_socials(j jsonb) returns boolean
+language sql immutable set search_path = '' as $$
+  select jsonb_typeof(j) = 'object' and not exists (
+    select 1 from jsonb_each(j) e
+    where e.key not in ('facebook','instagram','tiktok','youtube','x','linkedin','other')
+       or jsonb_typeof(e.value) <> 'string'
+       or (e.key <> 'other' and (e.value #>> '{}') !~ '^[A-Za-z0-9._-]{1,60}$')
+       or (e.key = 'other' and (e.value #>> '{}') !~ '^https://[^[:space:]<>"'']{4,200}$')
+  )
+$$;
+alter table public.profiles add column if not exists socials jsonb not null default '{}'::jsonb;
+alter table public.profiles drop constraint if exists profiles_socials_valid;
+alter table public.profiles add constraint profiles_socials_valid check (private.valid_socials(socials));
