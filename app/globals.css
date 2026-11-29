@@ -1288,3 +1288,8 @@ textarea.input { border-radius: var(--r); padding: 14px 18px; }
 
 /* Profile editor: field titles match section titles */
 .profile-form .field > span:first-child, .profile-form .field > legend { font-size: var(--text-heading); font-weight: 650; letter-spacing: -0.025em; line-height: 1.1; color: var(--ink); }
+.username-input { display: flex; align-items: center; gap: 8px; }
+.username-input .at { color: var(--muted); }
+.username-input .input { flex: 1; min-width: 0; }
+.field .ok { color: var(--green); }
+.field .err { color: var(--err); }

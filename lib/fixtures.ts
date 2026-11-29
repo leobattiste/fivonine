@@ -1,7 +1,7 @@
 /** Local preview data. Loaded only when FIVONINE_FIXTURES=1, which is never set in production. */
 import type { Campaign, Category, Contribution, Notification, Profile, SupportMethod, Update, Vouch, CampaignPrivate } from "./types";
 export const FIXTURES = process.env.FIVONINE_FIXTURES === "1";
-export const fxProfile: Profile = { id: "00000000-0000-0000-0000-000000000001", display_name: "Roseline Pierre", bio: process.env.FIVONINE_FIXTURE_NEW ? "" : "Enfimyè nan Okap. M ap ede fanmi ak vwazen m yo.", avatar_path: null, department: process.env.FIVONINE_FIXTURE_NEW ? null : "Nord", city: process.env.FIVONINE_FIXTURE_NEW ? null : "Cap-Haïtien", kind: "individual", org_name: null, org_type: null, org_verified: false, role: (process.env.FIVONINE_FIXTURE_USER === "admin" ? "admin" : "user"), banned: false, locale: "ht", email_notifications: true,
+export const fxProfile: Profile = { id: "00000000-0000-0000-0000-000000000001", display_name: "Roseline Pierre", username: "roseline_pierre", bio: process.env.FIVONINE_FIXTURE_NEW ? "" : "Enfimyè nan Okap. M ap ede fanmi ak vwazen m yo.", avatar_path: null, department: process.env.FIVONINE_FIXTURE_NEW ? null : "Nord", city: process.env.FIVONINE_FIXTURE_NEW ? null : "Cap-Haïtien", kind: "individual", org_name: null, org_type: null, org_verified: false, role: (process.env.FIVONINE_FIXTURE_USER === "admin" ? "admin" : "user"), banned: false, locale: "ht", email_notifications: true,
   display_locale: "ht", date_style: "long", currency_style: "code",
   reduce_motion: false, large_text: false, high_contrast: false,
   notify_fundraisers: true, notify_bookmarks: true, notify_reminders: true, notify_marketing: false,

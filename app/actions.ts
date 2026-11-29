@@ -111,6 +111,17 @@ function profilePlace(f: FormData) {
   if (country === "US") return { country_code: "US", department: (US_STATES as readonly string[]).includes(dept) ? dept : null, city };
   return { country_code: country, department: "Diaspora", city };
 }
+function profileUsername(f: FormData): { value?: string; bad?: boolean } {
+  if (!f.has("username")) return {};
+  const v = s(f, "username", 40).replace(/^@+/, "").toLowerCase();
+  return /^[a-z0-9_]{3,30}$/.test(v) ? { value: v } : { bad: true };
+}
+function profileError(error: { code?: string; message?: string }, locale: Locale) {
+  const pf = followUp[locale].pf;
+  if (error.code === "23505" && /username/.test(error.message ?? "")) return fail(pf.userTaken);
+  if (error.code === "23514" && /username/.test(error.message ?? "")) return fail(pf.userTaken);
+  return fail(t(locale).common.error);
+}
 function profileSocials(f: FormData) {
   const out: Record<string, string> = {};
   for (const n of SOCIALS) { const v = cleanUsername(s(f, `social_${n.key}`, 200)); if (v) out[n.key] = v; }
@@ -125,15 +136,21 @@ export async function saveProfile(_: ActionResult, f: FormData): Promise<ActionR
   if (f.get("setup") === "1") {
     const avatar = s(f, "avatar_path", 200);
     const patch: Record<string, unknown> = { display_name, bio: s(f, "bio", 600), ...profilePlace(f) };
+    const un = profileUsername(f);
+    if (un.bad) return fail(followUp[locale].pf.userBad);
+    if (un.value) patch.username = un.value;
     if (avatar && avatar.startsWith(`${user.id}/`)) patch.avatar_path = avatar;
     if (!profileReady(patch as Parameters<typeof profileReady>[0])) return fail(d.x.setup.need);
     const { error } = await sb.from("profiles").update(patch).eq("id", user.id);
-    if (error) return fail(d.common.error);
+    if (error) return profileError(error, locale);
     revalidatePath(`/${locale}`, "layout");
     redirect(safeNext(s(f, "next", 300), `/${locale}/create`));
   }
   const avatar = s(f, "avatar_path", 200);
   const patch: Record<string, unknown> = { display_name, bio: s(f, "bio", 600), ...profilePlace(f), socials: profileSocials(f) };
+  const un = profileUsername(f);
+  if (un.bad) return fail(followUp[locale].pf.userBad);
+  if (un.value) patch.username = un.value;
   if (f.has("avatar_path") && !avatar) patch.avatar_path = null;
   if (avatar && avatar.startsWith(`${user.id}/`)) patch.avatar_path = avatar;
   if (f.get("profile_visibility") === "1") {
@@ -150,7 +167,7 @@ export async function saveProfile(_: ActionResult, f: FormData): Promise<ActionR
     if (f.has("show_location")) patch.show_location = f.get("show_location") === "on";
   }
   const { error } = await sb.from("profiles").update(patch).eq("id", user.id);
-  if (error) return fail(d.common.error);
+  if (error) return profileError(error, locale);
   revalidatePath(`/${locale}/dashboard`);
   return done(d.common.saved);
 }
