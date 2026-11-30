@@ -107,7 +107,7 @@ export default function Header({ locale, viewer }: { locale: Locale; viewer: Vie
         </div>
         <div className="drawer-body">
           <nav className="drawer-menu" aria-label={d.nav.menu}>
-            {([["/explore", n.explore], ["/fundraise", n.fundraiser]] as [string, string][]).map(([href, label]) => (
+            {([["/explore", n.explore], ["/create", n.fundraiser]] as [string, string][]).map(([href, label]) => (
               <Link key={href} className="drawer-row" href={L(href)} aria-current={isActive(href) ? "page" : undefined}><span className="r-t">{label}</span></Link>
             ))}
             <hr className="drawer-rule" />
