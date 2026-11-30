@@ -8,7 +8,7 @@ import type { Locale } from "@/lib/i18n";
 type Draft = { id: string; title: string; status: string; updated_at: string; cover?: string | null };
 
 /** Start a new campaign first, followed by saved drafts when there are any. */
-export default function CreateIntro({ locale, drafts, deviceKey, guideHref, guideLabel }: { locale: Locale; drafts: Draft[]; deviceKey: string; guideHref: string; guideLabel: string }) {
+export default function CreateIntro({ locale, drafts, deviceKey }: { locale: Locale; drafts: Draft[]; deviceKey: string }) {
   const T = formText[locale].intro;
   const [device, setDevice] = useState<string | null>(null);
   // Answers typed before a title existed live only on this device. Offer them if they aren't already an account draft.
@@ -30,14 +30,10 @@ export default function CreateIntro({ locale, drafts, deviceKey, guideHref, guid
         <h1>{T.title}</h1>
       </header>
 
-      <section className="intro-start panel" aria-labelledby="start-h">
-        <span className="icon-box"><Icon name="plus" size={24} /></span>
-        <div className="stack tight"><h2 id="start-h">{T.startNew}</h2><p className="muted">{T.lead}</p></div>
-        <div className="intro-actions">
-          <Link className="btn primary" href={`/${locale}/create?new=1`}>{T.start}<Icon name="arrow" size={16} /></Link>
-          <Link className="arrow-link small" href={guideHref}><Icon name="guide" size={18} />{guideLabel}</Link>
-        </div>
-      </section>
+      <Link className="draft-row" href={`/${locale}/create?new=1`}>
+        <span className="stack tight"><strong>{T.startNew}</strong><small className="muted">{T.lead}</small></span>
+        <Icon name="arrow" size={18} />
+      </Link>
 
       {hasDrafts && (
         <section className="intro-drafts" aria-labelledby="drafts-h">
