@@ -38,7 +38,7 @@ export default async function Create({ params, searchParams }: { params: Promise
     const mine = (await myCampaigns(viewer.id)).filter((c) => c.owner_id === viewer.id && resumable(c.status));
     return (
       <div className="wrap page">
-        <CreateIntro locale={locale} deviceKey={deviceKey} guideHref={`/${locale}/resources`} guideLabel={d.x.home.organizerLink}
+        <CreateIntro locale={locale} deviceKey={deviceKey}
           drafts={mine.map((c) => ({ id: c.id, title: c.title, status: c.status, updated_at: c.updated_at }))} />
       </div>
     );
