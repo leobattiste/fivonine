@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { followUp } from "@/lib/dict/follow-up";
-import Icon from "./Icon";
+import Icon, { type IconName } from "./Icon";
 import { Wordmark } from "./Brand";
 import { LOCALE_COOKIE, localeNames, locales, localizedPath, t, type Locale } from "@/lib/i18n";
 import { signOut } from "@/app/actions";
@@ -106,25 +106,25 @@ export default function Header({ locale, viewer }: { locale: Locale; viewer: Vie
         </div>
         <div className="drawer-body">
           <nav className="drawer-menu" aria-label={d.nav.menu}>
-            {([["/explore", n.explore], ["/create", n.fundraiser]] as [string, string][]).map(([href, label]) => (
-              <Link key={href} className="drawer-row" href={L(href)} aria-current={isActive(href) ? "page" : undefined}><span className="r-t">{label}</span></Link>
+            {([["/explore", n.explore, "charity"], ["/create", n.fundraiser, "plus"]] as [string, string, IconName][]).map(([href, label, icon]) => (
+              <Link key={href} className="drawer-row" href={L(href)} aria-current={isActive(href) ? "page" : undefined}><span className="r-t"><Icon name={icon} size={20} />{label}</span></Link>
             ))}
             <hr className="drawer-rule" />
             {viewer ? (
               <>
-                <Link className="drawer-row" href={L("/fundraisers")}><span className="r-t">{m.fundraisers}</span></Link>
-                <Link className="drawer-row" href={L("/impact")}><span className="r-t">{m.impact}</span></Link>
-                <Link className="drawer-row" href={L("/notifications")}><span className="r-t">{n.notifications}{viewer.unread > 0 && <span className="count" aria-label={n.unread(viewer.unread)}>{viewer.unread}</span>}</span></Link>
-                {viewer.admin && <Link className="drawer-row" href={L("/admin")}><span className="r-t">{n.admin}</span></Link>}
+                <Link className="drawer-row" href={L("/fundraisers")}><span className="r-t"><Icon name="dashboard" size={20} />{m.fundraisers}</span></Link>
+                <Link className="drawer-row" href={L("/impact")}><span className="r-t"><Icon name="heart" size={20} />{m.impact}</span></Link>
+                <Link className="drawer-row" href={L("/notifications")}><span className="r-t"><Icon name="bell" size={20} />{n.notifications}{viewer.unread > 0 && <span className="count" aria-label={n.unread(viewer.unread)}>{viewer.unread}</span>}</span></Link>
+                {viewer.admin && <Link className="drawer-row" href={L("/admin")}><span className="r-t"><Icon name="settings" size={20} />{n.admin}</span></Link>}
               </>
             ) : (
-              <Link className="drawer-row" href={L("/login")}><span className="r-t">{m.signIn}</span></Link>
+              <Link className="drawer-row" href={L("/login")}><span className="r-t"><Icon name="userCircle" size={20} />{m.signIn}</span></Link>
             )}
             <hr className="drawer-rule" />
-            {([["/about", m.about], ["/contact", m.supportUs], ["/help", m.faqs]] as [string, string][]).map(([href, label]) => (
-              <Link key={href} className="drawer-row" href={L(href)} aria-current={isActive(href) ? "page" : undefined}><span className="r-t">{label}</span></Link>
+            {([["/about", m.about, "info"], ["/contact", m.supportUs, "hand"], ["/help", m.faqs, "help"]] as [string, string, IconName][]).map(([href, label, icon]) => (
+              <Link key={href} className="drawer-row" href={L(href)} aria-current={isActive(href) ? "page" : undefined}><span className="r-t"><Icon name={icon} size={20} />{label}</span></Link>
             ))}
-            {viewer && <><hr className="drawer-rule" /><form action={signOut} className="drawer-out"><input type="hidden" name="locale" value={locale} /><button className="drawer-row"><span className="r-t">{n.signOut}</span></button></form></>}
+            {viewer && <><hr className="drawer-rule" /><form action={signOut} className="drawer-out"><input type="hidden" name="locale" value={locale} /><button className="drawer-row"><span className="r-t"><Icon name="logout" size={20} />{n.signOut}</span></button></form></>}
           </nav>
         </div>
       </dialog>
