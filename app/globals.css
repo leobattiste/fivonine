@@ -227,15 +227,8 @@ a.chip:hover, button.chip:hover { border-color: var(--green); }
 .lang select:hover { text-decoration: underline; }
 .lang .icon { position: absolute; left: 12px; pointer-events: none; }
 .only-wide { display: none !important; }
-@media (min-width: 1000px) {
-  /* Center desktop navigation in the viewport, independent of left and right tools. */
-  .header-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
-  .header-bar > .wordmark { justify-self: start; }
-  .main-nav { display: flex; justify-self: center; }
-  .header-tools { margin-left: 0; justify-self: end; }
-  .only-wide { display: inline-flex !important; }
-  .only-narrow { display: none !important; }
-}
+/* Use the same language, account and full-screen menu controls at every width. */
+.site-header .only-narrow { display: inline-flex !important; }
 /* Mobile header actions: bare icons, aligned and finger-friendly without visible padding. */
 .lang.lang-icon { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; }
 .lang.lang-icon .icon { position: static; }
