@@ -121,7 +121,7 @@ export default function Header({ locale, viewer }: { locale: Locale; viewer: Vie
               <Link className="drawer-row" href={L("/login")}><span className="r-t">{m.signIn}</span></Link>
             )}
             <hr className="drawer-rule" />
-            {([["/who-we-are", m.who], ["/how-it-works", m.how], ["/help", m.help]] as [string, string][]).map(([href, label]) => (
+            {([["/about", m.about], ["/contact", m.supportUs], ["/help", m.faqs]] as [string, string][]).map(([href, label]) => (
               <Link key={href} className="drawer-row" href={L(href)} aria-current={isActive(href) ? "page" : undefined}><span className="r-t">{label}</span></Link>
             ))}
             {viewer && <><hr className="drawer-rule" /><form action={signOut} className="drawer-out"><input type="hidden" name="locale" value={locale} /><button className="drawer-row"><span className="r-t">{n.signOut}</span></button></form></>}
