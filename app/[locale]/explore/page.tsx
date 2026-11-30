@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import Icon from "@/components/Icon";
 import ExploreShell from "@/components/Explore";
-import { RememberResults } from "@/components/Bits";
 import { FundraiserCard } from "@/components/Campaign";
 import { getCategories, listCampaigns } from "@/lib/data";
 import { DEPARTMENTS, PER_PAGE } from "@/lib/constants";
@@ -35,7 +33,6 @@ export default async function Explore({ params, searchParams }: { params: Promis
   const options = { causes: cats.map((c) => [c.slug, c[`name_${locale}`]] as [string, string]), places: DEPARTMENTS.map((p) => [p, p] as [string, string]) };
   return (
     <div className="wrap page" style={{ gap: 20 }}>
-      <Suspense fallback={null}><RememberResults /></Suspense>
       <ExploreShell locale={locale} options={options}>
         {items.length ? (
           <div className="grid-cards">{items.map((c, i) => <FundraiserCard key={c.id} c={c} locale={locale} cats={cats} priority={i < 3} simplified />)}</div>

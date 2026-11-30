@@ -1,6 +1,4 @@
 "use client";
-import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import Icon from "./Icon";
 import { recordStat } from "@/app/actions";
@@ -49,40 +47,6 @@ export function ServiceWorker() {
     if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js").catch(() => {});
   }, []);
   return null;
-}
-
-/** Explore remembers its address and scroll position so a fundraiser can link back to the same results. */
-const RESULTS = "yk-results";
-export function RememberResults() {
-  const path = usePathname(), sp = useSearchParams();
-  useEffect(() => {
-    const url = `${path}${sp.toString() ? `?${sp}` : ""}`;
-    let saved: { url: string; y: number } | null = null;
-    try { saved = JSON.parse(sessionStorage.getItem(RESULTS) ?? "null"); } catch {}
-    if (saved?.url === url && sessionStorage.getItem(`${RESULTS}-restore`) === "1") {
-      sessionStorage.removeItem(`${RESULTS}-restore`);
-      requestAnimationFrame(() => window.scrollTo({ top: saved!.y, behavior: "instant" as ScrollBehavior }));
-    }
-    const save = () => { try { sessionStorage.setItem(RESULTS, JSON.stringify({ url, y: window.scrollY })); } catch {} };
-    save();
-    let frame = 0;
-    const onScroll = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(save); };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(frame); };
-  }, [path, sp]);
-  return null;
-}
-export function BackToResults({ locale }: { locale: Locale }) {
-  const x = t(locale).x.detail;
-  const [href, setHref] = useState<string | null>(null);
-  useEffect(() => {
-    try { const s = JSON.parse(sessionStorage.getItem(RESULTS) ?? "null"); if (s?.url?.startsWith(`/${locale}/explore`)) setHref(s.url); } catch {}
-  }, [locale]);
-  return (
-    <Link className="crumb" href={href ?? `/${locale}/explore`} onClick={() => { if (href) try { sessionStorage.setItem(`${RESULTS}-restore`, "1"); } catch {} }} scroll={!href}>
-      <Icon name="left" size={18} />{href ? x.back : x.backExplore}
-    </Link>
-  );
 }
 
 /** Section navigation that highlights the part of the page being read. */
