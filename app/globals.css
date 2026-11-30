@@ -560,7 +560,6 @@ dialog::backdrop { background: rgba(17,17,17, .45); }
 
 /* ---------- Organizer area ---------- */
 .dash-shell { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: 28px; align-items: start; }
-@media (min-width: 1000px) { .dash-shell { grid-template-columns: 240px minmax(0, 1fr); gap: 48px; } }
 /* Mobile tab navigation: never shrink pills or allow text and badges to overlap. */
 .side-nav { display: flex; min-width: 0; width: calc(100% + 2 * var(--gutter)); max-width: none; margin-inline: calc(-1 * var(--gutter)); gap: 8px; padding: 2px var(--gutter) 8px; scroll-padding-inline: var(--gutter); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; scroll-snap-type: x proximity; }
 .side-nav::-webkit-scrollbar { display: none; }
@@ -574,6 +573,13 @@ dialog::backdrop { background: rgba(17,17,17, .45); }
   .side-nav { flex-direction: column; position: sticky; top: 20px; width: 100%; max-width: 100%; margin: 0; padding: 0; overflow-x: visible; overflow-y: visible; scroll-snap-type: none; }
   .side-nav a { width: 100%; }
   .side-nav a .count { margin-left: auto; }
+}
+/* Account navigation fills mobile rows and sits above the content on desktop. */
+.dash-shell .side-nav { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; max-width: 100%; margin: 0; padding: 0; gap: 8px; position: static; overflow: visible; scroll-snap-type: none; }
+.dash-shell .side-nav a { width: 100%; white-space: normal; }
+@media (min-width: 1000px) {
+  .dash-shell .side-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .dash-shell .side-nav a { justify-content: center; }
 }
 .f-rows { display: flex; flex-direction: column; gap: 12px; }
 .f-row { display: grid; gap: 16px; padding: 16px; border-radius: 16px; border: 1.5px solid var(--sage); background: transparent; }
