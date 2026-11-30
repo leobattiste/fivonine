@@ -45,7 +45,7 @@ export function Cover({ c, className = "", sizes = "(min-width: 900px) 33vw, 100
   const pexelsId = /^pexels:([0-9]{4,10})$/.exec(c.cover_path ?? "")?.[1];
   return url ? (
     <div className={`frame ${className}`}>
-      <SafeImg icon={causeIcon[c.cause ?? "other"] ?? "image"} src={url} alt={pexelsId ? "Illustrative stock photo, not a real fundraiser beneficiary" : ""} sizes={sizes} loading={priority ? "eager" : "lazy"} decoding="async" />
+      <SafeImg icon={causeIcon[c.cause ?? "other"] ?? "image"} src={url} alt={pexelsId ? "Illustrative stock photo, not a real campaign beneficiary" : ""} sizes={sizes} loading={priority ? "eager" : "lazy"} decoding="async" />
       {pexelsId && <a className="credit-over" href={`https://www.pexels.com/photo/${pexelsId}/`} target="_blank" rel="noopener noreferrer">
         {pexelsDemoCredits[pexelsId] ?? "Photographer"} / Pexels
       </a>}

@@ -122,7 +122,7 @@ export async function setTestMode(_: ActionResult, f: FormData): Promise<ActionR
   if (error) return fail(error.message);
   await a.log("test_mode", "settings", "site", active ? "pre-launch test mode on" : "pre-launch test mode off");
   refresh();
-  return done(active ? "Test mode is on." : "Test mode is off. Every fundraiser needs full verification.");
+  return done(active ? "Test mode is on." : "Test mode is off. Every campaign needs full verification.");
 }
 export async function saveSettings(_: ActionResult, f: FormData): Promise<ActionResult> {
   const a = await admin();
@@ -179,10 +179,10 @@ export async function bulkCampaigns(_: ActionResult, f: FormData): Promise<Actio
   if (!a) return fail("Admin access required.");
   const ids = f.getAll("ids").map(String).filter((v) => UUID.test(v)).slice(0, 100);
   const op = s(f, "op"), note = s(f, "note", 2000);
-  if (!ids.length) return fail("Select at least one fundraiser.");
+  if (!ids.length) return fail("Select at least one campaign.");
   if (op === "suspend" && note.length < 5) return fail("Write a reason. The organizers will read it.");
   const { data: before, error: readError } = await a.sb.from("campaigns").select("id,status,featured").in("id", ids);
-  if (readError || !before?.length) return fail(readError?.message ?? "No selected fundraisers were found.");
+  if (readError || !before?.length) return fail(readError?.message ?? "No selected campaigns were found.");
   let patch: Record<string, unknown>;
   if (op === "feature") patch = { featured: true };
   else if (op === "unfeature") patch = { featured: false };
@@ -198,12 +198,12 @@ export async function bulkCampaigns(_: ActionResult, f: FormData): Promise<Actio
   } else return fail("Choose an action.");
   if (op === "suspend") {
     const live = (before ?? []).filter((r) => ["live", "pending", "needs_changes"].includes(r.status)).map((r) => r.id);
-    if (!live.length) return fail("None of the selected fundraisers can be suspended.");
+    if (!live.length) return fail("None of the selected campaigns can be suspended.");
     const { data, error } = await a.sb.rpc("suspend_campaigns", { ids: live, reason: note });
-    if (error || data !== live.length) return fail(error?.message ?? "The selected fundraisers could not all be suspended.");
+    if (error || data !== live.length) return fail(error?.message ?? "The selected campaigns could not all be suspended.");
   } else {
     const { data, error } = await a.sb.from("campaigns").update(patch).in("id", ids).select("id");
-    if (error || data?.length !== ids.length) return fail(error?.message ?? "Some selected fundraisers were not found. Refresh and retry.");
+    if (error || data?.length !== ids.length) return fail(error?.message ?? "Some selected campaigns were not found. Refresh and retry.");
   }
   await a.log(`bulk_${op}`, "campaign", ids.join(",").slice(0, 200), note);
   after(() => drainOutbox());
@@ -214,7 +214,7 @@ export async function decideChanges(_: ActionResult, f: FormData): Promise<Actio
   const a = await admin();
   if (!a) return fail("Admin access required.");
   const id = s(f, "id"), decision = s(f, "decision"), note = s(f, "note", 2000);
-  if (!UUID.test(id)) return fail("Unknown fundraiser.");
+  if (!UUID.test(id)) return fail("Unknown campaign.");
   if (decision === "approve") {
     const { data, error } = await a.sb.rpc("apply_campaign_changes", { cid: id, checked_identity: f.get("identity_checked") === "on", checked_recipient: f.get("recipient_checked") === "on" });
     if (error || data !== "ok") return fail(error?.message ?? "These changes are no longer waiting.");

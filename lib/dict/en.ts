@@ -269,7 +269,7 @@ const en = {
   },
   auth: {
     title: "Sign in to yon kout men",
-    sub: "You need an account to create a campaign, bookmark fundraisers and tell organizers you sent support.",
+    sub: "You need an account to create a campaign, bookmark campaigns and tell organizers you sent support.",
     signIn: "Sign in",
     signUp: "Create account",
     name: "Your name",
@@ -299,7 +299,7 @@ const en = {
     notifications: "Notifications",
     profile: "Profile",
     noCampaigns: "You haven't created a campaign yet.",
-    noSaved: "Fundraisers you bookmark appear here.",
+    noSaved: "Campaigns you bookmark appear here.",
     noNotifications: "Nothing new.",
     markRead: "Mark all as read",
     manage: "Manage",
@@ -375,9 +375,9 @@ const en = {
   },
   tierHelp: {
     none: "Our team read this campaign. This label alone does not confirm identity or recipient details.",
-    id_checked: "Our review team checked the organizer’s ID, photo holding it and recipient details. This does not guarantee the fundraiser or any transfer. You send support directly.",
-    community: "Identity and recipient details were checked, and people in the community confirmed the need. This is not a guarantee of the fundraiser or any transfer.",
-    organization: "Run by an organization our team checked, including its organizer and recipient details. This is not a guarantee of the fundraiser or any transfer.",
+    id_checked: "Our review team checked the organizer’s ID, photo holding it and recipient details. This does not guarantee the campaign or any transfer. You send support directly.",
+    community: "Identity and recipient details were checked, and people in the community confirmed the need. This is not a guarantee of the campaign or any transfer.",
+    organization: "Run by an organization our team checked, including its organizer and recipient details. This is not a guarantee of the campaign or any transfer.",
   },
   relations: { self: "Myself", family: "A family member", friend: "A friend", neighbor: "A neighbor", community: "My community", organization: "My organization", other: "Someone else" },
   vouchRoles: { church: "Church", school: "School", clinic: "Clinic or hospital", leader: "Community leader", organization: "Organization", neighbor: "Neighbor", other: "Other" },
@@ -426,7 +426,7 @@ const en = {
     body: [
       "When someone in Haiti needs help with a hospital bill, a school year or a funeral, the request travels by word of mouth and WhatsApp. It works, but it's hard to know what's real, and hard for the person in need to reach people beyond their own circle.",
       "Yon kout men is a public place for those requests. Each campaign tells one story, shows who is behind it, and lists exactly how to send support, in the ways Haitians already use: money transfer, mobile wallet, bank.",
-      "We read every campaign before it goes public. Our review team checks the organizer’s identity and recipient details. Churches, schools and neighbors can also vouch for what they know. These checks do not guarantee a fundraiser or a transfer. You send support directly; we do not handle the money or take a fee.",
+      "We read every campaign before it goes public. Our review team checks the organizer’s identity and recipient details. Churches, schools and neighbors can also vouch for what they know. These checks do not guarantee a campaign or a transfer. You send support directly; we do not handle the money or take a fee.",
     ],
     valuesTitle: "What we hold to",
     values: [
@@ -545,7 +545,7 @@ const en = {
     new_contribution: (t: string) => `Someone said they sent support to: ${t}`,
     campaign_update: (t: string) => `New update on: ${t}`,
     vouch_approved: (t: string) => `Someone vouched for: ${t}`,
-    reminder: (t: string) => `A fundraiser you bookmarked is still open: ${t}`,
+    reminder: (t: string) => `A campaign you bookmarked is still open: ${t}`,
 
     message: (t: string) => t ? `New message about ${t}.` : "New message.",
     support_confirmed: (t: string) => t ? `The organizer confirmed they received your help for ${t}.` : "The organizer confirmed they received your help.",

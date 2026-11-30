@@ -1,25 +1,25 @@
 import type { Locale } from "../i18n";
 
 /**
- * Every word the fundraiser form shows, in one place.
- * One word per idea:  fundraiser = ranmasaj / collecte / recaudación
+ * Every word the campaign form shows, in one place.
+ * One word per idea:  campaign = kanpay / campagne / campaña
  *                     ways to receive money = fason pou resevwa lajan / moyens de recevoir l'argent / formas de recibir el dinero
  * Kreyòl is written first; the other languages follow it. Labels are short and spoken.
  */
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 const ht = {
-  intro: { title: "Kòmanse yon ranmasaj", lead: "Kèk minit pou rakonte istwa a. Ekip nou an verifye l anvan l parèt.", how: [["Anviwon 10 a 15 minit", "Ou pa bezwen fini tout an menm tan."], ["Li anrejistre pou kont li", "Ou ka kite epi kontinye pita, sou nenpòt aparèy."], ["Pyès ou rete prive", "Se sèlman ekip verifikasyon an ki wè l. Verifikasyon pran jiska 2 jou."]] as [string, string][], start: "Kòmanse", continueTitle: "Kontinye kote w te rive", savedOn: (d: string) => `Anrejistre ${d}`, needsChanges: "Gen chanjman pou fè", deviceDraft: "Kontinye sa w te kòmanse sou aparèy sa a", untitled: "Ranmasaj san tit", startNew: "Kòmanse yon lòt" },
+  intro: { title: "Kreye yon kanpay", lead: "Kèk minit pou rakonte istwa a. Ekip nou an verifye l anvan l parèt.", how: [["Anviwon 10 a 15 minit", "Ou pa bezwen fini tout an menm tan."], ["Li anrejistre pou kont li", "Ou ka kite epi kontinye pita, sou nenpòt aparèy."], ["Pyès ou rete prive", "Se sèlman ekip verifikasyon an ki wè l. Verifikasyon pran jiska 2 jou."]] as [string, string][], start: "Kòmanse", continueTitle: "Kontinye kote w te rive", savedOn: (d: string) => `Anrejistre ${d}`, needsChanges: "Gen chanjman pou fè", deviceDraft: "Kontinye sa w te kòmanse sou aparèy sa a", untitled: "Kanpay san tit", startNew: "Kòmanse yon lòt" },
   save: { saving: "L ap anrejistre…", saved: (t: string) => `Anrejistre nan kont ou · ${t}`, deviceOnly: "Anrejistre sou aparèy sa a. Ajoute yon tit pou l anrejistre nan kont ou tou.", failed: "Nou pa t ka anrejistre. Gade koneksyon w; n ap eseye ankò.", readyToSend: "Pare pou voye" },
   steps: { basics: "Pou kiyès", story: "Istwa", goal: "Objektif", media: "Foto", receive: "Lajan", verification: "Idantite", submit: "Voye" },
-  nav: { previous: "Retounen", next: "Kontinye", edit: "Chanje", allSteps: "Tout etap yo", who: "Pou kiyès ranmasaj la ye?", self: "Pou mwen", other: "Pou yon lòt moun", org: "Pou yon òganizasyon", selfHint: "Pou pwòp bezwen pa m", otherHint: "Yon moun, yon fanmi oswa yon kominote", orgHint: "Yon lekòl, yon legliz oswa yon gwoup", selfName: "Non w", orgName: "Non òganizasyon an", authorization: "Si w ap ranmase pou yon lòt moun, ajoute prèv ou gen dwa fè l (yon lèt, yon mesaj de moun nan)." },
+  nav: { previous: "Retounen", next: "Kontinye", edit: "Chanje", allSteps: "Tout etap yo", who: "Pou kiyès kanpay la ye?", self: "Pou mwen", other: "Pou yon lòt moun", org: "Pou yon òganizasyon", selfHint: "Pou pwòp bezwen pa m", otherHint: "Yon moun, yon fanmi oswa yon kominote", orgHint: "Yon lekòl, yon legliz oswa yon gwoup", selfName: "Non w", orgName: "Non òganizasyon an", authorization: "Si w ap ranmase pou yon lòt moun, ajoute prèv ou gen dwa fè l (yon lèt, yon mesaj de moun nan)." },
   ready: { title: "Prepare sa yo anvan", items: ["Yon foto ki klè", "Pyès idantite w ak yon selfi kote w kenbe l", "Yon kont MonCash, NatCash, bank oswa transfè"], dismiss: "Mwen pare" },
   c: {
     addDocument: "Ajoute yon dokiman", addPhoto: "Ajoute foto", beneficiary: "Non moun nan", choose: "Chwazi", commune: "Vil oswa komin", department: "Depatman",
-    consentTruth: "Tout sa m ekri yo vre.", consentTerms: "M dakò ak kondisyon yo ak règ kominote a.", consentOff: "M konprann moun yo voye lajan an dirèkteman bay moun k ap resevwa a. yon kout men pa janm kenbe lajan an, epi li ka retire yon ranmasaj ki pa respekte règ yo.",
+    consentTruth: "Tout sa m ekri yo vre.", consentTerms: "M dakò ak kondisyon yo ak règ kominote a.", consentOff: "M konprann moun yo voye lajan an dirèkteman bay moun k ap resevwa a. yon kout men pa janm kenbe lajan an, epi li ka retire yon kanpay ki pa respekte règ yo.",
     contactEmail: "Imèl", contactName: "Non konplè w, jan li ye sou pyès ou", groupApp: "Aplikasyon (aletranje)", groupBank: "Bank", groupTransfer: "Transfè lajan", groupWallet: "Lajan sou telefòn",
     hintApp: "Non sou kont lan ak imèl oswa @non", hintBank: "Non sou kont lan, nimewo kont lan, lajan", hintOther: "Esplike kijan moun ka voye lajan an", hintTransfer: "Non konplè moun k ap resevwa a, vil, peyi", hintWallet: "Non sou kont lan ak nimewo a",
-    idBack: "Pyès, dèyè", idFront: "Pyès, devan", missing: "Sa ki manke toujou", needContact: "Ajoute non w, imèl ou ak telefòn ou.", needIdentity: "Ajoute pyès ou ak yon selfi kote w kenbe l.", needRecipient: "Di pou kiyès ranmasaj la ye.",
+    idBack: "Pyès, dèyè", idFront: "Pyès, devan", missing: "Sa ki manke toujou", needContact: "Ajoute non w, imèl ou ak telefòn ou.", needIdentity: "Ajoute pyès ou ak yon selfi kote w kenbe l.", needRecipient: "Di pou kiyès kanpay la ye.",
     referenceContact: "Telefòn oswa imèl li", referenceName: "Yon moun ki ka konfime istwa w", relation: "Ki relasyon w ak li?", selfie: "Ou menm k ap kenbe pyès la",
     tooBig: "Fichye a twò gwo. Sèvi ak youn ki pi piti pase 8 MB.", uploadFailed: "Li pa monte. Gade koneksyon w epi eseye ankò.", uploaded: "Li monte", uploading: "L ap monte…",
   },
@@ -48,8 +48,8 @@ const ht = {
   },
   x: {
     err: { cause: "Chwazi ki kalite bezwen.", consent: "Tcheke tout bwat yo.", cover: "Ajoute yon foto kouvèti.", department: "Chwazi yon depatman.", details: "Ranpli detay yo.", link: "Yon lyen dwe kòmanse ak https://", method: "Ajoute omwen yon fason pou resevwa lajan.", title: "Ekri yon tit (omwen 4 lèt)." },
-    link: "Lyen peman", linkHint: "Pa egzanp yon lyen PayPal oswa Cash App (https://)", liveNote: "Ranmasaj sa a piblik. Chanjman yo pase pa verifikasyon anvan.", optional: "si w vle",
-    saveDraft: "Anrejistre bouyon", saving: "L ap anrejistre…", savedAccount: (t: string) => `Anrejistre a ${t}`, savedDeviceAt: (t: string) => `Kenbe sou aparèy la · ${t}`, submitChanges: "Voye chanjman yo", title: "Kòmanse yon ranmasaj",
+    link: "Lyen peman", linkHint: "Pa egzanp yon lyen PayPal oswa Cash App (https://)", liveNote: "Kanpay sa a piblik. Chanjman yo pase pa verifikasyon anvan.", optional: "si w vle",
+    saveDraft: "Anrejistre bouyon", saving: "L ap anrejistre…", savedAccount: (t: string) => `Anrejistre a ${t}`, savedDeviceAt: (t: string) => `Kenbe sou aparèy la · ${t}`, submitChanges: "Voye chanjman yo", title: "Kreye yon kanpay",
   },
   pay: { holder: "Non sou kont lan", phone: "Nimewo telefòn", account: "Nimewo kont", currency: "Lajan", country: "Peyi", city: "Vil", handle: "Imèl, telefòn oswa $non", name: "Non metòd la", instructions: "Kijan pou voye" },
 };
@@ -57,17 +57,17 @@ const ht = {
 type FormText = typeof ht;
 
 const fr: FormText = {
-  intro: { title: "Lancer une collecte", lead: "Quelques minutes pour raconter l’histoire. Notre équipe la vérifie avant publication.", how: [["Environ 10 à 15 minutes", "Pas besoin de tout finir d’un coup."], ["Enregistrement automatique", "Partez quand vous voulez et reprenez plus tard, sur n’importe quel appareil."], ["Votre pièce reste privée", "Seule l’équipe de vérification la voit. La vérification prend jusqu’à 2 jours."]], start: "Commencer", continueTitle: "Reprendre là où vous en étiez", savedOn: (d: string) => `Enregistré ${d}`, needsChanges: "Modifications demandées", deviceDraft: "Reprendre ce que vous avez commencé sur cet appareil", untitled: "Collecte sans titre", startNew: "En commencer une autre" },
+  intro: { title: "Créer une campagne", lead: "Quelques minutes pour raconter l’histoire. Notre équipe la vérifie avant publication.", how: [["Environ 10 à 15 minutes", "Pas besoin de tout finir d’un coup."], ["Enregistrement automatique", "Partez quand vous voulez et reprenez plus tard, sur n’importe quel appareil."], ["Votre pièce reste privée", "Seule l’équipe de vérification la voit. La vérification prend jusqu’à 2 jours."]], start: "Commencer", continueTitle: "Reprendre là où vous en étiez", savedOn: (d: string) => `Enregistré ${d}`, needsChanges: "Modifications demandées", deviceDraft: "Reprendre ce que vous avez commencé sur cet appareil", untitled: "Campagne sans titre", startNew: "En commencer une autre" },
   save: { saving: "Enregistrement…", saved: (t: string) => `Enregistré dans votre compte · ${t}`, deviceOnly: "Gardé sur cet appareil. Ajoutez un titre pour l’enregistrer aussi dans votre compte.", failed: "Enregistrement impossible. Vérifiez votre connexion ; nous réessayons.", readyToSend: "Prêt à envoyer" },
   steps: { basics: "Pour qui", story: "Histoire", goal: "Objectif", media: "Photos", receive: "Argent", verification: "Identité", submit: "Envoi" },
-  nav: { previous: "Retour", next: "Continuer", edit: "Modifier", allSteps: "Toutes les étapes", who: "Pour qui est cette collecte ?", self: "Pour moi", other: "Pour quelqu’un d’autre", org: "Pour une organisation", selfHint: "Pour mon propre besoin", otherHint: "Une personne, une famille ou une communauté", orgHint: "Une école, une église ou un groupe", selfName: "Votre nom", orgName: "Nom de l’organisation", authorization: "Si vous collectez pour quelqu’un d’autre, ajoutez une preuve que vous en avez le droit (une lettre, un message de sa part)." },
+  nav: { previous: "Retour", next: "Continuer", edit: "Modifier", allSteps: "Toutes les étapes", who: "Pour qui est cette campagne ?", self: "Pour moi", other: "Pour quelqu’un d’autre", org: "Pour une organisation", selfHint: "Pour mon propre besoin", otherHint: "Une personne, une famille ou une communauté", orgHint: "Une école, une église ou un groupe", selfName: "Votre nom", orgName: "Nom de l’organisation", authorization: "Si vous collectez pour quelqu’un d’autre, ajoutez une preuve que vous en avez le droit (une lettre, un message de sa part)." },
   ready: { title: "Préparez ceci avant de commencer", items: ["Une photo nette", "Votre pièce d’identité et un selfie en la tenant", "Un compte MonCash, NatCash, bancaire ou de transfert"], dismiss: "Je suis prêt" },
   c: {
     addDocument: "Ajouter un document", addPhoto: "Ajouter une photo", beneficiary: "Son nom", choose: "Choisir", commune: "Ville ou commune", department: "Département",
-    consentTruth: "Tout ce que j’ai écrit est vrai.", consentTerms: "J’accepte les conditions et les règles de la communauté.", consentOff: "Je comprends que les donateurs envoient l’argent directement au destinataire. yon kout men ne garde jamais l’argent et peut retirer une collecte qui ne respecte pas les règles.",
+    consentTruth: "Tout ce que j’ai écrit est vrai.", consentTerms: "J’accepte les conditions et les règles de la communauté.", consentOff: "Je comprends que les donateurs envoient l’argent directement au destinataire. yon kout men ne garde jamais l’argent et peut retirer une campagne qui ne respecte pas les règles.",
     contactEmail: "E-mail", contactName: "Nom complet, comme sur votre pièce", groupApp: "Applications (depuis l’étranger)", groupBank: "Banque", groupTransfer: "Transfert d’argent", groupWallet: "Argent mobile",
     hintApp: "Nom du compte et e-mail ou identifiant", hintBank: "Nom du compte, numéro de compte, devise", hintOther: "Expliquez comment envoyer l’argent", hintTransfer: "Nom complet du destinataire, ville, pays", hintWallet: "Nom du compte et numéro",
-    idBack: "Pièce, verso", idFront: "Pièce, recto", missing: "Il manque encore", needContact: "Ajoutez votre nom, e-mail et téléphone.", needIdentity: "Ajoutez votre pièce et un selfie en la tenant.", needRecipient: "Indiquez pour qui est la collecte.",
+    idBack: "Pièce, verso", idFront: "Pièce, recto", missing: "Il manque encore", needContact: "Ajoutez votre nom, e-mail et téléphone.", needIdentity: "Ajoutez votre pièce et un selfie en la tenant.", needRecipient: "Indiquez pour qui est la campagne.",
     referenceContact: "Son téléphone ou e-mail", referenceName: "Quelqu’un qui peut confirmer votre histoire", relation: "Quel est votre lien ?", selfie: "Vous tenant votre pièce",
     tooBig: "Fichier trop lourd. Utilisez-en un de moins de 8 Mo.", uploadFailed: "L’envoi a échoué. Vérifiez votre connexion et réessayez.", uploaded: "Envoyé", uploading: "Envoi…",
   },
@@ -96,21 +96,21 @@ const fr: FormText = {
   },
   x: {
     err: { cause: "Choisissez le type de besoin.", consent: "Cochez toutes les cases.", cover: "Ajoutez une photo de couverture.", department: "Choisissez un département.", details: "Remplissez les détails.", link: "Un lien doit commencer par https://", method: "Ajoutez au moins un moyen de recevoir l’argent.", title: "Écrivez un titre (4 lettres minimum)." },
-    link: "Lien de paiement", linkHint: "Par exemple un lien PayPal ou Cash App (https://)", liveNote: "Cette collecte est publique. Les changements passent d’abord en vérification.", optional: "facultatif",
-    saveDraft: "Enregistrer le brouillon", saving: "Enregistrement…", savedAccount: (t: string) => `Enregistré à ${t}`, savedDeviceAt: (t: string) => `Gardé sur cet appareil · ${t}`, submitChanges: "Envoyer les changements", title: "Lancer une collecte",
+    link: "Lien de paiement", linkHint: "Par exemple un lien PayPal ou Cash App (https://)", liveNote: "Cette campagne est publique. Les changements passent d’abord en vérification.", optional: "facultatif",
+    saveDraft: "Enregistrer le brouillon", saving: "Enregistrement…", savedAccount: (t: string) => `Enregistré à ${t}`, savedDeviceAt: (t: string) => `Gardé sur cet appareil · ${t}`, submitChanges: "Envoyer les changements", title: "Créer une campagne",
   },
   pay: { holder: "Nom du compte", phone: "Numéro de téléphone", account: "Numéro de compte", currency: "Devise", country: "Pays", city: "Ville", handle: "E-mail, téléphone ou $identifiant", name: "Nom du moyen", instructions: "Comment envoyer" },
 };
 
 const en: FormText = {
-  intro: { title: "Start a fundraiser", lead: "A few minutes to tell the story. Our team checks it before it goes public.", how: [["About 10–15 minutes", "You don’t have to finish in one go."], ["Saves as you go", "Leave anytime and pick up later, on any device."], ["Your ID stays private", "Only our review team sees it. Review takes up to 2 days."]], start: "Start", continueTitle: "Pick up where you left off", savedOn: (d: string) => `Saved ${d}`, needsChanges: "Needs changes", deviceDraft: "Continue what you started on this device", untitled: "Untitled fundraiser", startNew: "Start a new one" },
+  intro: { title: "Create a campaign", lead: "A few minutes to tell the story. Our team checks it before it goes public.", how: [["About 10–15 minutes", "You don’t have to finish in one go."], ["Saves as you go", "Leave anytime and pick up later, on any device."], ["Your ID stays private", "Only our review team sees it. Review takes up to 2 days."]], start: "Start", continueTitle: "Pick up where you left off", savedOn: (d: string) => `Saved ${d}`, needsChanges: "Needs changes", deviceDraft: "Continue what you started on this device", untitled: "Untitled campaign", startNew: "Start a new one" },
   save: { saving: "Saving…", saved: (t: string) => `Saved to your account · ${t}`, deviceOnly: "Saved on this device. Add a title to also save it to your account.", failed: "Couldn’t save. Check your connection; we’ll keep trying.", readyToSend: "Ready to send" },
   steps: { basics: "Who", story: "Story", goal: "Goal", media: "Photos", receive: "Money", verification: "ID", submit: "Send" },
-  nav: { previous: "Back", next: "Continue", edit: "Edit", allSteps: "All steps", who: "Who is this fundraiser for?", self: "Me", other: "Someone else", org: "An organization", selfHint: "For my own need", otherHint: "A person, family or community", orgHint: "A school, church or group", selfName: "Your name", orgName: "Organization name", authorization: "Raising for someone else? Add proof you’re allowed to (a letter, or a message from them)." },
+  nav: { previous: "Back", next: "Continue", edit: "Edit", allSteps: "All steps", who: "Who is this campaign for?", self: "Me", other: "Someone else", org: "An organization", selfHint: "For my own need", otherHint: "A person, family or community", orgHint: "A school, church or group", selfName: "Your name", orgName: "Organization name", authorization: "Raising for someone else? Add proof you’re allowed to (a letter, or a message from them)." },
   ready: { title: "Have these ready", items: ["A clear photo", "Your ID and a selfie holding it", "A MonCash, NatCash, bank or transfer account"], dismiss: "I’m ready" },
   c: {
     addDocument: "Add a document", addPhoto: "Add photo", beneficiary: "Their name", choose: "Choose", commune: "Town or commune", department: "Department",
-    consentTruth: "Everything I wrote is true.", consentTerms: "I accept the terms and community rules.", consentOff: "I understand supporters send money directly to the receiver. yon kout men never holds the money and can remove a fundraiser that breaks the rules.",
+    consentTruth: "Everything I wrote is true.", consentTerms: "I accept the terms and community rules.", consentOff: "I understand supporters send money directly to the receiver. yon kout men never holds the money and can remove a campaign that breaks the rules.",
     contactEmail: "Email", contactName: "Full name, as on your ID", groupApp: "Apps (from abroad)", groupBank: "Bank", groupTransfer: "Money transfer", groupWallet: "Mobile money",
     hintApp: "Name on the account and email or @handle", hintBank: "Name on the account, account number, currency", hintOther: "Explain how people can send the money", hintTransfer: "Receiver’s full name, city, country", hintWallet: "Name on the account and the number",
     idBack: "ID, back", idFront: "ID, front", missing: "Still needed", needContact: "Add your name, email and phone.", needIdentity: "Add your ID and a selfie holding it.", needRecipient: "Say who it’s for.",
@@ -142,21 +142,21 @@ const en: FormText = {
   },
   x: {
     err: { cause: "Choose the kind of need.", consent: "Tick all the boxes.", cover: "Add a cover photo.", department: "Choose a department.", details: "Fill in the details.", link: "A link must start with https://", method: "Add at least one way to receive money.", title: "Write a title (4+ letters)." },
-    link: "Payment link", linkHint: "For example a PayPal or Cash App link (https://)", liveNote: "This fundraiser is public. Changes go to review first.", optional: "optional",
-    saveDraft: "Save draft", saving: "Saving…", savedAccount: (t: string) => `Saved at ${t}`, savedDeviceAt: (t: string) => `Kept on this device · ${t}`, submitChanges: "Send changes", title: "Start a fundraiser",
+    link: "Payment link", linkHint: "For example a PayPal or Cash App link (https://)", liveNote: "This campaign is public. Changes go to review first.", optional: "optional",
+    saveDraft: "Save draft", saving: "Saving…", savedAccount: (t: string) => `Saved at ${t}`, savedDeviceAt: (t: string) => `Kept on this device · ${t}`, submitChanges: "Send changes", title: "Create a campaign",
   },
   pay: { holder: "Name on the account", phone: "Phone number", account: "Account number", currency: "Currency", country: "Country", city: "City", handle: "Email, phone or $tag", name: "Method name", instructions: "How to send" },
 };
 
 const es: FormText = {
-  intro: { title: "Iniciar una recaudación", lead: "Unos minutos para contar la historia. Nuestro equipo la revisa antes de publicarla.", how: [["Unos 10 a 15 minutos", "No tienes que terminar de una vez."], ["Se guarda sola", "Sal cuando quieras y sigue después, en cualquier dispositivo."], ["Tu documento es privado", "Solo el equipo de revisión lo ve. La revisión tarda hasta 2 días."]], start: "Empezar", continueTitle: "Sigue donde lo dejaste", savedOn: (d: string) => `Guardado ${d}`, needsChanges: "Requiere cambios", deviceDraft: "Continuar lo que empezaste en este dispositivo", untitled: "Recaudación sin título", startNew: "Empezar otra" },
+  intro: { title: "Crear una campaña", lead: "Unos minutos para contar la historia. Nuestro equipo la revisa antes de publicarla.", how: [["Unos 10 a 15 minutos", "No tienes que terminar de una vez."], ["Se guarda sola", "Sal cuando quieras y sigue después, en cualquier dispositivo."], ["Tu documento es privado", "Solo el equipo de revisión lo ve. La revisión tarda hasta 2 días."]], start: "Empezar", continueTitle: "Sigue donde lo dejaste", savedOn: (d: string) => `Guardado ${d}`, needsChanges: "Requiere cambios", deviceDraft: "Continuar lo que empezaste en este dispositivo", untitled: "Campaña sin título", startNew: "Empezar otra" },
   save: { saving: "Guardando…", saved: (t: string) => `Guardado en tu cuenta · ${t}`, deviceOnly: "Guardado en este dispositivo. Añade un título para guardarlo también en tu cuenta.", failed: "No se pudo guardar. Revisa tu conexión; lo seguiremos intentando.", readyToSend: "Listo para enviar" },
   steps: { basics: "Para quién", story: "Historia", goal: "Meta", media: "Fotos", receive: "Dinero", verification: "Identidad", submit: "Enviar" },
-  nav: { previous: "Atrás", next: "Continuar", edit: "Editar", allSteps: "Todos los pasos", who: "¿Para quién es esta recaudación?", self: "Para mí", other: "Para otra persona", org: "Para una organización", selfHint: "Para mi propia necesidad", otherHint: "Una persona, familia o comunidad", orgHint: "Una escuela, iglesia o grupo", selfName: "Tu nombre", orgName: "Nombre de la organización", authorization: "¿Recaudas para otra persona? Añade una prueba de que puedes hacerlo (una carta o un mensaje suyo)." },
+  nav: { previous: "Atrás", next: "Continuar", edit: "Editar", allSteps: "Todos los pasos", who: "¿Para quién es esta campaña?", self: "Para mí", other: "Para otra persona", org: "Para una organización", selfHint: "Para mi propia necesidad", otherHint: "Una persona, familia o comunidad", orgHint: "Una escuela, iglesia o grupo", selfName: "Tu nombre", orgName: "Nombre de la organización", authorization: "¿Recaudas para otra persona? Añade una prueba de que puedes hacerlo (una carta o un mensaje suyo)." },
   ready: { title: "Ten esto a mano", items: ["Una foto clara", "Tu documento y una selfie sosteniéndolo", "Una cuenta MonCash, NatCash, bancaria o de envío"], dismiss: "Estoy listo" },
   c: {
     addDocument: "Añadir un documento", addPhoto: "Añadir foto", beneficiary: "Su nombre", choose: "Elegir", commune: "Ciudad o comuna", department: "Departamento",
-    consentTruth: "Todo lo que escribí es verdad.", consentTerms: "Acepto las condiciones y las reglas de la comunidad.", consentOff: "Entiendo que los donantes envían el dinero directamente a quien lo recibe. yon kout men nunca guarda el dinero y puede retirar una recaudación que no cumpla las reglas.",
+    consentTruth: "Todo lo que escribí es verdad.", consentTerms: "Acepto las condiciones y las reglas de la comunidad.", consentOff: "Entiendo que los donantes envían el dinero directamente a quien lo recibe. yon kout men nunca guarda el dinero y puede retirar una campaña que no cumpla las reglas.",
     contactEmail: "Correo", contactName: "Nombre completo, como en tu documento", groupApp: "Apps (desde el exterior)", groupBank: "Banco", groupTransfer: "Envío de dinero", groupWallet: "Dinero móvil",
     hintApp: "Nombre de la cuenta y correo o usuario", hintBank: "Nombre de la cuenta, número de cuenta, moneda", hintOther: "Explica cómo enviar el dinero", hintTransfer: "Nombre completo de quien recibe, ciudad, país", hintWallet: "Nombre de la cuenta y el número",
     idBack: "Documento, reverso", idFront: "Documento, frente", missing: "Aún falta", needContact: "Añade tu nombre, correo y teléfono.", needIdentity: "Añade tu documento y una selfie sosteniéndolo.", needRecipient: "Di para quién es.",
@@ -188,8 +188,8 @@ const es: FormText = {
   },
   x: {
     err: { cause: "Elige el tipo de necesidad.", consent: "Marca todas las casillas.", cover: "Añade una foto de portada.", department: "Elige un departamento.", details: "Completa los datos.", link: "Un enlace debe empezar por https://", method: "Añade al menos una forma de recibir el dinero.", title: "Escribe un título (4 letras o más)." },
-    link: "Enlace de pago", linkHint: "Por ejemplo un enlace de PayPal o Cash App (https://)", liveNote: "Esta recaudación es pública. Los cambios pasan primero por revisión.", optional: "opcional",
-    saveDraft: "Guardar borrador", saving: "Guardando…", savedAccount: (t: string) => `Guardado a las ${t}`, savedDeviceAt: (t: string) => `Guardado en este dispositivo · ${t}`, submitChanges: "Enviar cambios", title: "Iniciar una recaudación",
+    link: "Enlace de pago", linkHint: "Por ejemplo un enlace de PayPal o Cash App (https://)", liveNote: "Esta campaña es pública. Los cambios pasan primero por revisión.", optional: "opcional",
+    saveDraft: "Guardar borrador", saving: "Guardando…", savedAccount: (t: string) => `Guardado a las ${t}`, savedDeviceAt: (t: string) => `Guardado en este dispositivo · ${t}`, submitChanges: "Enviar cambios", title: "Crear una campaña",
   },
   pay: { holder: "Nombre de la cuenta", phone: "Número de teléfono", account: "Número de cuenta", currency: "Moneda", country: "País", city: "Ciudad", handle: "Correo, teléfono o $usuario", name: "Nombre del método", instructions: "Cómo enviar" },
 };

@@ -4,7 +4,7 @@ import type { X } from "./x-en";
 const x: X = {
   brand: { name: "yon kout men", tagline: "Yon kout men ant Ayisyen, kèlkeswa kote yo ye." },
   nav: {
-    explore: "Fè yon don", fundraiser: "Ranmase sipò", how: "Kijan sa mache", about: "Sou nou", share: "Kreye yon kanpay", search: "Chèche", searchLabel: "Chèche kanpay",
+    explore: "Fè yon don", fundraiser: "Kreye yon kanpay", how: "Kijan sa mache", about: "Sou nou", share: "Kreye yon kanpay", search: "Chèche", searchLabel: "Chèche kanpay",
     searchHint: "Yon non, yon kote oswa yon bezwen", go: "Chèche", signIn: "Konekte", account: "Kont", openMenu: "Louvri meni an", closeMenu: "Fèmen meni an",
     socials: "Rezo sosyal", otherLink: "Lòt lyen",     dashboard: "Apèsi", fundraisers: "Kanpay mwen yo", saved: "Favori mwen yo", notifications: "Notifikasyon", profile: "Pwofil", admin: "Administrasyon", signOut: "Dekonekte",
     settings: "Paramèt", preferences: "Preferans", security: "Sekirite", requestDeletion: "Mande pou efase kont mwen",
@@ -69,7 +69,7 @@ const x: X = {
     pendingChanges: "Chanjman pou kanpay sa a ap pase anba verifikasyon. Vizitè yo wè vèsyon ki deja pibliye a anba a.",
   },
   form: {
-    title: "Kòmanse yon kanpay",
+    title: "Kreye yon kanpay",
     sub: "Rakonte istwa w, montre pou kiyès li ye, epi di kijan moun ka ede. Ekip nou an egzamine li anvan nou pibliye li.",
     editTitle: "Modifye kanpay ou a",
     steps: ["Pou kiyès li ye", "Istwa a", "Foto", "Kijan pou bay sipò", "Verifikasyon", "Revize epi voye"],
@@ -160,7 +160,7 @@ const x: X = {
         { id: "receive", title: "Ekri enfòmasyon ki pèmèt moun voye sipò", points: ["Ekri non konplè moun k ap resevwa a egzakteman jan li ye sou pyès idantite li.", "Pou yon bank, ajoute non bank la, non sou kont lan, nimewo kont lan ak lajan li itilize.", "Pou yon lyen, kole adrès konplè a ki kòmanse ak https://", "Li chak nimewo de fwa. Moun k ap bay sipò yo ap voye selon enfòmasyon ou ekri yo."] },
         { id: "share", title: "Pataje li ak moun pa w yo", points: ["Voye lyen an sou WhatsApp bay fanmi w ak gwoup legliz ak lekòl yo.", "Enprime afich la ak kòd QR li pou legliz ou oswa mache a.", "Mande yon moun ki konnen bezwen an pou l garanti kanpay la sou paj la.", "Pibliye yon nouvèl chak semèn oswa chak de semèn, menm si li kout."] },
         { id: "updates", title: "Pibliye nouvèl ki bay konfyans", points: ["Pibliye yon ti nouvèl chak semèn oswa chak de semèn, menm si pa gen anyen gwo ki pase.", "Ajoute yon foto, yon resi oswa yon devis lè w depanse.", "Di moun ki ede yo mèsi, men pa mete non yo san w pa mande yo.", "Di klèman sa ki toujou manke."] },
-        { id: "finish", title: "Fini byen", points: ["Make chak transfè ou resevwa pou moun yo wè l rive.", "Lè bezwen an kouvri, ekri yon rapò final: sa ki peye ak sa ki rete.", "Si gen lajan ki rete, di kisa w ap fè ak li.", "Fèmen kolèk la pou pesonn pa voye èd ou pa bezwen ankò."] },
+        { id: "finish", title: "Fini byen", points: ["Make chak transfè ou resevwa pou moun yo wè l rive.", "Lè bezwen an kouvri, ekri yon rapò final: sa ki peye ak sa ki rete.", "Si gen lajan ki rete, di kisa w ap fè ak li.", "Fèmen kanpay la pou pesonn pa voye èd ou pa bezwen ankò."] },
         { id: "safe", title: "Pwoteje tèt ou", points: ["Pa janm pataje kòd transfè (MTCN) an piblik.", "Anplwaye yon kout men yo pa janm mande w lajan oswa modpas.", "Si yon moun kopye istwa w oswa foto w yo, siyale sa tousuit."] },
       ],
       cta: "Ou pare pou kòmanse?",

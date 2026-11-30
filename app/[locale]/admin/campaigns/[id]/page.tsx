@@ -14,7 +14,7 @@ import { getCategories } from "@/lib/data";
 import { fmtDate, fmtMoney, mediaUrl, campaignPlace } from "@/lib/format";
 import { isLocale } from "@/lib/i18n";
 import { storyHtml } from "@/lib/story";
-export const metadata: Metadata = { title: "Review fundraiser", robots: { index: false } };
+export const metadata: Metadata = { title: "Review campaign", robots: { index: false } };
 const TIER: Record<string, string> = { none: "Reviewed only", id_checked: "Identity checked", community: "Community confirmed", organization: "Verified organization" };
 
 export default async function AdminCampaign({ params }: { params: Promise<{ locale: string; id: string }> }) {
@@ -39,7 +39,7 @@ export default async function AdminCampaign({ params }: { params: Promise<{ loca
       </header>
       {signals.length > 0 && (
         <div className="stack tight" role="alert">
-          {signals.map((s, i) => <p key={i} className="signal"><Icon name="alert" size={18} /><span>{s.kind === "blocklist" ? `Matches blocklist entry “${s.detail}”` : s.kind === "shared_payout" ? <>Payment detail “{s.detail}” also appears on {s.other_id ? <Link href={`/${locale}/admin/campaigns/${s.other_id}`}>{s.other_title}</Link> : "another fundraiser"}</> : <>Same contact or reference as another organizer: {s.other_id ? <Link href={`/${locale}/admin/campaigns/${s.other_id}`}>{s.other_title}</Link> : s.detail}</>}</span></p>)}
+          {signals.map((s, i) => <p key={i} className="signal"><Icon name="alert" size={18} /><span>{s.kind === "blocklist" ? `Matches blocklist entry “${s.detail}”` : s.kind === "shared_payout" ? <>Payment detail “{s.detail}” also appears on {s.other_id ? <Link href={`/${locale}/admin/campaigns/${s.other_id}`}>{s.other_title}</Link> : "another campaign"}</> : <>Same contact or reference as another organizer: {s.other_id ? <Link href={`/${locale}/admin/campaigns/${s.other_id}`}>{s.other_title}</Link> : s.detail}</>}</span></p>)}
         </div>
       )}
 
@@ -110,7 +110,7 @@ export default async function AdminCampaign({ params }: { params: Promise<{ loca
             <h2>Organizer (private)</h2>
             <dl className="kv">
               {kv("Account", owner && <Link href={`/${locale}/u/${owner.id}`}>{owner.display_name}{owner.banned ? " (restricted)" : ""}</Link>)}
-              {kv("Fundraisers", String(data.ownerCampaigns))}
+              {kv("Campaigns", String(data.ownerCampaigns))}
               {kv("Full name", priv?.contact_name)}
               {kv("Email", priv?.contact_email && <a href={`mailto:${priv.contact_email}`}>{priv.contact_email}</a>)}
               {kv("Other contact", priv?.contact_details)}

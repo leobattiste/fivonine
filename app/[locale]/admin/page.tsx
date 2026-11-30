@@ -12,7 +12,7 @@ import { STATUSES } from "@/lib/constants";
 import { fmtDate } from "@/lib/format";
 import { isLocale, type Locale } from "@/lib/i18n";
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };
-const TABS: [string, string, IconName][] = [["queue", "Review queue", "clock"], ["campaigns", "Fundraisers", "dashboard"], ["users", "People", "group"], ["reports", "Reports", "flag"], ["vouches", "Vouches", "badge"], ["messages", "Messages", "mail"], ["appeals", "Appeals", "note"], ["settings", "Settings", "settings"], ["audit", "Audit log", "file"]];
+const TABS: [string, string, IconName][] = [["queue", "Review queue", "clock"], ["campaigns", "Campaigns", "dashboard"], ["users", "People", "group"], ["reports", "Reports", "flag"], ["vouches", "Vouches", "badge"], ["messages", "Messages", "mail"], ["appeals", "Appeals", "note"], ["settings", "Settings", "settings"], ["audit", "Audit log", "file"]];
 type SP = { tab?: string; status?: string; q?: string; only?: string };
 const Hidden = ({ v }: { v: Record<string, string> }) => <>{Object.entries(v).map(([k, val]) => <input key={k} type="hidden" name={k} value={val} />)}</>;
 export default async function Admin({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<SP> }) {
@@ -27,7 +27,7 @@ export default async function Admin({ params, searchParams }: { params: Promise<
   const title = TABS.find(([k]) => k === tab)![1];
   return (
     <div className="wrap page" style={{ paddingTop: 8 }}>
-      {siteSettings.testMode && <div className="notice" role="status"><Icon name="alert" size={18} /><span><strong>Pre-launch test mode is on.</strong> Fundraisers from administrators and the listed test account skip ID and recipient checks. <Link href={`${base}?tab=settings`}>Turn it off before launch</Link>.</span></div>}
+      {siteSettings.testMode && <div className="notice" role="status"><Icon name="alert" size={18} /><span><strong>Pre-launch test mode is on.</strong> Campaigns from administrators and the listed test account skip ID and recipient checks. <Link href={`${base}?tab=settings`}>Turn it off before launch</Link>.</span></div>}
       <div className="admin-shell">
         <nav className="side-nav" aria-label="Admin sections">
           {TABS.map(([k, label, icon]) => <Link key={k} href={`${base}?tab=${k}`} aria-current={tab === k ? "page" : undefined}><Icon name={icon} size={18} />{label}{badge[k] > 0 && <span className="count">{badge[k]}</span>}</Link>)}
@@ -67,11 +67,11 @@ async function CampaignTable({ locale, status, q }: { locale: Locale; status: st
 async function Queue({ locale }: { locale: Locale }) {
   const [items, changes] = await Promise.all([adminCampaigns("pending", ""), adminChanges()]);
   const pendingChanges = changes.filter((c) => c.status === "pending");
-  if (!items.length && !pendingChanges.length) return <div className="empty"><span className="icon-box"><Icon name="done" size={24} /></span><h2>All caught up</h2><p>No new fundraiser or proposed change is waiting for review.</p></div>;
+  if (!items.length && !pendingChanges.length) return <div className="empty"><span className="icon-box"><Icon name="done" size={24} /></span><h2>All caught up</h2><p>No new campaign or proposed change is waiting for review.</p></div>;
   return (
     <div className="stack" style={{ gap: 24 }}>
       {items.length > 0 && (
-        <section className="stack tight"><h2>New fundraisers ({items.length})</h2>
+        <section className="stack tight"><h2>New campaigns ({items.length})</h2>
           <ul className="list">
             {items.map((c) => (
               <li key={c.id}>
@@ -87,11 +87,11 @@ async function Queue({ locale }: { locale: Locale }) {
         </section>
       )}
       {pendingChanges.length > 0 && (
-        <section className="stack tight"><h2>Proposed changes to public fundraisers ({pendingChanges.length})</h2>
+        <section className="stack tight"><h2>Proposed changes to public campaigns ({pendingChanges.length})</h2>
           <ul className="list">
             {pendingChanges.map((c) => (
               <li key={c.campaign_id}>
-                <div className="stack tight" style={{ flex: "1 1 320px" }}><strong>{c.campaign?.title ?? "Fundraiser"}</strong><p className="xs muted">Submitted {fmtDate(c.submitted_at, "en")}. The published version stays public until you decide.</p></div>
+                <div className="stack tight" style={{ flex: "1 1 320px" }}><strong>{c.campaign?.title ?? "Campaign"}</strong><p className="xs muted">Submitted {fmtDate(c.submitted_at, "en")}. The published version stays public until you decide.</p></div>
                 <Link className="btn small primary" href={`/${locale}/admin/campaigns/${c.campaign_id}#changes`}>Review changes</Link>
               </li>
             ))}
@@ -223,7 +223,7 @@ async function SettingsTab() {
       <div className="stack">
         <ActionForm action={setTestMode} className="stack panel">
           <h2>Pre-launch test mode</h2>
-          <p className="small muted">While this is on, fundraisers owned by an administrator or a listed test account (leoincompris@gmail.com) can go live without ID photos, a selfie or a second reviewer. Fundraisers from everyone else still need full verification. Turn this off before launch.</p>
+          <p className="small muted">While this is on, campaigns owned by an administrator or a listed test account (leoincompris@gmail.com) can go live without ID photos, a selfie or a second reviewer. Campaigns from everyone else still need full verification. Turn this off before launch.</p>
           <label className="check"><input type="checkbox" name="active" defaultChecked={settings.testMode === true} /><span>Test mode is on</span></label>
           <Submit>Save test mode</Submit>
         </ActionForm>
