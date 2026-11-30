@@ -574,9 +574,10 @@ dialog::backdrop { background: rgba(17,17,17, .45); }
   .side-nav a { width: 100%; }
   .side-nav a .count { margin-left: auto; }
 }
-/* Account navigation fills mobile rows and sits above the content on desktop. */
-.dash-shell .side-nav { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; max-width: 100%; margin: 0; padding: 0; gap: 8px; position: static; overflow: visible; scroll-snap-type: none; }
+/* Account navigation uses two mobile rows and sits above desktop content. */
+.dash-shell .side-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; max-width: 100%; margin: 0; padding: 0; gap: 8px; position: static; overflow: visible; scroll-snap-type: none; }
 .dash-shell .side-nav a { width: 100%; white-space: normal; }
+@media (max-width: 999px) { .dash-shell .side-nav a { padding-inline: 8px; gap: 6px; } }
 @media (min-width: 1000px) {
   .dash-shell .side-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .dash-shell .side-nav a { justify-content: center; }
