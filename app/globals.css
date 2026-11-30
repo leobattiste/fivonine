@@ -1106,7 +1106,7 @@ textarea.input { border-radius: var(--r); padding: 14px 18px; }
 /* ---------- Start screen before the form ---------- */
 .create-intro { display: grid; gap: 28px; max-width: 640px; margin-inline: auto; }
 .create-intro h2 { font-size: 18px; }
-.create-intro .ready-card { padding: 20px; }
+.intro-start { display: grid; gap: 20px; }
 .intro-drafts { display: grid; gap: 10px; }
 .intro-drafts ul { display: grid; gap: 8px; }
 .draft-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border: 1.5px solid var(--line); border-radius: var(--r); text-decoration: none; }
