@@ -9,7 +9,7 @@ import Icon from "@/components/Icon";
 import ActionForm, { Submit } from "@/components/ActionForm";
 import { Avatar, Cover, ReviewChecks, StatusPill, causeName, ownerName, place } from "@/components/Campaign";
 import { SentForm, SupportMethods } from "@/components/Support";
-import { BackToResults, MobileSupport, SectionTabs, ShareBar, ViewBeacon } from "@/components/Bits";
+import { MobileSupport, SectionTabs, ShareBar, ViewBeacon } from "@/components/Bits";
 import { addVouch, toggleBookmark, toggleRemind } from "@/app/actions";
 import { getViewer } from "@/lib/auth";
 import { getCampaign, getCategories, getChange, getSupportTally, getViewerState, ownerSince } from "@/lib/data";
@@ -49,10 +49,9 @@ export default async function FundraiserPage({ params }: P) {
 
   return (
     <div className="wrap page" style={{ gap: 24 }}>
-      <div className="row spread">
-        <BackToResults locale={locale} />
-        {mine && <Link className="btn small" href={`/${locale}/dashboard/campaigns/${c.id}`}><Icon name="settings" size={16} />{x.manage}</Link>}
-      </div>
+      {mine && <div className="row" style={{ justifyContent: "flex-end" }}>
+        <Link className="btn small" href={`/${locale}/dashboard/campaigns/${c.id}`}><Icon name="settings" size={16} />{x.manage}</Link>
+      </div>}
       {!isPublic && <p className="notice"><Icon name="lock" size={18} /><span><StatusPill status={c.status} locale={locale} /> {x.preview}</span></p>}
       {change && <p className="notice"><Icon name="clock" size={18} />{x.pendingChanges}</p>}
 
