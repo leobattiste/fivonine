@@ -35,7 +35,7 @@ export default async function Create({ params, searchParams }: { params: Promise
   if (!profileReady(viewer.profile)) return <div className="wrap page"><h1>{F.x.title}</h1><ProfileSetup locale={locale} profile={viewer.profile} next={`/${locale}/create`} /></div>;
 
   if (!sp.draft && !sp.new && !sp.resume) {
-    const mine = (await myCampaigns(viewer.id)).filter((c) => c.owner_id === viewer.id && resumable(c.status)).slice(0, 5);
+    const mine = (await myCampaigns(viewer.id)).filter((c) => c.owner_id === viewer.id && resumable(c.status));
     return (
       <div className="wrap page">
         <CreateIntro locale={locale} deviceKey={deviceKey} guideHref={`/${locale}/resources`} guideLabel={d.x.home.organizerLink}
