@@ -193,3 +193,20 @@ test("offline cache stores only responses explicitly marked anonymous by the ser
     assert.equal(stored.length, anonymous ? 1 : 0);
   }
 });
+
+test("campaign terminology is consistent across primary actions and translated copy", () => {
+  const { formText } = require('../lib/dict/form.ts');
+  const { followUp } = require('../lib/dict/follow-up.ts');
+  const actions = { en: 'Create a campaign', fr: 'Créer une campagne', ht: 'Kreye yon kanpay', es: 'Crear una campaña' };
+  const oldNouns = /\bfundraisers?\b|\bfundraising\b|\branmasaj\b|\bkolèk\b|\brecaudaci(?:ón|ones)\b|\b(?:une|la|des|les) collectes?\b/i;
+  function inspect(value) {
+    if (typeof value === 'string') assert.doesNotMatch(value, oldNouns);
+    else if (value && typeof value === 'object') Object.values(value).forEach(inspect);
+  }
+  for (const locale of locales) {
+    assert.equal(t(locale).x.nav.fundraiser, actions[locale]);
+    assert.equal(followUp[locale].menu.fundraise, actions[locale]);
+    assert.equal(formText[locale].intro.title, actions[locale]);
+    inspect(t(locale)); inspect(formText[locale]); inspect(followUp[locale]);
+  }
+});

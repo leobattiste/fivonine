@@ -4,7 +4,7 @@ import type { X } from "./x-en";
 const x: X = {
   brand: { name: "yon kout men", tagline: "Una mano amiga entre haitianos, estén donde estén." },
   nav: {
-    explore: "Donar", fundraiser: "Recaudar fondos", how: "Cómo funciona", about: "Quiénes somos", share: "Crear una campaña", search: "Buscar", searchLabel: "Buscar campañas",
+    explore: "Donar", fundraiser: "Crear una campaña", how: "Cómo funciona", about: "Quiénes somos", share: "Crear una campaña", search: "Buscar", searchLabel: "Buscar campañas",
     searchHint: "Un nombre, un lugar o una necesidad", go: "Buscar", signIn: "Iniciar sesión", account: "Cuenta", openMenu: "Abrir el menú", closeMenu: "Cerrar el menú",
     socials: "Redes sociales", otherLink: "Otro enlace",     dashboard: "Resumen", fundraisers: "Mis campañas", saved: "Marcadores", notifications: "Notificaciones", profile: "Perfil", admin: "Administración", signOut: "Cerrar sesión",
     settings: "Configuración", preferences: "Preferencias", security: "Seguridad", requestDeletion: "Solicitar la eliminación de la cuenta",
@@ -12,7 +12,7 @@ const x: X = {
   },
   home: {
     title: "Haitianos que ayudan a haitianos.",
-    sub: "Yon Kout Men es una plataforma de recaudación de fondos para que los haitianos en Haití y en la diáspora compartan sus necesidades y reciban ayuda directamente.",
+    sub: "Yon Kout Men es una plataforma de campañas para que los haitianos en Haití y en la diáspora compartan sus necesidades y reciban ayuda directamente.",
     browse: "Explorar por necesidad",
     stories: "Historias para leer hoy",
     storiesSub: "Seleccionadas por nuestro equipo de revisión.",
@@ -160,7 +160,7 @@ const x: X = {
         { id: "receive", title: "Escribe datos útiles para recibir apoyo", points: ["Escribe el nombre completo del destinatario exactamente como aparece en su documento de identidad.", "Para un banco, añade el nombre del banco, el titular de la cuenta, el número y la moneda.", "Para un enlace, pega la dirección completa empezando por https://", "Revisa cada número dos veces. Las personas enviarán el apoyo exactamente a los datos que escribas."] },
         { id: "share", title: "Comparte con tu comunidad", points: ["Envía el enlace por WhatsApp a tus grupos de familia, iglesia y escuela.", "Imprime el cartel con su código QR para tu iglesia o mercado.", "Pide a alguien que conozca la necesidad que la avale en la página.", "Publica una novedad cada una o dos semanas, aunque sea breve."] },
         { id: "updates", title: "Publica novedades que den confianza", points: ["Publica una novedad corta cada una o dos semanas, aunque no haya pasado nada grande.", "Añade una foto, un recibo o un presupuesto cuando gastes.", "Agradece a quienes ayudaron, sin nombrarlos sin preguntar.", "Di con claridad lo que aún falta."] },
-        { id: "finish", title: "Termina bien", points: ["Marca cada transferencia recibida para que se vea que llegó.", "Cuando la necesidad esté cubierta, escribe un informe final: qué se pagó y qué sobró.", "Si sobra dinero, di qué harás con él.", "Cierra la recaudación para que nadie envíe ayuda que ya no necesitas."] },
+        { id: "finish", title: "Termina bien", points: ["Marca cada transferencia recibida para que se vea que llegó.", "Cuando la necesidad esté cubierta, escribe un informe final: qué se pagó y qué sobró.", "Si sobra dinero, di qué harás con él.", "Cierra la campaña para que nadie envíe ayuda que ya no necesitas."] },
         { id: "safe", title: "Cuida tu seguridad", points: ["Nunca compartas códigos de transferencia (MTCN) en público.", "El equipo de yon kout men nunca te pedirá dinero ni contraseñas.", "Si alguien copia tu historia o tus fotos, denúncialo de inmediato."] },
       ],
       cta: "¿Listo para empezar?",

@@ -11,7 +11,7 @@ type VerificationCopy = {
 export const verificationCopy: Record<Locale, VerificationCopy> = {
   en: {
     title: "Private verification",
-    intro: "Before publication, our team must check your identity and who receives the support. These documents stay private and never appear on your fundraiser.",
+    intro: "Before publication, our team must check your identity and who receives the support. These documents stay private and never appear on your campaign.",
     identityHint: "Add a clear government-issued photo ID and a photo of yourself holding it. Your face and the details on the ID must be readable.",
     format: "JPEG, PNG or WebP photo. Up to 8 MB after processing.",
     contactHint: "Use your full legal name as it appears on your ID and an email where we can reach you.",
@@ -22,7 +22,7 @@ export const verificationCopy: Record<Locale, VerificationCopy> = {
     uploaded: "Private photo uploaded",
     invalidFile: "Choose a JPEG, PNG or WebP image for identity verification.",
     replace: "Replace photo",
-    beneficiaryHint: "Name the person or group who needs support and explain your relationship to them. These details appear on the fundraiser.",
+    beneficiaryHint: "Name the person or group who needs support and explain your relationship to them. These details appear on the campaign.",
     privateDraft: "Private contacts and identity documents are not saved in this browser’s device draft. Save to your account to keep them.",
     correction: "What our review team needs you to correct",
     recipientEvidence: "Optional private evidence can include the recipient’s authorization or a document showing their relationship to the beneficiary. Never put ID photos in the public gallery.",
@@ -30,7 +30,7 @@ export const verificationCopy: Record<Locale, VerificationCopy> = {
   },
   fr: {
     title: "Vérification privée",
-    intro: "Avant publication, notre équipe doit vérifier votre identité et qui reçoit le soutien. Ces documents restent privés et ne figurent jamais sur votre collecte.",
+    intro: "Avant publication, notre équipe doit vérifier votre identité et qui reçoit le soutien. Ces documents restent privés et ne figurent jamais sur votre campagne.",
     identityHint: "Ajoutez une photo nette d’une pièce d’identité officielle avec photo et une photo de vous tenant cette pièce. Votre visage et les informations du document doivent être lisibles.",
     format: "Photo JPEG, PNG ou WebP. Jusqu’à 8 Mo après traitement.",
     contactHint: "Indiquez votre nom complet tel qu’il figure sur votre pièce d’identité et un e-mail où nous pouvons vous joindre.",
@@ -41,7 +41,7 @@ export const verificationCopy: Record<Locale, VerificationCopy> = {
     uploaded: "Photo privée envoyée",
     invalidFile: "Choisissez une image JPEG, PNG ou WebP pour la vérification d’identité.",
     replace: "Remplacer la photo",
-    beneficiaryHint: "Nommez la personne ou le groupe qui a besoin de soutien et précisez votre lien. Ces informations figurent sur la collecte.",
+    beneficiaryHint: "Nommez la personne ou le groupe qui a besoin de soutien et précisez votre lien. Ces informations figurent sur la campagne.",
     privateDraft: "Les contacts privés et les pièces d’identité ne sont pas conservés dans le brouillon de ce navigateur. Enregistrez dans votre compte pour les conserver.",
     correction: "Ce que notre équipe vous demande de corriger",
     recipientEvidence: "Les justificatifs privés facultatifs peuvent inclure l’autorisation du destinataire ou un document montrant son lien avec le bénéficiaire. Ne mettez jamais de pièces d’identité dans la galerie publique.",

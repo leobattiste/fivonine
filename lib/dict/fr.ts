@@ -270,7 +270,7 @@ const fr: Dict = {
   },
   auth: {
     title: "Se connecter à yon kout men",
-    sub: "Il faut un compte pour créer une campagne, ajouter des collectes aux favoris et prévenir les organisateurs de vos envois.",
+    sub: "Il faut un compte pour créer une campagne, ajouter des campagnes aux favoris et prévenir les organisateurs de vos envois.",
     signIn: "Se connecter",
     signUp: "Créer un compte",
     name: "Votre nom",
@@ -300,7 +300,7 @@ const fr: Dict = {
     notifications: "Notifications",
     profile: "Profil",
     noCampaigns: "Vous n'avez pas encore créé de campagne.",
-    noSaved: "Les collectes que vous ajoutez aux favoris apparaissent ici.",
+    noSaved: "Les campagnes que vous ajoutez aux favoris apparaissent ici.",
     noNotifications: "Rien de nouveau.",
     markRead: "Tout marquer comme lu",
     manage: "Gérer",
@@ -376,9 +376,9 @@ const fr: Dict = {
   },
   tierHelp: {
     none: "Notre équipe a lu cette campagne. Ce libellé seul ne confirme ni l’identité ni les coordonnées du destinataire.",
-    id_checked: "Notre équipe a contrôlé la pièce d’identité, la photo de l’organisateur la tenant et les coordonnées du destinataire. Cela ne garantit ni la collecte ni un transfert. Vous envoyez le soutien directement.",
-    community: "L’identité et les coordonnées du destinataire ont été contrôlées, et des membres de la communauté ont confirmé le besoin. Cela ne garantit ni la collecte ni un transfert.",
-    organization: "Gérée par une organisation contrôlée par notre équipe, y compris l’organisateur et les coordonnées du destinataire. Cela ne garantit ni la collecte ni un transfert.",
+    id_checked: "Notre équipe a contrôlé la pièce d’identité, la photo de l’organisateur la tenant et les coordonnées du destinataire. Cela ne garantit ni la campagne ni un transfert. Vous envoyez le soutien directement.",
+    community: "L’identité et les coordonnées du destinataire ont été contrôlées, et des membres de la communauté ont confirmé le besoin. Cela ne garantit ni la campagne ni un transfert.",
+    organization: "Gérée par une organisation contrôlée par notre équipe, y compris l’organisateur et les coordonnées du destinataire. Cela ne garantit ni la campagne ni un transfert.",
   },
   relations: { self: "Moi-même", family: "Un membre de ma famille", friend: "Un ami", neighbor: "Un voisin", community: "Ma communauté", organization: "Mon organisation", other: "Quelqu'un d'autre" },
   vouchRoles: { church: "Église", school: "École", clinic: "Clinique ou hôpital", leader: "Leader communautaire", organization: "Organisation", neighbor: "Voisin", other: "Autre" },
@@ -427,7 +427,7 @@ const fr: Dict = {
     body: [
       "Quand quelqu'un en Haïti a besoin d'aide pour une facture d'hôpital, une année scolaire ou des funérailles, la demande circule de bouche à oreille et sur WhatsApp. Cela fonctionne, mais il est difficile de savoir ce qui est vrai, et difficile pour la personne de toucher des gens au-delà de son cercle.",
       "Yon kout men est un lieu public pour ces demandes. Chaque campagne raconte une histoire, montre qui est derrière et indique précisément comment envoyer du soutien, par les moyens que les Haïtiens utilisent déjà : transfert d'argent, portefeuille mobile, banque.",
-      "Nous lisons chaque campagne avant publication. Notre équipe contrôle l’identité de l’organisateur et les coordonnées du destinataire. Les églises, écoles et voisins peuvent aussi confirmer ce qu’ils savent. Ces contrôles ne garantissent ni une collecte ni un transfert. Vous envoyez le soutien directement ; nous ne touchons pas l’argent et ne prenons pas de commission.",
+      "Nous lisons chaque campagne avant publication. Notre équipe contrôle l’identité de l’organisateur et les coordonnées du destinataire. Les églises, écoles et voisins peuvent aussi confirmer ce qu’ils savent. Ces contrôles ne garantissent ni une campagne ni un transfert. Vous envoyez le soutien directement ; nous ne touchons pas l’argent et ne prenons pas de commission.",
     ],
     valuesTitle: "Ce à quoi nous tenons",
     values: [
@@ -546,7 +546,7 @@ const fr: Dict = {
     new_contribution: (t: string) => `Quelqu'un a déclaré un envoi pour : ${t}`,
     campaign_update: (t: string) => `Du nouveau sur : ${t}`,
     vouch_approved: (t: string) => `Quelqu'un se porte garant de : ${t}`,
-    reminder: (t: string) => `Une collecte dans vos favoris est toujours ouverte : ${t}`,
+    reminder: (t: string) => `Une campagne dans vos favoris est toujours ouverte : ${t}`,
 
     message: (t: string) => t ? `Nouveau message à propos de ${t}.` : "Nouveau message.",
     support_confirmed: (t: string) => t ? `L’organisateur a confirmé avoir reçu votre aide pour ${t}.` : "L’organisateur a confirmé avoir reçu votre aide.",

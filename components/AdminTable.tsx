@@ -29,7 +29,7 @@ export default function AdminTable({ rows, base }: { rows: AdminRow[]; base: str
   }, [state]);
   const all = rows.length > 0 && sel.length === rows.length;
   const toggle = (id: string) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
-  if (!rows.length) return <div className="empty"><span className="icon-box"><Icon name="empty" size={24} /></span><p>No fundraiser matches.</p></div>;
+  if (!rows.length) return <div className="empty"><span className="icon-box"><Icon name="empty" size={24} /></span><p>No campaign matches.</p></div>;
   return (
     <>
       {sel.length > 0 && (
@@ -54,7 +54,7 @@ export default function AdminTable({ rows, base }: { rows: AdminRow[]; base: str
           <thead>
             <tr>
               <th scope="col"><input type="checkbox" aria-label="Select all" checked={all} onChange={() => setSel(all ? [] : rows.map((r) => r.id))} /></th>
-              <th scope="col">Fundraiser</th><th scope="col">Status</th><th scope="col">Checks</th><th scope="col">Organizer</th><th scope="col">Updated</th><th scope="col"><span className="sr">Action</span></th>
+              <th scope="col">Campaign</th><th scope="col">Status</th><th scope="col">Checks</th><th scope="col">Organizer</th><th scope="col">Updated</th><th scope="col"><span className="sr">Action</span></th>
             </tr>
           </thead>
           <tbody>
