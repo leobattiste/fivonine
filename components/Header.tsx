@@ -26,7 +26,7 @@ export default function Header({ locale, viewer }: { locale: Locale; viewer: Vie
   }, [acct]);
 
   const L = (p: string) => `/${locale}${p}`;
-  const links: [string, string][] = [["/explore", n.explore], ["/create?new=1", n.fundraiser], ["/how-it-works", n.how], ["/about", n.about]];
+  const links: [string, string][] = [["/explore", n.explore], ["/create", n.fundraiser], ["/how-it-works", n.how], ["/about", n.about]];
   const isActive = (href: string) => path.startsWith(L(href.split("?")[0])) || (href === "/explore" && path.startsWith(L("/campaigns")));
   const switchLocale = (next: Locale) => {
     document.cookie = `${LOCALE_COOKIE}=${next};path=/;max-age=31536000;SameSite=Lax`;
@@ -106,7 +106,7 @@ export default function Header({ locale, viewer }: { locale: Locale; viewer: Vie
         </div>
         <div className="drawer-body">
           <nav className="drawer-menu" aria-label={d.nav.menu}>
-            {([["/explore", n.explore, "charity"], ["/create?new=1", n.fundraiser, "plus"]] as [string, string, IconName][]).map(([href, label, icon]) => (
+            {([["/explore", n.explore, "charity"], ["/create", n.fundraiser, "plus"]] as [string, string, IconName][]).map(([href, label, icon]) => (
               <Link key={href} className="drawer-row" href={L(href)} aria-current={isActive(href) ? "page" : undefined}><span className="r-t"><Icon name={icon} size={20} />{label}</span></Link>
             ))}
             <hr className="drawer-rule" />
