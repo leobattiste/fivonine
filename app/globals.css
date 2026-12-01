@@ -68,7 +68,8 @@
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 24px; background: var(--white); }
 @media (min-width: 744px) { :root { --text-title: 45px; } }
 body { margin: 0; background: var(--white); color: var(--ink); font: 400 var(--text-body)/1.6 var(--font); font-synthesis: none; -webkit-font-smoothing: antialiased; min-height: 100vh; display: flex; flex-direction: column; }
-main { flex: 1; display: block; }
+/* Add the previous ~53px logo-to-content gap again below the shared header. */
+main { flex: 1; display: block; padding-top: 53px; }
 img, svg, audio, video { max-width: 100%; }
 img { display: block; }
 a { color: inherit; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
@@ -761,6 +762,7 @@ details.disclose[open] > summary::after { transform: rotate(45deg); }
 @media print {
   .site-header, .site-footer, .no-print, .mobile-support, .loader { display: none !important; }
   body { color: #000; }
+  main { padding-top: 0; }
   .flyer-sheet { border: 0; padding: 0; max-width: none; }
   .flyer { padding: 0 !important; }
 }
