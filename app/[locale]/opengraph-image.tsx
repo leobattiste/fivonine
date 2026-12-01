@@ -9,17 +9,17 @@ export const alt = "Yonkoutmen";
 export default async function Image({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const d = t(isLocale(locale) ? locale : "fr");
-  const [logo, sans, sansBold] = await Promise.all([readFile(join(process.cwd(), "lib/og/FleurDeLeah-Regular.ttf")), readFile(join(process.cwd(), "lib/og/Geist-Regular.ttf")), readFile(join(process.cwd(), "lib/og/Geist-SemiBold.ttf"))]);
+  const [logo, sans, sansBold] = await Promise.all([readFile(join(process.cwd(), "lib/og/PlaywriteFRTrad-Regular.ttf")), readFile(join(process.cwd(), "lib/og/Geist-Regular.ttf")), readFile(join(process.cwd(), "lib/og/Geist-SemiBold.ttf"))]);
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 72, background: "#111111", color: "#ffffff", fontFamily: "Geist" }}>
-        <div style={{ fontFamily: "Fleur De Leah", fontSize: 96, lineHeight: 1 }}>Yonkoutmen</div>
+        <div style={{ fontFamily: "Playwrite FR Trad", fontSize: 96, lineHeight: 1 }}>Yonkoutmen</div>
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
           <div style={{ fontSize: 68, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2 }}>{d.x.home.title}</div>
           <div style={{ fontSize: 30, color: "#bbbbbb", maxWidth: 900 }}>yon kout men</div>
         </div>
       </div>
     ),
-    { ...size, fonts: [{ name: "Geist", data: sans, style: "normal", weight: 400 }, { name: "Geist", data: sansBold, style: "normal", weight: 700 }, { name: "Fleur De Leah", data: logo, style: "normal", weight: 400 }] },
+    { ...size, fonts: [{ name: "Geist", data: sans, style: "normal", weight: 400 }, { name: "Geist", data: sansBold, style: "normal", weight: 700 }, { name: "Playwrite FR Trad", data: logo, style: "normal", weight: 400 }] },
   );
 }
