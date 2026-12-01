@@ -128,7 +128,7 @@ test("dates display Haitian Creole months and use UTC across year boundaries", (
 });
 
 test("preview categories supply a translated label for every supported language", () => {
-  assert.equal(fxCategories.length, 5);
+  assert.equal(fxCategories.length, 24);
   for (const category of fxCategories) for (const locale of locales) {
     assert.ok(category[`name_${locale}`]?.trim(), `${category.slug}: ${locale} label missing`);
   }

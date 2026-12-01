@@ -41,13 +41,13 @@ const ht = {
     remove: (l: string) => `Retire ${l.toLowerCase()}`, replace: "Ranplase", title: "Idantite w", uploaded: "Li monte an prive",
   },
   k: {
-    category: { label: "Ki kalite bezwen?", hint: "" }, cover: { demoReplace: "Sa a se yon foto egzanp. Mete pa w." }, goal: { label: "Montan" }, items: { consent: "Konfimasyon" },
+    category: { label: "Kategori", hint: "" }, cover: { demoReplace: "Sa a se yon foto egzanp. Mete pa w." }, goal: { label: "Montan" }, items: { consent: "Konfimasyon" },
     media: { documents: "Dokiman", documentsHint: "Foto oswa PDF. Se sèlman ekip nou an ki wè yo." }, receive: { label: "Kijan w ap resevwa lajan an?" }, side: { preview: "Jan l ap parèt" },
     submit: { changesHint: "Vèsyon piblik la rete jiskaske nou apwouve chanjman yo.", eta: "Anjeneral nou reponn nan 2 jou.", hint: "N ap verifye pyès ou ak enfòmasyon pou resevwa lajan an anvan l parèt.", label: "Voye pou verifikasyon", reach: (e: string) => `N ap ekri w nan ${e}.` },
     title: { ph: "Ede Marie peye operasyon li" },
   },
   x: {
-    err: { cause: "Chwazi ki kalite bezwen.", consent: "Tcheke tout bwat yo.", cover: "Ajoute yon foto kouvèti.", department: "Chwazi yon depatman.", details: "Ranpli detay yo.", link: "Yon lyen dwe kòmanse ak https://", method: "Ajoute omwen yon fason pou resevwa lajan.", title: "Ekri yon tit (omwen 4 lèt)." },
+    err: { cause: "Chwazi yon kategori.", consent: "Tcheke tout bwat yo.", cover: "Ajoute yon foto kouvèti.", department: "Chwazi yon depatman.", details: "Ranpli detay yo.", link: "Yon lyen dwe kòmanse ak https://", method: "Ajoute omwen yon fason pou resevwa lajan.", title: "Ekri yon tit (omwen 4 lèt)." },
     link: "Lyen peman", linkHint: "Pa egzanp yon lyen PayPal oswa Cash App (https://)", liveNote: "Kanpay sa a piblik. Chanjman yo pase pa verifikasyon anvan.", optional: "si w vle",
     saveDraft: "Anrejistre bouyon", saving: "L ap anrejistre…", savedAccount: (t: string) => `Anrejistre a ${t}`, savedDeviceAt: (t: string) => `Kenbe sou aparèy la · ${t}`, submitChanges: "Voye chanjman yo", title: "Kreye yon kanpay",
   },
@@ -89,13 +89,13 @@ const fr: FormText = {
     remove: (l: string) => `Retirer ${l.toLowerCase()}`, replace: "Remplacer", title: "Votre identité", uploaded: "Envoyé en privé",
   },
   k: {
-    category: { label: "Quel type de besoin ?", hint: "" }, cover: { demoReplace: "Ceci est une photo d’exemple. Ajoutez la vôtre." }, goal: { label: "Montant" }, items: { consent: "Confirmations" },
+    category: { label: "Catégorie", hint: "" }, cover: { demoReplace: "Ceci est une photo d’exemple. Ajoutez la vôtre." }, goal: { label: "Montant" }, items: { consent: "Confirmations" },
     media: { documents: "Documents", documentsHint: "Photos ou PDF. Seule notre équipe les voit." }, receive: { label: "Comment recevrez-vous l’argent ?" }, side: { preview: "Aperçu de la carte" },
     submit: { changesHint: "La version publique reste en ligne jusqu’à l’approbation des changements.", eta: "Nous répondons en général sous 2 jours.", hint: "Nous vérifions votre pièce et les coordonnées de réception avant la publication.", label: "Envoyer pour vérification", reach: (e: string) => `Nous vous écrirons à ${e}.` },
     title: { ph: "Aidez Marie à payer son opération" },
   },
   x: {
-    err: { cause: "Choisissez le type de besoin.", consent: "Cochez toutes les cases.", cover: "Ajoutez une photo de couverture.", department: "Choisissez un département.", details: "Remplissez les détails.", link: "Un lien doit commencer par https://", method: "Ajoutez au moins un moyen de recevoir l’argent.", title: "Écrivez un titre (4 lettres minimum)." },
+    err: { cause: "Choisissez une catégorie.", consent: "Cochez toutes les cases.", cover: "Ajoutez une photo de couverture.", department: "Choisissez un département.", details: "Remplissez les détails.", link: "Un lien doit commencer par https://", method: "Ajoutez au moins un moyen de recevoir l’argent.", title: "Écrivez un titre (4 lettres minimum)." },
     link: "Lien de paiement", linkHint: "Par exemple un lien PayPal ou Cash App (https://)", liveNote: "Cette campagne est publique. Les changements passent d’abord en vérification.", optional: "facultatif",
     saveDraft: "Enregistrer le brouillon", saving: "Enregistrement…", savedAccount: (t: string) => `Enregistré à ${t}`, savedDeviceAt: (t: string) => `Gardé sur cet appareil · ${t}`, submitChanges: "Envoyer les changements", title: "Créer une campagne",
   },
@@ -135,13 +135,13 @@ const en: FormText = {
     remove: (l: string) => `Remove ${l.toLowerCase()}`, replace: "Replace", title: "Your identity", uploaded: "Uploaded privately",
   },
   k: {
-    category: { label: "What kind of need?", hint: "" }, cover: { demoReplace: "This is a sample photo. Add your own." }, goal: { label: "Amount" }, items: { consent: "Confirmations" },
+    category: { label: "Category", hint: "" }, cover: { demoReplace: "This is a sample photo. Add your own." }, goal: { label: "Amount" }, items: { consent: "Confirmations" },
     media: { documents: "Documents", documentsHint: "Photos or PDF. Only our team sees them." }, receive: { label: "How will you receive the money?" }, side: { preview: "Card preview" },
     submit: { changesHint: "Your public version stays up until we approve the changes.", eta: "We usually reply within 2 days.", hint: "We check your ID and the receiving details before it goes public.", label: "Send for review", reach: (e: string) => `We’ll email you at ${e}.` },
     title: { ph: "Help Marie pay for her surgery" },
   },
   x: {
-    err: { cause: "Choose the kind of need.", consent: "Tick all the boxes.", cover: "Add a cover photo.", department: "Choose a department.", details: "Fill in the details.", link: "A link must start with https://", method: "Add at least one way to receive money.", title: "Write a title (4+ letters)." },
+    err: { cause: "Choose a category.", consent: "Tick all the boxes.", cover: "Add a cover photo.", department: "Choose a department.", details: "Fill in the details.", link: "A link must start with https://", method: "Add at least one way to receive money.", title: "Write a title (4+ letters)." },
     link: "Payment link", linkHint: "For example a PayPal or Cash App link (https://)", liveNote: "This campaign is public. Changes go to review first.", optional: "optional",
     saveDraft: "Save draft", saving: "Saving…", savedAccount: (t: string) => `Saved at ${t}`, savedDeviceAt: (t: string) => `Kept on this device · ${t}`, submitChanges: "Send changes", title: "Create a campaign",
   },
@@ -181,13 +181,13 @@ const es: FormText = {
     remove: (l: string) => `Quitar ${l.toLowerCase()}`, replace: "Reemplazar", title: "Tu identidad", uploaded: "Subido en privado",
   },
   k: {
-    category: { label: "¿Qué tipo de necesidad?", hint: "" }, cover: { demoReplace: "Es una foto de ejemplo. Añade la tuya." }, goal: { label: "Monto" }, items: { consent: "Confirmaciones" },
+    category: { label: "Categoría", hint: "" }, cover: { demoReplace: "Es una foto de ejemplo. Añade la tuya." }, goal: { label: "Monto" }, items: { consent: "Confirmaciones" },
     media: { documents: "Documentos", documentsHint: "Fotos o PDF. Solo nuestro equipo los ve." }, receive: { label: "¿Cómo recibirás el dinero?" }, side: { preview: "Vista de la tarjeta" },
     submit: { changesHint: "Tu versión pública sigue visible hasta que aprobemos los cambios.", eta: "Solemos responder en 2 días.", hint: "Revisamos tu documento y los datos para recibir el dinero antes de publicar.", label: "Enviar a revisión", reach: (e: string) => `Te escribiremos a ${e}.` },
     title: { ph: "Ayuda a Marie a pagar su cirugía" },
   },
   x: {
-    err: { cause: "Elige el tipo de necesidad.", consent: "Marca todas las casillas.", cover: "Añade una foto de portada.", department: "Elige un departamento.", details: "Completa los datos.", link: "Un enlace debe empezar por https://", method: "Añade al menos una forma de recibir el dinero.", title: "Escribe un título (4 letras o más)." },
+    err: { cause: "Elige una categoría.", consent: "Marca todas las casillas.", cover: "Añade una foto de portada.", department: "Elige un departamento.", details: "Completa los datos.", link: "Un enlace debe empezar por https://", method: "Añade al menos una forma de recibir el dinero.", title: "Escribe un título (4 letras o más)." },
     link: "Enlace de pago", linkHint: "Por ejemplo un enlace de PayPal o Cash App (https://)", liveNote: "Esta campaña es pública. Los cambios pasan primero por revisión.", optional: "opcional",
     saveDraft: "Guardar borrador", saving: "Guardando…", savedAccount: (t: string) => `Guardado a las ${t}`, savedDeviceAt: (t: string) => `Guardado en este dispositivo · ${t}`, submitChanges: "Enviar cambios", title: "Crear una campaña",
   },

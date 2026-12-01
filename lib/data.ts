@@ -43,13 +43,13 @@ async function withProgress(items: Campaign[]): Promise<Campaign[]> {
   return items.map((c) => ({ ...c, progress: map.get(c.id) ?? { total_htg: 0, total_usd: 0, supporters: 0 } }));
 }
 
-export type ListOpts = { q?: string; cause?: string; department?: string; verified?: boolean; urgent?: boolean; completed?: boolean; status?: "open" | "completed" | "all"; emergency?: boolean; sort?: string; page?: number; perPage?: number; owner?: string; featured?: boolean };
+export type ListOpts = { q?: string; cause?: string; department?: string; country?: string; publishedSince?: string; verified?: boolean; urgent?: boolean; completed?: boolean; status?: "open" | "completed" | "all"; emergency?: boolean; sort?: string; page?: number; perPage?: number; owner?: string; featured?: boolean };
 export async function listCampaigns(o: ListOpts = {}): Promise<{ items: Campaign[]; total: number }> {
   const per = o.perPage ?? PER_PAGE, page = Math.max(1, o.page ?? 1);
   if (FIXTURES) {
     const q = (o.q ?? "").toLowerCase();
     const want = o.status ?? (o.completed ? "all" : "open");
-    let items = fxCampaigns.filter((c) => (want === "all" ? true : want === "completed" ? c.status === "completed" : c.status === "live") && (!o.cause || c.cause === o.cause) && (!o.department || c.department === o.department) && (!o.verified || c.tier !== "none") && (!o.urgent || c.urgent) && (!q || c.title.toLowerCase().includes(q)));
+    let items = fxCampaigns.filter((c) => (want === "all" ? ["live", "completed"].includes(c.status) : want === "completed" ? c.status === "completed" : c.status === "live") && (!o.cause || c.cause === o.cause) && (!o.department || c.department === o.department) && (!o.country || c.country_code === o.country || (o.country === "HT" && !c.country_code && !!c.department && c.department !== "Diaspora")) && (!o.publishedSince || (!!c.published_at && c.published_at >= o.publishedSince)) && (!o.verified || c.tier !== "none") && (!o.urgent || c.urgent) && (!q || c.title.toLowerCase().includes(q)));
     if (o.owner) items = items.filter((c) => c.owner_id === o.owner);
     return { items: items.slice((page - 1) * per, page * per), total: items.length };
   }
@@ -59,6 +59,9 @@ export async function listCampaigns(o: ListOpts = {}): Promise<{ items: Campaign
   q = want === "all" ? q.in("status", ["live", "completed"]) : want === "completed" ? q.eq("status", "completed") : q.eq("status", "live");
   if (o.cause) q = q.eq("cause", o.cause);
   if (o.department) q = q.eq("department", o.department);
+  if (o.country === "HT") q = q.or("country_code.eq.HT,and(country_code.is.null,department.not.is.null,department.neq.Diaspora)");
+  else if (o.country) q = q.eq("country_code", o.country);
+  if (o.publishedSince) q = q.gte("published_at", o.publishedSince);
   if (o.verified) q = q.neq("tier", "none");
   if (o.urgent) q = q.eq("urgent", true);
   if (o.emergency) q = q.eq("emergency", true);

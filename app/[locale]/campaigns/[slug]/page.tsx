@@ -73,7 +73,7 @@ export default async function FundraiserPage({ params, searchParams }: P & { sea
           {c.status === "completed" && <span className="tag solid">{d.campaign.completed}</span>}
           {c.emergency && <span className="tag solid">{d.campaign.emergency}</span>}
           {c.urgent && c.status === "live" && <span className="tag solid">{d.campaign.urgent}</span>}
-          {c.cause && <Link className="chip" href={`/${locale}/explore?cause=${c.cause}`}>{causeName(cats, c.cause, locale)}</Link>}
+          {c.cause && <Link className="chip" href={`/${locale}/explore?category=${c.cause}`}>{causeName(cats, c.cause, locale)}</Link>}
         </div>
       </header>
       <Cover c={c} className="f-cover" priority sizes="100vw" />

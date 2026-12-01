@@ -5,10 +5,12 @@ import Icon from "@/components/Icon";
 import ExploreShell from "@/components/Explore";
 import { FundraiserCard } from "@/components/Campaign";
 import { getCategories, listCampaigns } from "@/lib/data";
-import { DEPARTMENTS, PER_PAGE } from "@/lib/constants";
+import { PER_PAGE } from "@/lib/constants";
+import { countryOptions, isCountry } from "@/lib/countries";
+import { periodCutoff } from "@/lib/campaign-period";
 import { isLocale, t } from "@/lib/i18n";
 
-type Search = { q?: string; cause?: string; place?: string; status?: string; emergency?: string; sort?: string; page?: string };
+type Search = { q?: string; category?: string; cause?: string; country?: string; period?: string; emergency?: string; sort?: string; page?: string };
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   return isLocale(locale) ? { title: t(locale).x.explore.title, description: t(locale).x.explore.sub } : {};
@@ -19,18 +21,19 @@ export default async function Explore({ params, searchParams }: { params: Promis
   const sp = await searchParams, d = t(locale), x = d.x.explore;
   const page = Math.max(1, Number(sp.page) || 1);
   const [cats] = await Promise.all([getCategories()]);
-  const cause = cats.some((c) => c.slug === sp.cause) ? sp.cause : undefined;
-  const place = (DEPARTMENTS as readonly string[]).includes(sp.place ?? "") ? sp.place : undefined;
-  const status = sp.status === "completed" || sp.status === "all" ? sp.status : "open";
-  const { items, total } = await listCampaigns({ q: sp.q, cause, department: place, status, emergency: sp.emergency === "1", sort: sp.sort, page });
-  const filtered = Boolean(sp.q || cause || place || sp.status || sp.emergency);
+  const requestedCategory = sp.category ?? sp.cause;
+  const cause = cats.some((c) => c.slug === requestedCategory) ? requestedCategory : undefined;
+  const country = isCountry(sp.country) ? sp.country : undefined;
+  const publishedSince = periodCutoff(sp.period);
+  const { items, total } = await listCampaigns({ q: sp.q, cause, country, publishedSince, status: "all", emergency: sp.emergency === "1", sort: sp.sort, page });
+  const filtered = Boolean(sp.q || cause || country || publishedSince || sp.emergency);
   const pages = Math.ceil(total / PER_PAGE);
   const href = (p: number) => {
-    const q = new URLSearchParams(Object.entries(sp).filter(([k, v]) => v && k !== "page") as [string, string][]);
+    const q = new URLSearchParams(Object.entries({ q: sp.q, category: cause, country, period: publishedSince ? sp.period : undefined, emergency: sp.emergency, sort: sp.sort }).filter(([, v]) => v) as [string, string][]);
     if (p > 1) q.set("page", String(p));
     return `/${locale}/explore${q.toString() ? `?${q}` : ""}`;
   };
-  const options = { causes: cats.map((c) => [c.slug, c[`name_${locale}`]] as [string, string]), places: DEPARTMENTS.map((p) => [p, p] as [string, string]) };
+  const options = { causes: cats.map((c) => [c.slug, c[`name_${locale}`]] as [string, string]), places: countryOptions(locale).map(({ code, name }) => [code, name] as [string, string]) };
   return (
     <div className="wrap page" style={{ gap: 20 }}>
       <ExploreShell locale={locale} options={options}>
