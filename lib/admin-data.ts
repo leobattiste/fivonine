@@ -76,7 +76,7 @@ async function rows(table: string, select: string, order = "created_at", limit =
   const sb = await adminDb();
   return (checked(await sb.from(table).select(select).order(order, { ascending: false }).limit(limit), `admin_${table}`).data ?? []) as unknown as Row[];
 }
-export const adminReports = () => FIXTURES ? Promise.resolve<Row[]>([{ id: "r1", reason: "payout_mismatch", body: "Nimewo MonCash la pa sou non òganizatè a.", handled: false, created_at: "2026-11-10T10:00:00Z", campaign: { id: "c4", title: fxCampaigns[3].title, slug: fxCampaigns[3].slug } }]) : rows("reports", "*, campaign:campaigns(id,title,slug)");
+export const adminReports = () => FIXTURES ? Promise.resolve<Row[]>([{ id: "r1", reason: "payout_mismatch", body: "Nimewo MonCash la pa sou non òganizatè a.", handled: false, created_at: "2026-11-10T10:00:00Z", campaign: { id: "c4", title: fxCampaigns[3].title, slug: fxCampaigns[3].slug } }]) : rows("reports", "*, campaign:campaigns(id,title,slug), profile:profiles!reports_profile_id_fkey(id,username,display_name)");
 export const adminMessages = () => rows("contact_messages", "*");
 export const adminVouches = () => FIXTURES ? Promise.resolve<Row[]>([{ id: "v9", role: "church", organization: "Legliz Batis Lafwa", statement: "Nou konnen fanmi sa a e nou konfime bezwen an.", status: "pending", created_at: "2026-11-10T10:00:00Z", campaign: { id: "c1", title: fxCampaigns[0].title, slug: fxCampaigns[0].slug }, voucher: { id: "x", display_name: "Pastè Samuel Charles" } }]) : rows("vouches", "*, campaign:campaigns(id,title,slug), voucher:profiles!vouches_voucher_id_fkey(id,display_name)");
 export const adminAppeals = () => rows("appeals", "*, user:profiles!appeals_user_id_fkey(id,display_name), campaign:campaigns(id,title)");

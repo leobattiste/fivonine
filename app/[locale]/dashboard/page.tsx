@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import Icon from "@/components/Icon";
 import ActionForm, { Submit } from "@/components/ActionForm";
+import { getProfileThreads } from "@/lib/profile-data";
+import { profileCopy } from "@/lib/profile-copy";
 import DashNav from "@/components/DashNav";
 import CampaignsTab from "@/components/dashboard/CampaignsTab";
 import DonationsTab from "@/components/dashboard/DonationsTab";
@@ -53,18 +55,23 @@ export default async function Dashboard({ params, searchParams }: { params: Prom
 }
 
 async function MessagesTab({ locale }: { locale: Locale }) {
-  const m = followUp[locale].msg, items = await getThreads();
+  const m = followUp[locale].msg;
+  const [campaigns, people] = await Promise.all([getThreads(), getProfileThreads()]);
+  const items = [
+    ...campaigns.map((x) => ({ key: `${x.campaign_id}-${x.supporter_id}`, href: `/${locale}/dashboard/messages/${x.campaign_id}${x.as_organizer ? `?with=${x.supporter_id}` : ""}`, name: x.other_name ?? (x.as_organizer ? m.supporter : m.organizer), title: x.title, last_at: x.last_at, last_body: x.last_body, unread: x.unread })),
+    ...people.map((x) => ({ key: x.other_id, href: `/${locale}/dashboard/messages/people/${x.other_id}`, name: x.other_name, title: "", last_at: x.last_at, last_body: x.last_body, unread: x.unread })),
+  ].sort((a, b) => b.last_at.localeCompare(a.last_at));
   const fmt = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
   return (
     <>
-      <header className="stack tight"><h1>{m.title}</h1><p className="muted measure">{m.intro}</p></header>
+      <header className="stack tight"><h1>{m.title}</h1><p className="muted measure">{profileCopy(locale).inboxIntro}</p></header>
       {!items.length ? <div className="empty"><span className="icon-box"><Icon name="mail" size={24} /></span><p>{m.none}</p></div> : (
         <ul className="list thread-list">
           {items.map((x) => (
-            <li key={`${x.campaign_id}-${x.supporter_id}`}>
-              <Link href={`/${locale}/dashboard/messages/${x.campaign_id}${x.as_organizer ? `?with=${x.supporter_id}` : ""}`} className="stack tight" style={{ flex: "1 1 280px", textDecoration: "none", color: "inherit" }}>
-                <strong>{x.other_name ?? (x.as_organizer ? m.supporter : m.organizer)}{x.unread > 0 && <span className="count" style={{ marginLeft: 8 }}>{x.unread}</span>}</strong>
-                <span className="small muted">{x.title} · {fmt.format(new Date(x.last_at))}</span>
+            <li key={x.key}>
+              <Link href={x.href} prefetch={false} className="stack tight" style={{ flex: "1 1 280px", textDecoration: "none", color: "inherit" }}>
+                <strong>{x.name}{x.unread > 0 && <span className="count" style={{ marginLeft: 8 }}>{x.unread}</span>}</strong>
+                <span className="small muted">{x.title && `${x.title} · `}{fmt.format(new Date(x.last_at))}</span>
                 <span className="small clamp-2">{x.last_body}</span>
               </Link>
             </li>

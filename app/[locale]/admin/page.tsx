@@ -142,7 +142,7 @@ async function Reports({ locale }: { locale: Locale }) {
       {items.map((r) => (
         <li key={r.id} className={r.handled ? "" : "unread"}>
           <div>
-            <p><strong>{String(r.reason).replace("_", " ")}</strong> on {r.campaign ? <Link href={`/${locale}/admin/campaigns/${r.campaign.id}`}>{r.campaign.title}</Link> : "a deleted campaign"}</p>
+            <p><strong>{String(r.reason).replace("_", " ")}</strong> on {r.campaign ? <Link href={`/${locale}/admin/campaigns/${r.campaign.id}`}>{r.campaign.title}</Link> : r.profile ? <Link href={`/${locale}/u/${r.profile.username ?? r.profile.id}`}>{r.profile.display_name}</Link> : "a deleted campaign or profile"}</p>
             {r.body && <p>{r.body}</p>}
             <p className="small muted">{fmtDate(r.created_at, "en")}</p>
           </div>

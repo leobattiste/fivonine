@@ -9,6 +9,7 @@ import { createClient } from "@supabase/supabase-js";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/config";
 import { db } from "@/lib/supabase/server";
 import { isLocale, t, LOCALE_COOKIE, type Locale } from "@/lib/i18n";
+import { profileCopy, PROFILE_REASONS } from "@/lib/profile-copy";
 import { accountCopy } from "@/lib/account-copy";
 import { followUp } from "@/lib/dict/follow-up";
 import { profileReady, safeNext } from "@/lib/auth";
@@ -703,4 +704,54 @@ export async function blockThread(f: FormData) {
   if (!sb || !user || !UUID.test(cid) || !UUID.test(sid)) return;
   await sb.rpc("block_thread", { cid, sid, on_off: s(f, "on") === "1" });
   revalidatePath(`/${locale}/dashboard/messages/${cid}`);
+}
+
+/** A follow belongs to the signed-in follower; callers cannot choose its owner. */
+export async function followProfile(_: ActionResult, f: FormData): Promise<ActionResult> {
+  const { locale, d, sb, user } = await ctx(f);
+  if (!sb || !user) return fail(d.common.signInFirst);
+  const id = s(f, "profile_id"), on = s(f, "on") === "1";
+  if (!UUID.test(id) || id === user.id) return fail(d.common.required);
+  const result = on
+    ? await sb.from("profile_follows").upsert({ follower_id: user.id, followed_id: id }, { onConflict: "follower_id,followed_id", ignoreDuplicates: true })
+    : await sb.from("profile_follows").delete().eq("follower_id", user.id).eq("followed_id", id);
+  if (result.error) return fail(d.common.error);
+  const { data: target } = await sb.from("profiles").select("username").eq("id", id).maybeSingle();
+  revalidatePath(`/${locale}/u/${id}`);
+  if (target?.username) revalidatePath(`/${locale}/u/${target.username}`);
+  return { ok: true, message: on ? profileCopy(locale).followed : profileCopy(locale).unfollowed, following: on };
+}
+export async function sendProfileMessage(_: ActionResult, f: FormData): Promise<ActionResult> {
+  const { locale, d, sb, user } = await ctx(f);
+  if (!sb || !user) return fail(d.common.signInFirst);
+  const id = s(f, "profile_id"), body = s(f, "body", 1501), m = followUp[locale].msg;
+  if (!UUID.test(id) || id === user.id) return fail(d.common.required);
+  if (!body || body.length > 1500) return fail(m.empty);
+  const { data, error } = await sb.rpc("send_profile_message", { target: id, msg: body });
+  if (error) return fail(m.failed);
+  if (data === "rate") return fail(m.rate);
+  if (data === "blocked") return fail(m.blocked);
+  if (data !== "ok") return fail(m.failed);
+  revalidatePath(`/${locale}`, "layout");
+  return done(m.sent);
+}
+export async function blockProfileMessages(_: ActionResult, f: FormData): Promise<ActionResult> {
+  const { locale, d, sb, user } = await ctx(f);
+  if (!sb || !user) return fail(d.common.signInFirst);
+  const id = s(f, "profile_id"), on = s(f, "on") === "1";
+  if (!UUID.test(id) || id === user.id) return fail(d.common.required);
+  const result = on
+    ? await sb.from("profile_message_blocks").upsert({ user_id: user.id, blocked_id: id }, { onConflict: "user_id,blocked_id", ignoreDuplicates: true })
+    : await sb.from("profile_message_blocks").delete().eq("user_id", user.id).eq("blocked_id", id);
+  if (result.error) return fail(d.common.error);
+  revalidatePath(`/${locale}/dashboard/messages/people/${id}`);
+  return done(d.common.saved);
+}
+export async function reportProfile(_: ActionResult, f: FormData): Promise<ActionResult> {
+  const { d, sb, user } = await ctx(f);
+  if (!sb || !user) return fail(d.common.signInFirst);
+  const id = s(f, "profile_id"), reason = s(f, "reason");
+  if (!UUID.test(id) || id === user.id || !(PROFILE_REASONS as readonly string[]).includes(reason)) return fail(d.common.required);
+  const { error } = await sb.from("reports").insert({ profile_id: id, reporter_id: user.id, reason, body: s(f, "body", 2000) });
+  return error ? fail(/limit/i.test(error.message) ? d.auth.rate : d.common.error) : done(d.report.sent);
 }

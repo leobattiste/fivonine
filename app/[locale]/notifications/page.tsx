@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { profileCopy } from "@/lib/profile-copy";
 import Icon from "@/components/Icon";
 import { markNotificationsRead } from "@/app/actions";
 import { requireViewer } from "@/lib/auth";
@@ -25,11 +26,11 @@ export default async function Notifications({ params }: { params: Promise<{ loca
         <ul className="list">
           {items.map((n) => {
             const toManage = ["campaign_needs_changes", "campaign_rejected", "campaign_suspended", "campaign_live", "new_contribution", "vouch_approved", "changes_needed", "changes_approved"].includes(n.kind);
-            const href = n.kind === "message" && n.campaign_id ? `/${locale}/dashboard/messages/${n.campaign_id}${n.payload.with ? `?with=${n.payload.with}` : ""}` : n.kind === "appeal_accepted" || n.kind === "appeal_declined" ? `/${locale}/dashboard?tab=settings#appeals` : n.kind.startsWith("admin_") ? `/${locale}/admin` : n.campaign_id && toManage ? `/${locale}/dashboard/campaigns/${n.campaign_id}` : n.payload.slug ? `/${locale}/campaigns/${n.payload.slug}` : `/${locale}/dashboard`;
+            const href = n.kind === "profile_message" && n.payload.profile_id ? `/${locale}/dashboard/messages/people/${n.payload.profile_id}` : n.kind === "message" && n.campaign_id ? `/${locale}/dashboard/messages/${n.campaign_id}${n.payload.with ? `?with=${n.payload.with}` : ""}` : n.kind === "appeal_accepted" || n.kind === "appeal_declined" ? `/${locale}/dashboard?tab=settings#appeals` : n.kind.startsWith("admin_") ? `/${locale}/admin` : n.campaign_id && toManage ? `/${locale}/dashboard/campaigns/${n.campaign_id}` : n.payload.slug ? `/${locale}/campaigns/${n.payload.slug}` : `/${locale}/dashboard`;
             return (
               <li key={n.id} className={n.read_at ? "" : "unread"}>
                 <div className="stack tight" style={{ flex: "1 1 300px" }}>
-                  <Link href={href}>{text[n.kind]?.(n.payload.title ?? "") ?? n.kind}</Link>
+                  <Link href={href} prefetch={false}>{n.kind === "profile_message" ? profileCopy(locale).notification(n.payload.title ?? "") : text[n.kind]?.(n.payload.title ?? "") ?? n.kind}</Link>
                   {n.payload.note && <p className="small muted" style={{ fontWeight: 400 }}>{n.payload.note}</p>}
                 </div>
                 <time className="xs muted" dateTime={n.created_at}>{fmtDate(n.created_at, locale)}</time>
