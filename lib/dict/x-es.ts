@@ -13,7 +13,7 @@ const x: X = {
   home: {
     title: "Haitianos que ayudan a haitianos.",
     sub: "Yon Kout Men es una plataforma de campañas para que los haitianos en Haití y en la diáspora compartan sus necesidades y reciban ayuda directamente.",
-    browse: "Explorar por necesidad",
+    browse: "Explorar por categoría",
     stories: "Historias para leer hoy",
     storiesSub: "Seleccionadas por nuestro equipo de revisión.",
     collection: "Más campañas",

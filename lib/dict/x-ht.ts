@@ -13,7 +13,7 @@ const x: X = {
   home: {
     title: "Ayisyen k ap ede Ayisyen.",
     sub: "Yon Kout Men se yon platfòm kote Ayisyen ann Ayiti ak nan dyaspora a ka pataje bezwen yo, ranmase sipò epi resevwa èd dirèkteman.",
-    browse: "Chèche selon bezwen an",
+    browse: "Chèche selon kategori",
     stories: "Istwa pou w li jodi a",
     storiesSub: "Ekip verifikasyon nou an chwazi yo.",
     collection: "Plis kanpay",

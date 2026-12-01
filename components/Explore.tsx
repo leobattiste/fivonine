@@ -46,7 +46,7 @@ export default function ExploreShell({ locale, options, children }: { locale: Lo
             <label htmlFor="explore-q" className="sr">{n.searchLabel}</label>
             <input key={get("q")} id="explore-q" name="q" type="search" defaultValue={get("q")} placeholder={n.searchHint} maxLength={60} enterKeyHint="search" onChange={(e) => live(e.target.value)} />
           </form>
-          <button type="button" className="btn filter-btn" onClick={() => drawer.current?.showModal()} aria-haspopup="dialog">
+          <button type="button" className="btn filter-btn" onClick={() => drawer.current?.showModal()} aria-label={x.filters} aria-haspopup="dialog">
             <Icon name="filter" size={18} /><span>{x.filters}</span>{active > 0 && <span className="count">{active}</span>}
           </button>
         </div>

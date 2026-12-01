@@ -1,0 +1,26 @@
+# Yonkoutmen launch task list
+
+Work through one bounded change at a time. Each release needs focused regression checks, a production build, a reviewed diff and deployment verification. Keep existing campaign permissions, direct support payments, translations and navigation working throughout.
+
+## Completed task
+
+- [x] **1. Update and verify public campaign filters.** Category and Country use dropdowns; publication periods replace Status. Preserve department, state and city details in creation and campaign pages. The filters and expanded categories arrived in PRs #73 and #74. This follow-up verifies date boundaries, country matching, search, reset, pagination and all four languages; excludes future publication dates from past periods; and gives the mobile Filters button an accessible name.
+
+Validation on 1 December 2026: production build passed; 18 focused filter and translation tests passed; the filter browser flow passed in English, French, Kreyòl and Spanish. The full application suite reports 40 passed, the same 15 existing failures and 4 skipped. The broader browser suite still has obsolete header and form selectors. Both harness issues belong to task 2.
+
+## Next tasks
+
+- [ ] **2. Restore the regression suite.** Update stale MFA mocks, fix the form test loader reading directories, and update browser selectors for the current header and multiple update forms. Application baseline on 1 December 2026: 36 passed, 15 failed, 4 skipped. Acceptance: the full application and browser suites pass, with meaningful coverage for the existing authorization gates.
+- [ ] **3. Complete account data exports.** Include follows, profile messages and campaign comments, and verify members can export their own records under the database policies without exposing anyone else's private data.
+- [ ] **4. Verify privileged action security.** Check MFA consistently for admin actions and RPCs, preserve comment author/admin deletion rules, and test direct requests that bypass page navigation.
+- [ ] **5. Add automated release checks.** Run the passing application suite and build in CI; add appropriate browser and isolated database checks before merging.
+- [ ] **6. Complete live launch acceptance.** Record evidence for real authentication and email, private uploads, campaign review, operator details, backup restoration and support readiness. Production currently reports `launchReady:false`; enable launch only after the runbook conditions are met.
+- [ ] **7. Add a Following view.** Let users revisit the profiles they follow. Define and verify privacy behavior before adding a campaign feed.
+- [ ] **8. Add older history navigation.** Paginate profile conversations, admin users and support history rather than stopping at fixed limits; preserve stable ordering and authorization.
+- [ ] **9. Add comment reporting.** Route reports to admin review without allowing campaign organizers to remove criticism. Treat replies as a separate follow-up after reporting works.
+- [ ] **10. Improve background delivery timing.** Establish an appropriate retry schedule and verify duplicate prevention, provider failures and delayed retries without sending test messages to real users.
+- [ ] **11. Add error monitoring.** Capture actionable application failures with private data removed, and verify alert delivery to the configured operator.
+- [ ] **12. Make database setup reproducible.** Reconcile the schema snapshot and migration replay, then verify a clean installation and an upgrade against an isolated database.
+- [ ] **13. Refresh project documentation.** Align branding, routes, setup instructions and schema guidance with the implemented application.
+
+Live acceptance, monitoring destinations and provider configuration need actual operator information and access when their turn comes. Keep them pending until the evidence is available.

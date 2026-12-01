@@ -12,7 +12,7 @@ import { requireAdmin } from "@/lib/auth";
 import { adminCampaign, adminChange } from "@/lib/admin-data";
 import { getCategories } from "@/lib/data";
 import { fmtDate, fmtMoney, mediaUrl, campaignPlace } from "@/lib/format";
-import { isLocale } from "@/lib/i18n";
+import { isLocale, t } from "@/lib/i18n";
 import { storyHtml } from "@/lib/story";
 export const metadata: Metadata = { title: "Review campaign", robots: { index: false } };
 const TIER: Record<string, string> = { none: "Reviewed only", id_checked: "Identity checked", community: "Community confirmed", organization: "Verified organization" };
@@ -72,7 +72,7 @@ export default async function AdminCampaign({ params }: { params: Promise<{ loca
             <Cover c={c} className="f-cover" sizes="60vw" />
             <dl className="kv">
               {kv("For", `${c.beneficiary_name ?? ""}${c.beneficiary_relation ? ` (${c.beneficiary_relation})` : ""}`)}
-              {kv("Need", cats.find((x) => x.slug === c.cause)?.name_en ?? c.cause)}
+              {kv(t(locale).x.dash.fields.cause, cats.find((x) => x.slug === c.cause)?.[`name_${locale}`] ?? c.cause)}
               {kv("Place", campaignPlace(c))}
               {c.organization_role && kv("Organization role", c.organization_role)}
               {kv("Goal", c.goal_amount ? fmtMoney(Number(c.goal_amount), c.goal_currency, "en") : "No fixed goal")}

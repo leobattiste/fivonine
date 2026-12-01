@@ -29,6 +29,7 @@ function importTs(file) {
 }
 
 async function check(name, fn) {
+  if (process.env.LAUNCH_BROWSER_MATCH && !name.includes(process.env.LAUNCH_BROWSER_MATCH)) return;
   const started = Date.now();
   try {
     await fn();
@@ -126,6 +127,37 @@ async function anonymousChecks(browser, locales, translate) {
       await checkLayout(page, `${locale}-home-mobile`);
       await page.setViewportSize({ width: 1440, height: 1000 });
     });
+    await check(`${locale}: category, country and publication filters`, async () => {
+      const x = d.x.explore;
+      await goto(page, `/${locale}/explore?status=completed&place=Nord&page=3`);
+      await page.getByRole("button", { name: x.filters, exact: true }).click();
+      const filters = page.locator("dialog.drawer[open]");
+      assert.deepEqual(await filters.locator("legend").allTextContents(), [x.cause, x.location, x.period, x.sort]);
+      const country = filters.getByRole("combobox", { name: x.location, exact: true });
+      assert.equal(await country.locator("option").count(), 250);
+      await country.selectOption("HT");
+      await page.waitForURL((url) => url.searchParams.get("country") === "HT" && !url.searchParams.has("status") && !url.searchParams.has("place") && !url.searchParams.has("page"));
+      const category = filters.getByRole("combobox", { name: x.cause, exact: true });
+      assert.equal(await category.locator("option").count(), 25);
+      await category.selectOption("medical");
+      await page.waitForURL((url) => url.searchParams.get("category") === "medical" && url.searchParams.get("country") === "HT");
+      await filters.getByRole("button", { name: x.past7d, exact: true }).click();
+      await page.waitForURL((url) => url.searchParams.get("period") === "7d" && url.searchParams.get("category") === "medical" && url.searchParams.get("country") === "HT");
+      await filters.getByRole("button", { name: x.urgent, exact: true }).click();
+      await page.waitForURL((url) => url.searchParams.get("sort") === "urgent" && url.searchParams.get("period") === "7d");
+      await page.setViewportSize({ width: 390, height: 844 });
+      await checkLayout(page, `${locale}-filters-mobile`);
+      await filters.getByRole("button", { name: x.showResults, exact: true }).click();
+      await page.getByRole("button", { name: x.removeFilter(x.past7d), exact: true }).click();
+      await page.waitForURL((url) => !url.searchParams.has("period") && url.searchParams.get("country") === "HT" && url.searchParams.get("category") === "medical" && url.searchParams.get("sort") === "urgent");
+      await page.locator(".grid-cards").waitFor();
+      assert.equal(await page.locator(".grid-cards > *").count(), 1);
+      await page.getByRole("button", { name: x.clearAll, exact: true }).click();
+      await page.waitForURL((url) => !url.search);
+      await page.getByRole("link", { name: /Yon ane lekòl pou twa timoun/ }).waitFor();
+      assert.equal(await page.locator(".grid-cards > *").count(), 6);
+      await page.setViewportSize({ width: 1440, height: 1000 });
+    });
     await check(`${locale}: search empty state and safety guidance`, async () => {
       await goto(page, `/${locale}/explore?q=no-such-fundraiser-987654321`);
       await expectVisible(page.getByRole("heading", { name: d.x.explore.emptyTitle, exact: true }));
@@ -220,6 +252,7 @@ async function run() {
     fs.writeFileSync(path.join(output, "report.json"), JSON.stringify(report, null, 2));
     console.log(`Browser evidence: ${output}`);
   }
+  if (!results.length) throw new Error("No browser checks matched LAUNCH_BROWSER_MATCH.");
   if (results.some((result) => result.status === "failed")) process.exitCode = 1;
 }
 

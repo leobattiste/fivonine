@@ -3,6 +3,7 @@ import { cache } from "react";
 import { db } from "./supabase/server";
 import { cleanSearch } from "./format";
 import { PER_PAGE } from "./constants";
+import { isCountry } from "./countries";
 import { checked, unavailable } from "./data-errors";
 import { FIXTURES, fxCampaigns, fxCategories, fxContributions, fxMethods, fxMine, fxNotifications, fxPrivate, fxUpdates, fxVouches } from "./fixtures";
 import type { Appeal, Campaign, CampaignChange, CampaignPrivate, Category, Contribution, Notification, Profile, Progress, Settings, SupportMethod, Update, MySupport, SupportRecord, SupportTally, Vouch } from "./types";
@@ -46,10 +47,17 @@ async function withProgress(items: Campaign[]): Promise<Campaign[]> {
 export type ListOpts = { q?: string; cause?: string; department?: string; country?: string; publishedSince?: string; verified?: boolean; urgent?: boolean; completed?: boolean; status?: "open" | "completed" | "all"; emergency?: boolean; sort?: string; page?: number; perPage?: number; owner?: string; featured?: boolean };
 export async function listCampaigns(o: ListOpts = {}): Promise<{ items: Campaign[]; total: number }> {
   const per = o.perPage ?? PER_PAGE, page = Math.max(1, o.page ?? 1);
+  const country = isCountry(o.country) ? o.country : undefined;
+  const publishedUntil = o.publishedSince ? new Date().toISOString() : undefined;
   if (FIXTURES) {
     const q = (o.q ?? "").toLowerCase();
     const want = o.status ?? (o.completed ? "all" : "open");
-    let items = fxCampaigns.filter((c) => (want === "all" ? ["live", "completed"].includes(c.status) : want === "completed" ? c.status === "completed" : c.status === "live") && (!o.cause || c.cause === o.cause) && (!o.department || c.department === o.department) && (!o.country || c.country_code === o.country || (o.country === "HT" && !c.country_code && !!c.department && c.department !== "Diaspora")) && (!o.publishedSince || (!!c.published_at && c.published_at >= o.publishedSince)) && (!o.verified || c.tier !== "none") && (!o.urgent || c.urgent) && (!q || c.title.toLowerCase().includes(q)));
+    let items = fxCampaigns.filter((c) => (want === "all" ? ["live", "completed"].includes(c.status) : want === "completed" ? c.status === "completed" : c.status === "live") && (!o.cause || c.cause === o.cause) && (!o.department || c.department === o.department) && (!o.verified || c.tier !== "none") && (!o.urgent || c.urgent) && (!q || c.title.toLowerCase().includes(q)));
+    if (country) items = items.filter((c) => c.country_code === country || (country === "HT" && c.country_code == null && Boolean(c.department) && c.department !== "Diaspora"));
+    if (o.publishedSince && publishedUntil) {
+      const since = Date.parse(o.publishedSince), until = Date.parse(publishedUntil);
+      items = items.filter((c) => c.published_at !== null && Date.parse(c.published_at) >= since && Date.parse(c.published_at) <= until);
+    }
     if (o.owner) items = items.filter((c) => c.owner_id === o.owner);
     return { items: items.slice((page - 1) * per, page * per), total: items.length };
   }
@@ -59,9 +67,9 @@ export async function listCampaigns(o: ListOpts = {}): Promise<{ items: Campaign
   q = want === "all" ? q.in("status", ["live", "completed"]) : want === "completed" ? q.eq("status", "completed") : q.eq("status", "live");
   if (o.cause) q = q.eq("cause", o.cause);
   if (o.department) q = q.eq("department", o.department);
-  if (o.country === "HT") q = q.or("country_code.eq.HT,and(country_code.is.null,department.not.is.null,department.neq.Diaspora)");
-  else if (o.country) q = q.eq("country_code", o.country);
-  if (o.publishedSince) q = q.gte("published_at", o.publishedSince);
+  if (country === "HT") q = q.or("country_code.eq.HT,and(country_code.is.null,department.not.is.null,department.neq.Diaspora)");
+  else if (country) q = q.eq("country_code", country);
+  if (o.publishedSince && publishedUntil) q = q.gte("published_at", o.publishedSince).lte("published_at", publishedUntil);
   if (o.verified) q = q.neq("tier", "none");
   if (o.urgent) q = q.eq("urgent", true);
   if (o.emergency) q = q.eq("emergency", true);
