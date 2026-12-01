@@ -11,7 +11,7 @@ const x: X = {
   home: {
     title: "Des Haïtiens qui s’entraident.",
     sub: "Yon Kout Men est une plateforme de campagnes qui permet aux Haïtiens en Haïti et dans la diaspora de partager leurs besoins et de recevoir de l’aide directement.",
-    browse: "Parcourir par besoin",
+    browse: "Parcourir par catégorie",
     stories: "Histoires à lire aujourd'hui",
     storiesSub: "Choisies par notre équipe de vérification.",
     collection: "Autres campagnes",
