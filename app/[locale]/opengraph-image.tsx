@@ -4,7 +4,7 @@ import { ImageResponse } from "next/og";
 import { isLocale, t } from "@/lib/i18n";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "yon kout men";
+export const alt = "Yonkoutmen";
 /** Default share card for every page that has no image of its own. */
 export default async function Image({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -13,7 +13,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 72, background: "#111111", color: "#ffffff", fontFamily: "Geist" }}>
-        <div style={{ fontFamily: "Agrave", fontSize: 96, lineHeight: 1 }}>ykm</div>
+        <div style={{ fontFamily: "Agrave", fontSize: 96, lineHeight: 1 }}>Yonkoutmen</div>
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
           <div style={{ fontSize: 68, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2 }}>{d.x.home.title}</div>
           <div style={{ fontSize: 30, color: "#bbbbbb", maxWidth: 900 }}>yon kout men</div>
