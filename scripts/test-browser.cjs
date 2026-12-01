@@ -111,7 +111,10 @@ async function anonymousChecks(browser, locales, translate) {
       await goto(page, `/${locale}`);
       assert.equal(await page.locator("html").getAttribute("lang"), locale);
       await expectVisible(page.getByRole("heading", { name: d.x.home.title, exact: true }));
-      assert.deepEqual(await page.locator("#lang-wide option").evaluateAll((options) => options.map((option) => option.value).sort()), ["en", "es", "fr", "ht"]);
+      const language = page.getByRole("combobox", { name: d.nav.language, exact: true });
+      await expectVisible(language);
+      assert.deepEqual(await language.locator("option").evaluateAll((options) => options.map((option) => option.value).sort()), ["en", "es", "fr", "ht"]);
+      assert.equal(await language.inputValue(), locale);
       await checkLayout(page, `${locale}-home-desktop`);
       await goto(page, `/${locale}/campaigns/${slug}`);
       await expectVisible(page.getByRole("heading", { name: d.x.detail.support, exact: true }));
@@ -121,9 +124,12 @@ async function anonymousChecks(browser, locales, translate) {
       await checkLayout(page, `${locale}-campaign-mobile`);
       await goto(page, `/${locale}`);
       await page.getByRole("button", { name: d.x.nav.openMenu, exact: true }).click();
-      await expectVisible(page.locator("dialog[open] #lang-drawer"));
-      assert.deepEqual(await page.locator("#lang-drawer option").evaluateAll((options) => options.map((option) => option.value).sort()), ["en", "es", "fr", "ht"]);
+      const menu = page.locator("dialog[open]");
+      await expectVisible(menu.getByRole("link", { name: d.x.nav.explore, exact: true }));
+      assert.equal(await menu.getByRole("link", { name: d.x.nav.fundraiser, exact: true }).getAttribute("href"), `/${locale}/create`);
       await page.getByRole("button", { name: d.x.nav.closeMenu, exact: true }).click();
+      await expectVisible(language);
+      assert.equal(await language.inputValue(), locale);
       await checkLayout(page, `${locale}-home-mobile`);
       await page.setViewportSize({ width: 1440, height: 1000 });
     });
@@ -204,7 +210,7 @@ async function anonymousChecks(browser, locales, translate) {
   await check("language switching keeps login return path, query, and section", async () => {
     const next = "/fr/campaigns/need-help?tab=updates#support";
     await goto(page, `/fr/login?${new URLSearchParams({ next })}#login`);
-    await page.locator("#lang-wide").selectOption("es");
+    await page.getByRole("combobox", { name: translate("fr").nav.language, exact: true }).selectOption("es");
     await page.waitForURL((url) => url.pathname === "/es/login");
     const url = new URL(page.url());
     assert.equal(url.hash, "#login");
@@ -223,7 +229,7 @@ async function ownerChecks(browser, locales, translate) {
       await expectVisible(page.getByRole("heading", { name: d.x.form.title, exact: true }));
       await checkLayout(page, `${locale}-compose-mobile`);
       await goto(page, `/${locale}/dashboard/campaigns/c1`);
-      await expectVisible(page.locator('textarea[name="body"]'));
+      await expectVisible(page.getByRole("textbox", { name: d.dash.updateBody }));
       await checkLayout(page, `${locale}-manage-mobile`);
       await goto(page, `/${locale}/dashboard?tab=profile`);
       assert.equal(new URL(page.url()).pathname, `/${locale}/dashboard`);

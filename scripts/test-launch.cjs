@@ -47,15 +47,20 @@ const form = (values) => {
 };
 const writes = (h) => h.queries.filter((q) => ["insert", "upsert", "update", "delete"].includes(q.operation));
 
-function harness({ user = { id: OWNER, email: "owner@example.test" }, configured = true, auth = {}, sessionError = null, resolve, uploaded = true } = {}) {
-  const queries = [], calls = [], scheduled = [];
+function harness({ user = { id: OWNER, email: "owner@example.test" }, configured = true, auth = {}, sessionError = null, assurance = { currentLevel: "aal1", nextLevel: "aal1", currentAuthenticationMethods: [] }, resolve, uploaded = true } = {}) {
+  const queries = [], calls = [], scheduled = [], assuranceChecks = [];
   const sb = {
     storage: { from: (bucket) => ({ list: async (folder, options) => {
       calls.push({ name: "storage.list", args: { bucket, folder, search: options.search } });
-      return { data: uploaded ? [{ name: options.search }] : [], error: null };
+      const exists = typeof uploaded === "function" ? uploaded(bucket, options.search) : uploaded;
+      return { data: exists ? [{ name: options.search }] : [], error: null };
     } }) },
     auth: {
       getUser: async () => ({ data: { user }, error: sessionError }),
+      mfa: { getAuthenticatorAssuranceLevel: async () => {
+        assuranceChecks.push(assurance);
+        return { data: assurance, error: null };
+      } },
       ...Object.fromEntries(["signInWithPassword", "signUp", "signInWithOtp", "updateUser", "signOut"].map((name) => [name, async (args) => {
         calls.push({ name, args });
         return auth[name] ?? { data: { user: { id: OWNER, identities: [{}] }, session: null }, error: null };
@@ -96,7 +101,7 @@ function harness({ user = { id: OWNER, email: "owner@example.test" }, configured
     "@/lib/email": { drainOutbox: async () => { throw new Error("Unit tests must not send email"); } },
     react: { cache: (fn) => fn },
   };
-  return { actions: load("app/actions.ts", overrides), admin: load("app/admin-actions.ts", overrides), queries, calls, scheduled };
+  return { actions: load("app/actions.ts", overrides), admin: load("app/admin-actions.ts", overrides), guards: load("lib/auth.ts", overrides), queries, calls, scheduled, assuranceChecks };
 }
 
 test("sign-in return paths cannot redirect to another origin", () => {
@@ -178,6 +183,39 @@ test("anonymous visitors cannot perform member mutations", async () => {
   assert.equal(writes(h).length, 0);
 });
 
+test("member mutations wait for an enrolled second factor", async () => {
+  const h = harness({ assurance: { currentLevel: "aal1", nextLevel: "aal2", currentAuthenticationMethods: [] } });
+  const input = form({ locale: "en", id: CAMPAIGN, campaign_id: CAMPAIGN, amount: "100", body: "This update must wait for the second factor.", payload: "{}", password: "new-test-password" });
+  for (const name of ["saveCampaign", "postUpdate", "addContribution", "submitAppeal", "changePassword"]) {
+    assert.deepEqual(await h.actions[name](null, input), { ok: false, message: t("en").common.signInFirst }, name);
+  }
+  assert.equal(h.assuranceChecks.length, 5);
+  assert.equal(writes(h).length, 0);
+  assert.equal(h.calls.length, 0);
+});
+
+test("member page guards preserve the destination through the MFA challenge", async () => {
+  for (const locale of locales) {
+    const next = `/${locale}/dashboard?tab=campaigns#drafts`;
+    const pending = harness({ assurance: { currentLevel: "aal1", nextLevel: "aal2", currentAuthenticationMethods: [] } });
+    await assert.rejects(pending.guards.requireViewer(locale, next), (error) => error.url === `/${locale}/auth/mfa?next=${encodeURIComponent(next)}`);
+    assert.equal(pending.assuranceChecks.length, 1);
+    const signedOut = harness({ user: null });
+    await assert.rejects(signedOut.guards.requireViewer(locale, next), (error) => error.url === `/${locale}/login?next=${encodeURIComponent(next)}`);
+    assert.equal(signedOut.assuranceChecks.length, 0);
+  }
+});
+
+test("members without an enrolled factor and verified MFA sessions can continue", async () => {
+  for (const [currentLevel, nextLevel] of [["aal1", "aal1"], ["aal2", "aal2"]]) {
+    const h = harness({ assurance: { currentLevel, nextLevel, currentAuthenticationMethods: [] } });
+    assert.equal((await h.guards.requireViewer("en", "/en/dashboard")).id, OWNER);
+    assert.deepEqual(await h.actions.changePassword(null, form({ locale: "en", password: "new-test-password" })), { ok: true, message: t("en").dash.passwordChanged });
+    assert.equal(h.calls.filter((call) => call.name === "updateUser").length, 1);
+    assert.equal(h.assuranceChecks.length, 2);
+  }
+});
+
 test("auth infrastructure failures cannot masquerade as signed-out sessions", async () => {
   const h = harness({ user: null, sessionError: { status: 503, code: "unexpected_failure" } });
   await assert.rejects(h.actions.changePassword(null, form({ locale: "en", password: "new-password" })), /temporarily unavailable/);
@@ -231,16 +269,25 @@ test("non-admin and banned accounts cannot make moderation decisions", async () 
   }
 });
 
-const verifiedPayload = () => ({ title: "Help Marie pay a hospital bill", story: "Marie needs help paying a hospital bill and recovering safely at home.", cause: "medical", department: "Nord", beneficiary_name: "Marie Joseph", beneficiary_relation: "self", cover_path: `${OWNER}/cover-photo.webp`, methods: [{ method: "moncash", details: "Marie Joseph +509 3712 0000" }], consent: true, priv: { contact_name: "Marie Joseph", contact_email: "owner@example.test", contact_details: "WhatsApp +509 3712 0000", id_front_path: `${OWNER}/front-identity.webp`, selfie_path: `${OWNER}/selfie-identity.webp` } });
+const verifiedPayload = () => ({ title: "Help Marie pay a hospital bill", story: "Marie needs help paying a hospital bill and recovering safely at home.", cause: "medical", country_code: "HT", department: "Nord", commune: "Cap-Haïtien", beneficiary_name: "Marie Joseph", beneficiary_relation: "self", cover_path: `${OWNER}/cover-photo.webp`, methods: [{ method: "moncash", details: "Marie Joseph +509 3712 0000" }], consent: true, priv: { contact_name: "Marie Joseph", contact_email: "owner@example.test", contact_details: "Phone / WhatsApp: +509 3712 0000", id_front_path: `${OWNER}/front-identity.webp`, selfie_path: `${OWNER}/selfie-identity.webp` } });
 test("campaign submission requires identity, recipient details, contact and consent before writes", async () => {
-  for (const change of [p => { p.priv.id_front_path = null; }, p => { p.beneficiary_name = ""; }, p => { p.priv.contact_details = ""; }, p => { p.consent = false; }]) {
+  for (const [change, expected] of [
+    [p => { p.priv.id_front_path = null; }, t("en").create.needIdentity],
+    [p => { p.beneficiary_relation = "family"; p.beneficiary_name = ""; }, t("en").create.needRecipient],
+    [p => { p.priv.contact_details = ""; }, t("en").create.needContact],
+    [p => { p.consent = false; }, t("en").create.needConsent],
+  ]) {
     const h = harness(), payload = verifiedPayload(); change(payload);
     const result = await h.actions.saveCampaign(null, form({ locale: 'en', intent: 'submit', payload: JSON.stringify(payload) }));
-    assert.equal(result.ok, false); assert.equal(writes(h).length, 0);
+    assert.equal(result.ok, false); assert.ok(result.message.includes(expected), result.message); assert.equal(writes(h).length, 0);
   }
   const h = harness({ uploaded: false });
-  assert.equal((await h.actions.saveCampaign(null, form({ locale: 'en', intent: 'submit', payload: JSON.stringify(verifiedPayload()) }))).ok, false);
+  const missingCover = await h.actions.saveCampaign(null, form({ locale: 'en', intent: 'submit', payload: JSON.stringify(verifiedPayload()) }));
+  assert.equal(missingCover.ok, false); assert.equal(missingCover.field, "cover_path");
   assert.equal(writes(h).length, 0);
+  const privateDocs = harness({ uploaded: bucket => bucket === "media" });
+  assert.deepEqual(await privateDocs.actions.saveCampaign(null, form({ locale: 'en', intent: 'submit', payload: JSON.stringify(verifiedPayload()) })), { ok: false, message: t("en").create.needIdentity });
+  assert.equal(writes(privateDocs).length, 0);
 });
 test("an organizer cannot overwrite another account's campaign", async () => {
   const h = harness({ resolve: q => ({ data: q.table === 'profiles' ? { display_name: 'Marie Joseph', bio: 'I help my family and neighbors.', department: 'Nord', city: 'Cap-Haïtien' } : q.table === 'campaigns' ? { id: CAMPAIGN, owner_id: OTHER, status: 'draft' } : null, error: null }) });

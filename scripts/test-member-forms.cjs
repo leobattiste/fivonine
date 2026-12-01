@@ -8,10 +8,12 @@ const { chromium } = require("playwright-core");
 
 const root = path.resolve(__dirname, "..");
 
-// Exercise the real React form components in a browser, with only network and
-// server boundaries replaced. No credentials, member accounts or database writes.
+// Exercise the real React forms and action state with isolated service boundaries.
+// The avatar belongs to UpdateCard, outside the forms tested here; keep its server
+// story-rendering dependencies out of this browser bundle. No live account writes.
 function browserBundle() {
   const replacements = new Map([
+    [path.join(root, "components/Campaign.tsx"), "exports.Avatar = () => null;"],
     [path.join(root, "app/actions.ts"), "exports.postUpdate = exports.submitAppeal = (previous, data) => window.__action(previous, data);"],
     [path.join(root, "lib/upload.ts"), "exports.uploadImage = (...args) => window.__upload(...args);"],
     [path.join(root, "lib/format.ts"), "exports.mediaUrl = () => 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs='; exports.fmtDate = (value) => value.slice(0, 10);"],
@@ -25,7 +27,9 @@ function browserBundle() {
   const resolve = (specifier, from) => {
     let filename = specifier.startsWith("@/") ? path.join(root, specifier.slice(2)) : specifier.startsWith(".") ? path.resolve(path.dirname(from), specifier) : null;
     if (!filename) return require.resolve(specifier, { paths: [path.dirname(from)] });
-    return [filename, `${filename}.ts`, `${filename}.tsx`, `${filename}.js`].find((candidate) => replacements.has(candidate) || fs.existsSync(candidate));
+    const resolved = [filename, `${filename}.ts`, `${filename}.tsx`, `${filename}.js`, path.join(filename, "index.js")].find((candidate) => replacements.has(candidate) || (fs.existsSync(candidate) && fs.statSync(candidate).isFile()));
+    if (!resolved) throw new Error(`Cannot resolve ${specifier} from ${from}`);
+    return resolved;
   };
   function add(filename) {
     if (known.has(filename)) return known.get(filename);
