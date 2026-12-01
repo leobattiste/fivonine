@@ -25,14 +25,15 @@ export default async function Create({ params, searchParams }: { params: Promise
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const sp = await searchParams;
-  const viewer = await requireViewer(locale, `/${locale}/create`);
+  const next = `/${locale}/create${sp.new ? "?new=1" : ""}`;
+  const viewer = await requireViewer(locale, next);
   const d = t(locale), F = formText[locale];
   const name = /^(Fivonine member|Member)$/.test(viewer.profile.display_name) ? "" : viewer.profile.display_name;
   const deviceKey = `fivonine-draft-${viewer.id}`;
   const resumable = (s: string) => (RESUMABLE as readonly string[]).includes(s);
 
   if (viewer.profile.banned) return <div className="wrap page"><p className="notice err"><Icon name="lock" size={18} />{d.dash.restricted}</p></div>;
-  if (!profileReady(viewer.profile)) return <div className="wrap page"><h1>{F.x.title}</h1><ProfileSetup locale={locale} profile={viewer.profile} next={`/${locale}/create`} /></div>;
+  if (!profileReady(viewer.profile)) return <div className="wrap page"><h1>{F.x.title}</h1><ProfileSetup locale={locale} profile={viewer.profile} next={next} /></div>;
 
   if (!sp.draft && !sp.new && !sp.resume) {
     const mine = (await myCampaigns(viewer.id)).filter((c) => c.owner_id === viewer.id && resumable(c.status));
