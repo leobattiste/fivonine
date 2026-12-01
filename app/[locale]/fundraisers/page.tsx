@@ -106,20 +106,18 @@ export default async function Fundraisers({ params, searchParams }: { params: Pr
 
   return (
     <div className="wrap page">
-      <div className="stack" style={{ gap: 24, minWidth: 0, maxWidth: 960, marginInline: "auto" }}>
-          <header className="row spread end">
-            <div className="stack tight"><h1>{d.x.nav.fundraisers}</h1><p className="muted measure">{fl.intro}</p></div>
-            {items.length > 0 && <Link className="btn primary" href={L("/create")}><Icon name="plus" size={18} />{d.x.nav.share}</Link>}
+      <div className="stack" style={{ gap: 24, minWidth: 0, width: "100%", maxWidth: 960, marginInline: "auto" }}>
+          <header className="stack tight">
+            <h1>{d.x.nav.fundraisers}</h1>
+            <p className="muted measure">{fl.intro}</p>
           </header>
-          {!items.length ? (
-            <div className="empty">
+          <FundraiserFilter items={items.map(card)} copy={{ f: fl.f, search: fl.search, filter: d.x.explore.filters, sort: fl.sort, newest: fl.newest, oldest: fl.oldest, none: fl.none, clear: fl.clear }} initial={sp.status}
+            action={<Link className="btn icon-only" href={L("/create")} aria-label={d.x.nav.share} title={d.x.nav.share}><Icon name="plus" size={24} /></Link>}
+            empty={<div className="empty">
               <span className="icon-box"><Icon name="hand" size={26} /></span>
               <h2>{x.none}</h2><p>{x.noneBody}</p>
-              <div className="row"><Link className="btn primary" href={L("/create")}><Icon name="plus" size={18} />{d.x.nav.share}</Link><Link className="btn quiet" href={L("/resources")}>{d.x.home.organizerLink}</Link></div>
-            </div>
-          ) : (
-            <FundraiserFilter items={items.map(card)} copy={{ f: fl.f, search: fl.search, sort: fl.sort, newest: fl.newest, oldest: fl.oldest, none: fl.none, clear: fl.clear }} initial={sp.status} />
-          )}
+              <div><Link className="btn quiet" href={L("/resources")}>{d.x.home.organizerLink}</Link></div>
+            </div>} />
       </div>
     </div>
   );
