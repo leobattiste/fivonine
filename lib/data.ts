@@ -45,8 +45,9 @@ async function withProgress(items: Campaign[]): Promise<Campaign[]> {
 }
 
 export type ListOpts = { q?: string; cause?: string; department?: string; country?: string; publishedSince?: string; verified?: boolean; urgent?: boolean; completed?: boolean; status?: "open" | "completed" | "all"; emergency?: boolean; sort?: string; page?: number; perPage?: number; owner?: string; featured?: boolean };
-export async function listCampaigns(o: ListOpts = {}): Promise<{ items: Campaign[]; total: number }> {
-  const per = o.perPage ?? PER_PAGE, page = Math.max(1, o.page ?? 1);
+export async function listCampaigns(o: ListOpts = {}): Promise<{ items: Campaign[]; total: number; page: number }> {
+  const per = o.perPage ?? PER_PAGE, requestedPage = o.page ?? 1;
+  const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
   const country = isCountry(o.country) ? o.country : undefined;
   const publishedUntil = o.publishedSince ? new Date().toISOString() : undefined;
   if (FIXTURES) {
@@ -59,7 +60,8 @@ export async function listCampaigns(o: ListOpts = {}): Promise<{ items: Campaign
       items = items.filter((c) => c.published_at !== null && Date.parse(c.published_at) >= since && Date.parse(c.published_at) <= until);
     }
     if (o.owner) items = items.filter((c) => c.owner_id === o.owner);
-    return { items: items.slice((page - 1) * per, page * per), total: items.length };
+    const actualPage = page > 1 && (page - 1) * per >= items.length ? 1 : page;
+    return { items: items.slice((actualPage - 1) * per, actualPage * per), total: items.length, page: actualPage };
   }
   const sb = await dataDb();
   let q = sb.from("campaigns").select(`*, ${OWNER}`, { count: "exact" });
@@ -80,8 +82,11 @@ export async function listCampaigns(o: ListOpts = {}): Promise<{ items: Campaign
   if (o.sort === "updated") q = q.order("updated_at", { ascending: false });
   else if (o.sort === "urgent") q = q.order("urgent", { ascending: false }).order("published_at", { ascending: false });
   else q = q.order("published_at", { ascending: false, nullsFirst: false });
-  const { data, count } = checked(await q.range((page - 1) * per, page * per - 1), "campaign_list");
-  return { items: (data ?? []) as Campaign[], total: count ?? 0 };
+  const result = await q.range((page - 1) * per, page * per - 1);
+  // A saved result page may disappear as campaigns or filters change.
+  if (page > 1 && result.error?.code === "PGRST103") return listCampaigns({ ...o, page: 1 });
+  const { data, count } = checked(result, "campaign_list");
+  return { items: (data ?? []) as Campaign[], total: count ?? 0, page };
 }
 
 export async function featuredCampaigns(): Promise<Campaign[]> {
