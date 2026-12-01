@@ -8,11 +8,12 @@ Work through one bounded change at a time. Each release needs focused regression
 
 - [x] **2. Restore the regression suite.** Updated MFA mocks, campaign country/contact fixtures and the form test loader. Browser checks use the visible language control, current menu and named update fields. Regression coverage verifies that pending MFA blocks member writes, completed MFA permits them, challenge redirects preserve the destination, and missing private uploads or required campaign details prevent submission.
 
-Validation on 1 December 2026: production build passed; `npm test` reports 60 passed, 0 failed and 4 checks skipped for separate browser/database runs. The full browser suite passed all 27 checks, including desktop and mobile layouts, filters, language switching, authentication failure handling and organizer forms in all four languages. Database setup and migration replay remain under task 12.
+- [x] **3. Complete account data exports.** Exports include follows, profile and campaign conversations, comments, blocking preferences, submitted contact messages/reports and existing account/campaign records. A self-only snapshot returns complete collections without the Data API row cap. API and database MFA checks protect access; internal reviewer IDs and evidence hashes stay out, and protected table policies remain unchanged.
+
+Validation on 1 December 2026: production build passed; `npm test` reports 65 passed, 0 failed and 5 checks skipped for separate browser/database runs. The full browser suite passed all 27 checks in four languages. Eight isolated export/privacy checks passed, including more than 1,000 comments, private submissions, conversation participants, admin/self isolation and direct RPC MFA enforcement. Hosted projection and permission checks passed without reading members' export contents. Database setup and full migration replay remain under task 12.
 
 ## Next tasks
 
-- [ ] **3. Complete account data exports.** Include follows, profile messages and campaign comments, and verify members can export their own records under the database policies without exposing anyone else's private data.
 - [ ] **4. Verify privileged action security.** Check MFA consistently for admin actions and RPCs, preserve comment author/admin deletion rules, and test direct requests that bypass page navigation.
 - [ ] **5. Add automated release checks.** Run the passing application suite and build in CI; add appropriate browser and isolated database checks before merging.
 - [ ] **6. Complete live launch acceptance.** Record evidence for real authentication and email, private uploads, campaign review, operator details, backup restoration and support readiness. Production currently reports `launchReady:false`; enable launch only after the runbook conditions are met.
