@@ -3,8 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ActionForm, { Confirm, Submit } from "@/components/ActionForm";
 import Icon, { type IconName } from "@/components/Icon";
+import AdminRoleControl from "@/components/AdminRoleControl";
+import { adminRoleCopy } from "@/lib/admin-role-copy";
 import AdminTable from "@/components/AdminTable";
-import { addBlock, decideAppeal, decideVouch, removeBlock, resolveItem, saveCategory, saveSettings, setBan, setRole, setTestMode, verifyOrg } from "@/app/admin-actions";
+import { addBlock, decideAppeal, decideVouch, removeBlock, resolveItem, saveCategory, saveSettings, setBan, setTestMode, verifyOrg } from "@/app/admin-actions";
 import { requireAdmin } from "@/lib/auth";
 import { adminAppeals, adminAudit, adminBlocklist, adminCampaigns, adminCategories, adminChanges, adminCounts, adminMessages, adminReports, adminUsers, adminVouches } from "@/lib/admin-data";
 import { getSettings } from "@/lib/data";
@@ -102,9 +104,10 @@ async function Queue({ locale }: { locale: Locale }) {
   );
 }
 async function Users({ locale, q, only, meId }: { locale: Locale; q: string; only: string; meId: string }) {
-  const users = await adminUsers(q, only);
+  const users = await adminUsers(q, only), roles = adminRoleCopy(locale);
   return (
     <>
+      <section className="stack tight"><h2>{roles.title}</h2><p className="muted measure">{roles.hint}</p></section>
       <form className="toolbar" method="get" action={`/${locale}/admin`} role="search">
         <input type="hidden" name="tab" value="users" />
         <label className="searchbar"><Icon name="search" size={18} /><span className="sr">Search names</span><input name="q" type="search" defaultValue={q} placeholder="Search names" /><button className="btn primary small">Search</button></label>
@@ -124,7 +127,7 @@ async function Users({ locale, q, only, meId }: { locale: Locale; q: string; onl
                 <div className="row">
                   {u.kind === "organization" && <form action={verifyOrg}><Hidden v={{ user_id: u.id, on: u.org_verified ? "0" : "1" }} /><button className="btn small">{u.org_verified ? "Remove badge" : "Verify organization"}</button></form>}
                   <form action={setBan}><Hidden v={{ user_id: u.id, banned: u.banned ? "0" : "1" }} /><Confirm label={u.banned ? "Lift restriction" : "Restrict account"} confirm={u.banned ? "Confirm: lift" : "Confirm: restrict and suspend their campaigns"} /></form>
-                  <form action={setRole}><Hidden v={{ user_id: u.id, role: u.role === "admin" ? "user" : "admin" }} /><Confirm label={u.role === "admin" ? "Remove admin" : "Make admin"} confirm="Confirm role change" className="btn small quiet" /></form>
+                  <AdminRoleControl key={u.id} locale={locale} id={u.id} name={u.display_name} role={u.role} banned={u.banned} />
                 </div>
               )}
             </li>

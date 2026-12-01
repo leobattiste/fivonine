@@ -60,7 +60,14 @@ export async function adminCampaign(id: string): Promise<AdminDetail | null> {
   return { campaign: c, owner: (owner.data ?? null) as Profile | null, priv: p, methods: (methods.data ?? []) as SupportMethod[], updates: (updates.data ?? []) as Update[], contributions: (contributions.data ?? []) as Contribution[], docs, signals: (signals.data ?? []) as Signal[], reports: reports.data ?? [], audit: audit.data ?? [], ownerCampaigns: count.count ?? 0 };
 }
 export async function adminUsers(q: string, only: string): Promise<Profile[]> {
-  if (FIXTURES) return [fxProfile];
+  if (FIXTURES) {
+    const people: Profile[] = [fxProfile,
+      { ...fxProfile, id: "00000000-0000-0000-0000-000000000009", username: "jane_doe", display_name: "Jane Doe", role: "user", banned: false },
+      { ...fxProfile, id: "00000000-0000-0000-0000-000000000008", username: "sam_admin", display_name: "Sam Admin", role: "admin", banned: false },
+      { ...fxProfile, id: "00000000-0000-0000-0000-000000000007", username: "restricted_member", display_name: "Restricted Member", role: "user", banned: true },
+    ];
+    return people.filter((p) => (!q || p.display_name.toLowerCase().includes(q.toLowerCase())) && (only !== "admins" || p.role === "admin") && (only !== "banned" || p.banned) && (only !== "orgs" || p.kind === "organization"));
+  }
   const sb = await adminDb();
   let query = sb.from("profiles").select("*").order("created_at", { ascending: false }).limit(100);
   const term = q.replace(/[,()%*\\"':]/g, " ").trim().slice(0, 60);

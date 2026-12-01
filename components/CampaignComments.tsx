@@ -14,7 +14,7 @@ export default function CampaignComments({ locale, campaignId, slug, data, viewe
     <h2 id="comments-h">{c.title}{data.total > 0 && <span className="muted"> · {data.total}</span>}</h2>
     {!viewer ? <Link className="btn" href={`/${locale}/login?next=${encodeURIComponent(`${path}#comments`)}`}><Icon name="mail" size={18} />{c.signIn}</Link>
       : viewer.banned ? <p className="notice err">{t(locale).dash.restricted}</p>
-      : <CampaignCommentForm key={campaignId} locale={locale} campaignId={campaignId} page={data.page} />}
+      : <CampaignCommentForm key={`${campaignId}:${data.page}`} locale={locale} campaignId={campaignId} page={data.page} />}
     {!data.items.length ? <p className="muted">{c.empty}</p> : <ol className="campaign-comment-list">
       {data.items.map((item) => <li key={item.id} id={`comment-${item.id}`} className="campaign-comment">
         <div className="row tight comment-meta">
