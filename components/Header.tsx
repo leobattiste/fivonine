@@ -110,6 +110,7 @@ export default function Header({ locale, viewer }: { locale: Locale; viewer: Vie
             <hr className="drawer-rule" />
             {viewer ? (
               <>
+                <Link className="drawer-row" href={L("/dashboard")} aria-current={isActive("/dashboard") ? "page" : undefined} onClick={() => drawer.current?.close()}><span className="r-t"><Icon name="dashboard" size={20} />{n.dashboard}</span></Link>
                 <Link className="drawer-row" href={L("/notifications")}><span className="r-t"><Icon name="bell" size={20} />{n.notifications}{viewer.unread > 0 && <span className="count" aria-label={n.unread(viewer.unread)}>{viewer.unread}</span>}</span></Link>
                 {viewer.admin && <Link className="drawer-row" href={L("/admin")}><span className="r-t"><Icon name="settings" size={20} />{n.admin}</span></Link>}
               </>
