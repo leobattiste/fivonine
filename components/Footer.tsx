@@ -8,7 +8,7 @@ export default function Footer({ locale }: { locale: Locale }) {
     <footer className="site-footer no-print">
       <div className="wrap footer-grid">
         <div className="brand-col">
-          <Link className="wordmark" href={`/${locale}`} aria-label="yon kout men"><Wordmark /></Link>
+          <Link className="wordmark" href={`/${locale}`} aria-label="Yonkoutmen"><Wordmark /></Link>
           <p className="muted measure">{x.brand.tagline}</p>
         </div>
         <nav aria-label={d.footer.platform}>

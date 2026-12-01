@@ -59,7 +59,7 @@ export default function Header({ locale, viewer }: { locale: Locale; viewer: Vie
     <header className="site-header">
       <a className="skip" href="#main">{d.nav.skip}</a>
       <div className="wrap header-bar">
-        <Link className="wordmark" href={L("")} aria-label="yon kout men"><Wordmark /></Link>
+        <Link className="wordmark" href={L("")} aria-label="Yonkoutmen"><Wordmark /></Link>
         <nav className="main-nav" aria-label={d.nav.menu}>
           {links.map(([href, label]) => <Link key={href} href={L(href)} aria-current={isActive(href) ? "page" : undefined}>{label}</Link>)}
         </nav>

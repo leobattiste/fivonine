@@ -6,7 +6,7 @@ import { campaignPlace, fmtMoney, mediaUrl } from "@/lib/format";
 import { isLocale, t } from "@/lib/i18n";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "yon kout men";
+export const alt = "Yonkoutmen";
 /** Share card shown when a fundraiser link is pasted into WhatsApp, Facebook or a text message. */
 export default async function Image({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale: raw, slug } = await params;
@@ -21,7 +21,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
     (
       <div style={{ width: "100%", height: "100%", display: "flex", background: "#ffffff", color: "#111111", fontFamily: "Geist" }}>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 64, width: cover ? 660 : 1200 }}>
-          <div style={{ fontFamily: "Agrave", fontSize: 64, lineHeight: 1 }}>ykm</div>
+          <div style={{ fontFamily: "Agrave", fontSize: 64, lineHeight: 1 }}>Yonkoutmen</div>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ fontSize: title.length > 60 ? 50 : 62, fontWeight: 700, lineHeight: 1.08, letterSpacing: -2 }}>{title.slice(0, 110)}</div>
             {place ? <div style={{ fontSize: 28, marginTop: 20, color: "#555555" }}>{place}</div> : null}
