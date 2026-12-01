@@ -3,6 +3,8 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { db } from "@/lib/supabase/server";
 import { drainOutbox } from "@/lib/email";
+import { adminRoleCopy } from "@/lib/admin-role-copy";
+import { isLocale } from "@/lib/i18n";
 import { TIERS } from "@/lib/constants";
 import { locales } from "@/lib/i18n";
 import type { ActionResult } from "@/lib/types";
@@ -55,14 +57,24 @@ export async function setBan(f: FormData) {
   after(() => drainOutbox());
   refresh();
 }
-export async function setRole(f: FormData) {
+export async function setRole(_: ActionResult, f: FormData): Promise<ActionResult> {
+  const locale = s(f, "locale"), c = adminRoleCopy(isLocale(locale) ? locale : "en");
   const a = await admin();
-  const id = s(f, "user_id"), role = s(f, "role") === "admin" ? "admin" : "user";
-  if (!a || !UUID.test(id) || id === a.uid) return;
-  const { data, error } = await a.sb.from("profiles").update({ role }).eq("id", id).select("id").single();
-  if (error || !data) throw new Error(error?.message ?? "The user was not found.");
-  await a.log(`user_role_${role}`, "user", id);
+  if (!a) return fail(c.forbidden);
+  const id = s(f, "user_id"), role = s(f, "role");
+  if (!UUID.test(id) || !["admin", "user"].includes(role)) return fail(c.invalid);
+  if (id === a.uid) return fail(c.self);
+  const { data: assurance, error: assuranceError } = await a.sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (assuranceError || (assurance?.nextLevel === "aal2" && assurance.currentLevel !== "aal2")) return fail(c.verify);
+  const { data, error } = await a.sb.rpc("set_user_role", { target: id, new_role: role });
+  if (error) return fail(c.failed);
+  if (data === "forbidden") return fail(c.forbidden);
+  if (data === "self") return fail(c.self);
+  if (data === "restricted") return fail(c.restricted);
+  if (data === "not_found") return fail(c.unavailable);
+  if (data !== "ok" && data !== "unchanged") return fail(c.failed);
   refresh();
+  return done(role === "admin" ? c.granted : c.revoked);
 }
 export async function verifyOrg(f: FormData) {
   const a = await admin();

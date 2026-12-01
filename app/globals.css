@@ -1300,3 +1300,5 @@ textarea.input { border-radius: var(--r); padding: 14px 18px; }
   .f-grid .btn { max-width: 100%; white-space: normal; height: auto; padding-block: 8px; }
   .f-grid .method-head { flex-wrap: wrap; }
 }
+.admin-role-control { max-width: 100%; }
+.admin-role-control .admin-role-button { overflow-wrap: anywhere; max-width: 100%; white-space: normal; height: auto; padding-block: 8px; text-align: center; }
