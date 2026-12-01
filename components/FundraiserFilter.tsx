@@ -4,11 +4,11 @@ import Icon from "./Icon";
 
 export type Group = "live" | "pending" | "draft" | "needs" | "ended" | "other";
 export type FilterItem = { id: string; group: Group; title: string; at: string; card: ReactNode };
-type Copy = { f: Record<"all" | "live" | "pending" | "draft" | "needs" | "ended", string>; search: string; sort: string; newest: string; oldest: string; none: string; clear: string };
+type Copy = { f: Record<"all" | "live" | "pending" | "draft" | "needs" | "ended", string>; search: string; filter: string; sort: string; newest: string; oldest: string; none: string; clear: string };
 
 const ORDER = ["all", "live", "pending", "draft", "needs", "ended"] as const;
 
-export default function FundraiserFilter({ items, copy, initial }: { items: FilterItem[]; copy: Copy; initial?: string }) {
+export default function FundraiserFilter({ items, copy, initial, action, empty }: { items: FilterItem[]; copy: Copy; initial?: string; action: ReactNode; empty: ReactNode }) {
   const [group, setGroup] = useState<string>(ORDER.includes(initial as (typeof ORDER)[number]) ? initial! : "all");
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<"newest" | "oldest">("newest");
@@ -43,13 +43,6 @@ export default function FundraiserFilter({ items, copy, initial }: { items: Filt
   return (
     <div className="stack" style={{ gap: 20 }}>
       <div className="fl-tools">
-        <div className="fl-chips" role="group" aria-label={copy.sort}>
-          {ORDER.filter((g) => g === "all" || counts[g]).map((g) => (
-            <button key={g} type="button" className={`chip ${group === g ? "on" : ""}`} aria-pressed={group === g} onClick={() => pick(g)}>
-              {copy.f[g]}<span className="fl-n">{counts[g] ?? 0}</span>
-            </button>
-          ))}
-        </div>
         <div className="fl-row">
           {items.length > 5 && (
             <label className="fl-search">
@@ -57,16 +50,25 @@ export default function FundraiserFilter({ items, copy, initial }: { items: Filt
               <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={copy.search} aria-label={copy.search} />
             </label>
           )}
-          <label className="fl-sort">
-            <span className="small muted">{copy.sort}</span>
-            <select value={sort} onChange={(e) => setSort(e.target.value as "newest" | "oldest")}>
-              <option value="newest">{copy.newest}</option>
-              <option value="oldest">{copy.oldest}</option>
-            </select>
-          </label>
+          <div className="fl-controls">
+            <label className="btn icon-only fl-select" title={copy.filter}>
+              <Icon name="filter" size={22} />
+              <select aria-label={copy.filter} value={group} onChange={(e) => pick(e.target.value)}>
+                {ORDER.map((g) => <option key={g} value={g}>{copy.f[g]} ({counts[g] ?? 0})</option>)}
+              </select>
+            </label>
+            <label className="btn icon-only fl-select" title={copy.sort}>
+              <Icon name="sort" size={22} />
+              <select aria-label={copy.sort} value={sort} onChange={(e) => setSort(e.target.value as "newest" | "oldest")}>
+                <option value="newest">{copy.newest}</option>
+                <option value="oldest">{copy.oldest}</option>
+              </select>
+            </label>
+            {action}
+          </div>
         </div>
       </div>
-      {shown.length ? (
+      {!items.length ? empty : shown.length ? (
         <ul className="f-rows" aria-live="polite">{shown.map((i) => <li key={i.id} className="f-li">{i.card}</li>)}</ul>
       ) : (
         <div className="empty">

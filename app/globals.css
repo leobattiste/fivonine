@@ -584,7 +584,9 @@ dialog::backdrop { background: rgba(17,17,17, .45); }
   .dash-shell .side-nav a { justify-content: center; }
 }
 .f-rows { display: flex; flex-direction: column; gap: 12px; }
-.f-row { display: grid; gap: 16px; padding: 16px; border-radius: 16px; border: 1.5px solid var(--sage); background: transparent; }
+.f-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 16px; border-radius: 16px; border: 1.5px solid var(--sage); background: transparent; }
+.f-row > * { min-width: 0; }
+.f-row .btn:not(.icon-only) { max-width: 100%; white-space: normal; height: auto; min-height: var(--h); padding-block: 8px; }
 .f-row.attn { border-color: var(--sage); background: transparent; }
 .thumbnail { width: 120px; aspect-ratio: 1 / 1; flex: none; }
 .f-row .thumbnail { width: 100%; aspect-ratio: 1 / 1; }
@@ -1215,15 +1217,14 @@ textarea.input { border-radius: var(--r); padding: 14px 18px; }
 
 /* Your fundraisers page */
 .fl-tools { display: flex; flex-direction: column; gap: 12px; }
-.fl-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
-.fl-chips::-webkit-scrollbar { display: none; }
-.fl-chips .chip { flex: none; white-space: nowrap; cursor: pointer; }
-.fl-n { font-size: var(--text-tiny); opacity: .75; }
-.fl-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-.fl-search { flex: 1 1 240px; display: flex; align-items: center; gap: 8px; min-height: var(--ctl-sm); padding: 0 14px; border: 1.5px solid var(--sage); border-radius: var(--pill); }
+.fl-row { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.fl-search { flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: var(--ctl-sm); padding: 0 14px; border: 1.5px solid var(--sage); border-radius: var(--pill); }
 .fl-search input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; color: inherit; outline: none; padding: 0; min-height: 0; }
-.fl-sort { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
-.fl-sort select { min-height: var(--ctl-sm); padding: 0 12px; border: 1.5px solid var(--sage); border-radius: var(--pill); background: transparent; font: inherit; color: inherit; }
+.fl-controls { display: flex; flex: none; align-items: center; gap: 8px; margin-left: auto; }
+.fl-select { position: relative; flex: none; cursor: pointer; }
+.fl-select select { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; opacity: 0; cursor: pointer; }
+.fl-select:has(select:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+
 .f-li { list-style: none; }
 .fl-facts { color: var(--ink); }
 .more-menu { position: relative; }
