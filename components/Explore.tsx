@@ -70,7 +70,7 @@ export default function ExploreShell({ locale, options, children }: { locale: Lo
           {([["category", x.cause, options.causes, x.anyCause], ["country", x.location, options.places, x.anywhere], ["period", x.period, periodOpts, null], ["sort", x.sort, sortOpts, null]] as [string, string, Opt[], string | null][]).map(([key, title, opts, all]) => (
             <fieldset key={key} className="field">
               <legend>{title}</legend>
-              {key === "country" ? <select className="input" aria-label={title} value={get(key)} onChange={(e) => push({ [key]: e.target.value })}><option value="">{all}</option>{opts.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select> : <div className="row tight" style={{ marginTop: 6 }}>
+              {(key === "category" || key === "country") ? <select className="input" aria-label={title} value={get(key)} onChange={(e) => push({ [key]: e.target.value })}><option value="">{all}</option>{opts.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select> : <div className="row tight" style={{ marginTop: 6 }}>
                 {all !== null && <button type="button" className={`chip ${!get(key) ? "on" : ""}`} aria-pressed={!get(key)} onClick={() => push({ [key]: "" })}>{all}</button>}
                 {opts.filter(([k]) => all === null || k).map(([k, v]) => <button key={k} type="button" className={`chip ${get(key) === k ? "on" : ""}`} aria-pressed={get(key) === k} onClick={() => push({ [key]: k })}>{v}</button>)}
               </div>}
