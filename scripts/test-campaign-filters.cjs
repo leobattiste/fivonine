@@ -79,6 +79,9 @@ test("public fixture results combine country and publication date without exposi
   const page = await listCampaigns({ country: "HT", publishedSince: periodCutoff("24h"), status: "all", page: 2, perPage: 2 });
   assert.equal(page.total, 4);
   assert.deepEqual(page.items.map((c) => c.id), ["completed", "legacy-haiti"]);
+  const expiredPage = await listCampaigns({ country: "HT", publishedSince: periodCutoff("24h"), status: "all", page: 9, perPage: 2 });
+  assert.equal(expiredPage.page, 1);
+  assert.deepEqual(expiredPage.items.map((c) => c.id), ["recent", "boundary"]);
   const us = await listCampaigns({ country: "US", status: "all" });
   assert.deepEqual(us.items.map((c) => c.id), ["usa"]);
   assert.equal((await listCampaigns({ country: "CA", status: "all" })).total, 0);
@@ -125,7 +128,7 @@ test("the public page paginates with the new filters and cannot request draft or
     "@/components/Campaign": { FundraiserCard: "article" },
     "@/lib/data": {
       getCategories: async () => [{ slug: "medical", name_en: "Medical" }],
-      listCampaigns: async (opts) => { requested = opts; return { items: [campaign("one")], total: 30 }; },
+      listCampaigns: async (opts) => { requested = opts; return { items: [campaign("one")], total: 30, page: opts.page }; },
     },
   });
   const tree = await Explore({ params: Promise.resolve({ locale: "en" }), searchParams: Promise.resolve({ q: "Marie", cause: "medical", country: "US", period: "30d", sort: "urgent", page: "2", status: "draft", place: "Nord" }) });
@@ -154,4 +157,48 @@ test("the public page paginates with the new filters and cannot request draft or
     assert.equal(url.searchParams.has("status"), false);
     assert.equal(url.searchParams.has("place"), false);
   }
+});
+
+test("an expired database result page retries once at page one while other errors remain errors", async () => {
+  const requests = [];
+  let errorCode = "PGRST103";
+  const sb = createClient("https://database.example.test", "public-test-key", {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: async (url) => {
+      const query = new URL(String(url)).searchParams;
+      requests.push(query);
+      const expired = query.get("offset") !== "0";
+      return new Response(JSON.stringify(expired ? { code: errorCode, message: "Invalid range" } : []), {
+        status: expired ? 416 : 200, headers: { "content-type": "application/json", "content-range": "*/0" },
+      });
+    } },
+  });
+  const { listCampaigns } = dataModule(false, sb);
+  assert.deepEqual(await listCampaigns({ country: "HT", q: "Marie", publishedSince: periodCutoff("7d"), status: "all", page: 3 }), { items: [], total: 0, page: 1 });
+  assert.equal(requests.length, 2);
+  assert.equal(requests[1].get("offset"), "0");
+  for (const key of ["or", "published_at", "status"]) assert.deepEqual(requests[1].getAll(key), requests[0].getAll(key));
+  errorCode = "42501";
+  const originalError = console.error;
+  console.error = () => {};
+  try { await assert.rejects(listCampaigns({ page: 3 }), /temporarily unavailable/); }
+  finally { console.error = originalError; }
+  assert.equal(requests.length, 3, "authorization errors must not trigger a retry");
+});
+
+test("an expired page redirects to the first page with its current filters", async () => {
+  const { default: Explore } = load("app/[locale]/explore/page.tsx", {
+    "next/link": { default: "a" },
+    "next/navigation": { redirect: (href) => { throw Object.assign(new Error("Redirect"), { href }); } },
+    "@/components/Icon": { default: "span" },
+    "@/components/Explore": { default: "section" },
+    "@/components/Campaign": { FundraiserCard: "article" },
+    "@/lib/data": { getCategories: async () => [{ slug: "medical", name_en: "Medical" }], listCampaigns: async () => ({ items: [], total: 0, page: 1 }) },
+  });
+  await assert.rejects(Explore({ params: Promise.resolve({ locale: "en" }), searchParams: Promise.resolve({ q: "Marie", category: "medical", country: "HT", period: "7d", sort: "urgent", page: "2", status: "completed", place: "Nord" }) }), (error) => {
+    const url = new URL(error.href, "https://example.test");
+    assert.equal(url.pathname, "/en/explore");
+    assert.deepEqual(Object.fromEntries(url.searchParams), { q: "Marie", category: "medical", country: "HT", period: "7d", sort: "urgent" });
+    return true;
+  });
 });

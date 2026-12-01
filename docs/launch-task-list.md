@@ -4,9 +4,9 @@ Work through one bounded change at a time. Each release needs focused regression
 
 ## Completed task
 
-- [x] **1. Update and verify public campaign filters.** Category and Country use dropdowns; publication periods replace Status. Preserve department, state and city details in creation and campaign pages. The filters and expanded categories arrived in PRs #73 and #74. This follow-up verifies date boundaries, country matching, search, reset, pagination and all four languages; excludes future publication dates from past periods; and gives the mobile Filters button an accessible name.
+- [x] **1. Update and verify public campaign filters.** Category and Country use dropdowns; publication periods replace Status. Preserve department, state and city details in creation and campaign pages. The filters and expanded categories arrived in PRs #73 and #74. Verification covers date boundaries, country matching, search, reset, pagination and all four languages. Past periods exclude future publication dates, the mobile Filters button has an accessible name, and expired result-page links return to page one while preserving valid filters.
 
-Validation on 1 December 2026: production build passed; 18 focused filter and translation tests passed; the filter browser flow passed in English, French, Kreyòl and Spanish. The full application suite reports 40 passed, the same 15 existing failures and 4 skipped. The broader browser suite still has obsolete header and form selectors. Both harness issues belong to task 2.
+Validation on 1 December 2026: production build passed; focused filter and translation tests passed; the filter browser flow passed in English, French, Kreyòl and Spanish. The full application suite still has the same 15 existing failures and 4 skipped. The broader browser suite has obsolete header and form selectors. Both harness issues belong to task 2.
 
 ## Next tasks
 

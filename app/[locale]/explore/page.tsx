@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Icon from "@/components/Icon";
 import ExploreShell from "@/components/Explore";
 import { FundraiserCard } from "@/components/Campaign";
@@ -19,13 +19,14 @@ export default async function Explore({ params, searchParams }: { params: Promis
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const sp = await searchParams, d = t(locale), x = d.x.explore;
-  const page = Math.max(1, Number(sp.page) || 1);
+  const requestedPage = Number(sp.page);
+  const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
   const [cats] = await Promise.all([getCategories()]);
   const requestedCategory = sp.category ?? sp.cause;
   const cause = cats.some((c) => c.slug === requestedCategory) ? requestedCategory : undefined;
   const country = isCountry(sp.country) ? sp.country : undefined;
   const publishedSince = periodCutoff(sp.period);
-  const { items, total } = await listCampaigns({ q: sp.q, cause, country, publishedSince, status: "all", emergency: sp.emergency === "1", sort: sp.sort, page });
+  const { items, total, page: actualPage } = await listCampaigns({ q: sp.q, cause, country, publishedSince, status: "all", emergency: sp.emergency === "1", sort: sp.sort, page });
   const filtered = Boolean(sp.q || cause || country || publishedSince || sp.emergency);
   const pages = Math.ceil(total / PER_PAGE);
   const href = (p: number) => {
@@ -33,6 +34,7 @@ export default async function Explore({ params, searchParams }: { params: Promis
     if (p > 1) q.set("page", String(p));
     return `/${locale}/explore${q.toString() ? `?${q}` : ""}`;
   };
+  if (actualPage !== page) redirect(href(actualPage));
   const options = { causes: cats.map((c) => [c.slug, c[`name_${locale}`]] as [string, string]), places: countryOptions(locale).map(({ code, name }) => [code, name] as [string, string]) };
   return (
     <div className="wrap page" style={{ gap: 20 }}>

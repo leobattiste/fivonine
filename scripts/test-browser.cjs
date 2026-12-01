@@ -129,7 +129,8 @@ async function anonymousChecks(browser, locales, translate) {
     });
     await check(`${locale}: category, country and publication filters`, async () => {
       const x = d.x.explore;
-      await goto(page, `/${locale}/explore?status=completed&place=Nord&page=3`);
+      await goto(page, `/${locale}/explore?country=CA&status=completed&place=Nord&page=3`);
+      await page.waitForURL((url) => url.searchParams.get("country") === "CA" && !url.searchParams.has("page") && !url.searchParams.has("status") && !url.searchParams.has("place"));
       await page.getByRole("button", { name: x.filters, exact: true }).click();
       const filters = page.locator("dialog.drawer[open]");
       assert.deepEqual(await filters.locator("legend").allTextContents(), [x.cause, x.location, x.period, x.sort]);
