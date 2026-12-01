@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import ProfileActions from "@/components/ProfileActions";
+import { getViewer } from "@/lib/auth";
+import { followsProfile } from "@/lib/profile-data";
+import { SITE_URL } from "@/lib/constants";
 import Icon from "@/components/Icon";
 import { Avatar, FundraiserCard } from "@/components/Campaign";
 import { getCategories, getProfile, listCampaigns } from "@/lib/data";
@@ -17,15 +21,15 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 export default async function ProfilePage({ params }: P) {
   const { locale, id } = await params;
   if (!isLocale(locale)) notFound();
-  const p = await getProfile(id);
+  const [p, viewer] = await Promise.all([getProfile(id), getViewer()]);
   if (!p || p.banned || !p.public_profile) notFound();
   const d = t(locale);
-  const [{ items }, cats] = await Promise.all([listCampaigns({ owner: p.id, status: "all", perPage: 24 }), getCategories(true)]);
+  const [{ items }, cats, following] = await Promise.all([listCampaigns({ owner: p.id, status: "all", perPage: 24 }), getCategories(true), viewer && viewer.id !== p.id ? followsProfile(viewer.id, p.id) : false]);
   const links = socialLinks(p.socials);
   const name = p.kind === "organization" && p.org_name ? p.org_name : p.display_name;
   return (
     <div className="wrap page">
-      <header className="row" style={{ gap: 20, alignItems: "center" }}>
+      <header className="row public-profile-head" style={{ gap: 20, alignItems: "center" }}>
         <Avatar name={name} path={p.avatar_path} size={96} />
         <div className="stack tight">
           <h1>{name}</h1>
@@ -46,6 +50,7 @@ export default async function ProfilePage({ params }: P) {
               ))}
             </ul>
           )}
+          <ProfileActions key={p.id} locale={locale} id={p.id} name={name} url={`${SITE_URL}/${locale}/u/${p.username ?? p.id}`} following={following} viewer={!viewer ? "guest" : viewer.id === p.id ? "owner" : viewer.profile.banned ? "restricted" : "member"} />
         </div>
       </header>
       <section className="stack"><h2>{d.profile.campaigns}</h2>

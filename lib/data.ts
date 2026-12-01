@@ -170,7 +170,10 @@ export async function getManaged(id: string): Promise<ManageData | null> {
 }
 
 export async function getProfile(id: string): Promise<Profile | null> {
-  if (FIXTURES) return (await import("./fixtures")).fxProfile;
+  if (FIXTURES) {
+    const p = (await import("./fixtures")).fxProfile;
+    return id === "jane_doe" || id === "00000000-0000-0000-0000-000000000009" ? { ...p, id: "00000000-0000-0000-0000-000000000009", username: "jane_doe", display_name: "Jane Doe" } : p;
+  }
   const byId = /^[0-9a-f-]{36}$/.test(id);
   if (!byId && !/^[A-Za-z0-9_]{3,30}$/.test(id)) return null;
   const sb = await dataDb();
