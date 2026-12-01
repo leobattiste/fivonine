@@ -1285,3 +1285,18 @@ textarea.input { border-radius: var(--r); padding: 14px 18px; }
   .profile-actions .btn { padding-inline: 14px; }
   .profile-actions .icon-only { padding-inline: 0; }
 }
+
+.campaign-comments { display: flex; flex-direction: column; gap: 20px; }
+.campaign-comments > .btn { align-self: flex-start; white-space: normal; }
+.campaign-comment-list { list-style: none; padding: 0; margin: 0; }
+.campaign-comment { display: flex; flex-direction: column; gap: 10px; padding-block: 20px; border-bottom: 1px solid var(--sage); min-width: 0; }
+.campaign-comment:first-child { padding-top: 0; }
+.comment-meta { align-items: center; flex-wrap: wrap; }
+.comment-meta > strong { overflow-wrap: anywhere; }
+.comment-body { white-space: pre-wrap; overflow-wrap: anywhere; }
+.comment-pages { flex-wrap: wrap; gap: 12px; }
+.comment-pages .btn { white-space: normal; }
+@media (max-width: 699px) {
+  .f-grid .btn { max-width: 100%; white-space: normal; height: auto; padding-block: 8px; }
+  .f-grid .method-head { flex-wrap: wrap; }
+}
