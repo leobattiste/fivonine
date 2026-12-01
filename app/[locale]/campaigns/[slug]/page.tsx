@@ -7,12 +7,11 @@ import { getCampaignComments, emptyComments } from "@/lib/comments";
 import { commentCopy } from "@/lib/comment-copy";
 import MessageForm from "@/components/MessageForm";
 import SafeImg from "@/components/SafeImg";
-import { Suspense } from "react";
 import Icon from "@/components/Icon";
 import ActionForm, { Submit } from "@/components/ActionForm";
 import { Avatar, Cover, ReviewChecks, StatusPill, causeName, ownerName, place } from "@/components/Campaign";
 import { SentForm, SupportMethods } from "@/components/Support";
-import { MobileSupport, SectionTabs, ShareBar, ViewBeacon } from "@/components/Bits";
+import { SectionTabs, ShareBar, ViewBeacon } from "@/components/Bits";
 import { addVouch, toggleBookmark, toggleRemind } from "@/app/actions";
 import { getViewer } from "@/lib/auth";
 import { getCampaign, getCategories, getChange, getSupportTally, getViewerState, ownerSince } from "@/lib/data";
@@ -222,7 +221,6 @@ export default async function FundraiserPage({ params, searchParams }: P & { sea
 
       </div>
       {!mine && ["live", "completed"].includes(c.status) && <ViewBeacon cid={c.id} />}
-      {c.status === "live" && <Suspense fallback={null}><MobileSupport label={x.jump} /></Suspense>}
     </div>
   );
 }

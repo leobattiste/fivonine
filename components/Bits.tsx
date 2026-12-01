@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Icon from "./Icon";
 import { recordStat } from "@/app/actions";
 import { t, type Locale } from "@/lib/i18n";
@@ -65,25 +65,6 @@ export function SectionTabs({ items }: { items: [string, string, number?][] }) {
     <nav className="section-tabs" aria-label="Sections">
       {items.map(([id, label, n]) => <a key={id} href={`#${id}`} aria-current={on === id ? "true" : undefined}>{label}{n ? <span className="count">{n}</span> : null}</a>)}
     </nav>
-  );
-}
-
-/** Mobile: a compact support action that steps aside once the support panel is on screen. */
-export function MobileSupport({ label, target = "support" }: { label: string; target?: string }) {
-  const [hidden, setHidden] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = document.getElementById(target);
-    if (!el) return;
-    const io = new IntersectionObserver(([e]) => setHidden(e.isIntersecting), { threshold: 0.05 });
-    io.observe(el);
-    document.body.classList.add("has-mobile-support");
-    return () => { io.disconnect(); document.body.classList.remove("has-mobile-support"); };
-  }, [target]);
-  return (
-    <div ref={ref} className="mobile-support no-print" data-hidden={hidden} aria-hidden={hidden}>
-      <a className="btn primary large" href={`#${target}`} tabIndex={hidden ? -1 : 0}><Icon name="hand" size={20} />{label}</a>
-    </div>
   );
 }
 
