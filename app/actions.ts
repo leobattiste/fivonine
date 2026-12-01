@@ -346,7 +346,7 @@ export async function saveCampaign(_: ActionResult, f: FormData): Promise<Action
     cause: str(p.cause, 40) || null,
     country_code: isCountry(p.country_code) ? p.country_code : null,
     organization_role: p.beneficiary_relation === "organization" ? str(p.organization_role, 120) || null : null,
-    department: isCountry(p.country_code) && p.country_code !== "HT" ? "Diaspora" : (DEPARTMENTS as readonly string[]).includes(str(p.department, 40)) && p.department !== "Diaspora" ? str(p.department, 40) : null,
+    department: p.country_code === "US" && (US_STATES as readonly string[]).includes(str(p.department, 40)) ? str(p.department, 40) : isCountry(p.country_code) && p.country_code !== "HT" ? "Diaspora" : (DEPARTMENTS as readonly string[]).includes(str(p.department, 40)) && p.department !== "Diaspora" ? str(p.department, 40) : null,
     commune: str(p.commune, 80) || null,
     beneficiary_name: str(p.beneficiary_name, 120) || null,
     beneficiary_relation: (RELATIONS as readonly string[]).includes(str(p.beneficiary_relation, 40)) ? str(p.beneficiary_relation, 40) : null,

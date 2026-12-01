@@ -3,7 +3,7 @@ import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import Icon from "./Icon";
 import StoryEditor from "./StoryEditor";
 import { saveCampaign } from "@/app/actions";
-import { DEPARTMENTS, METHODS, RELATIONS, type MethodGroup } from "@/lib/constants";
+import { DEPARTMENTS, US_STATES, METHODS, RELATIONS, type MethodGroup } from "@/lib/constants";
 import { t, type Locale } from "@/lib/i18n";
 import { uploadImage, uploadVideo, VIDEO_TYPES } from "@/lib/upload";
 import { fmtMoney, mediaUrl, campaignPlace } from "@/lib/format";
@@ -116,7 +116,7 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
   function check(): Record<string, string> {
     const e: Record<string, string> = {};
     if (f.title.trim().length < 4) e.title = x.err.title;
-    if (!f.cause) e.cause = x.err.cause;
+    if (!cats.some((cat) => cat.slug === f.cause)) e.cause = x.err.cause;
     if (!uploadedCover) e.cover_path = illustrativeCover ? k.cover.demoReplace : x.err.cover;
     if (plain(f.story).length < 40) e.story = ({en:"Write at least 40 characters.",fr:"Écrivez au moins 40 caractères.",ht:"Ekri omwen 40 karaktè.",es:"Escribe al menos 40 caracteres."})[locale];
     if (!isCountry(f.country_code)) e.country_code = ui.requiredCountry;
@@ -460,7 +460,7 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
           <div className="wizard-group">
           <header><h3>{ui.location}</h3></header>
           <label className="field"><span>{ui.country}</span>
-            <select className="input" value={f.country_code} {...inv("country_code")} onChange={(e) => { const code = e.target.value; setF(p => ({ ...p, country_code: code, goal_currency: p.goal_amount.trim() ? p.goal_currency : code && code !== "HT" ? "USD" : "HTG", department: code && code !== "HT" ? "Diaspora" : "", commune: !p.country_code && p.department === "Diaspora" ? p.commune : "" })); setErrors(old => { const next = {...old}; delete next.country_code; delete next.department; delete next.commune; return next; }); }}>
+            <select className="input" value={f.country_code} {...inv("country_code")} onChange={(e) => { const code = e.target.value; setF(p => ({ ...p, country_code: code, goal_currency: p.goal_amount.trim() ? p.goal_currency : code && code !== "HT" ? "USD" : "HTG", department: code && code !== "HT" && code !== "US" ? "Diaspora" : "", commune: !p.country_code && p.department === "Diaspora" ? p.commune : "" })); setErrors(old => { const next = {...old}; delete next.country_code; delete next.department; delete next.commune; return next; }); }}>
               <option value="">{c.choose}</option>
               {countries.map(({code, name}) => <option key={code} value={code}>{name}</option>)}
             </select>{err("country_code")}
@@ -468,7 +468,7 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
           {f.country_code === "HT" ? <div className="cols-2">
             <label className="field"><span>{c.department}</span><select className="input" value={f.department === "Diaspora" ? "" : f.department} onChange={(e) => set("department", e.target.value)} {...inv("department")}><option value="">{c.choose}</option>{DEPARTMENTS.filter(v => v !== "Diaspora").map(v => <option key={v}>{v}</option>)}</select>{err("department")}</label>
             <label className="field"><span>{c.commune}</span><input className="input" value={f.commune} maxLength={80} onChange={(e) => set("commune", e.target.value)} /></label>
-          </div> : f.country_code && <label className="field"><span>{ui.city}</span><input className="input" value={f.commune} maxLength={80} onChange={(e) => set("commune", e.target.value)} {...inv("commune")} />{err("commune")}</label>}
+          </div> : f.country_code && <div className={f.country_code === "US" ? "cols-2" : "stack"}>{f.country_code === "US" && <label className="field"><span>{({en:"State",fr:"État",ht:"Eta",es:"Estado"})[locale]}</span><select className="input" value={f.department === "Diaspora" ? "" : f.department} onChange={(e) => set("department", e.target.value)}><option value="">{c.choose}</option>{US_STATES.map(v => <option key={v}>{v}</option>)}</select></label>}<label className="field"><span>{ui.city}</span><input className="input" value={f.commune} maxLength={80} onChange={(e) => set("commune", e.target.value)} {...inv("commune")} />{err("commune")}</label></div>}
           </div>
         </section>
 

@@ -6,7 +6,7 @@ import { t, type Locale } from "@/lib/i18n";
 
 type Opt = [string, string];
 export type ExploreOptions = { causes: Opt[]; places: Opt[] };
-const KEYS = ["q", "cause", "place", "status", "sort"] as const;
+
 
 /** Filters apply as soon as they change; results dim while the next set loads. */
 export default function ExploreShell({ locale, options, children }: { locale: Locale; options: ExploreOptions; children: React.ReactNode }) {
@@ -14,22 +14,24 @@ export default function ExploreShell({ locale, options, children }: { locale: Lo
   const router = useRouter(), path = usePathname(), sp = useSearchParams();
   const [busy, start] = useTransition();
   const drawer = useRef<HTMLDialogElement>(null);
-  const get = (k: string) => sp.get(k) ?? "";
+  const get = (k: string) => sp.get(k) ?? (k === "category" ? sp.get("cause") : null) ?? "";
   const push = (patch: Record<string, string>) => {
     const next = new URLSearchParams(sp);
+    if (next.has("cause") && !next.has("category")) next.set("category", next.get("cause")!);
+    next.delete("cause"); next.delete("place"); next.delete("status");
     for (const [k, v] of Object.entries(patch)) { if (v) next.set(k, v); else next.delete(k); }
     next.delete("page");
     const s = next.toString();
     start(() => router.replace(`${path}${s ? `?${s}` : ""}`, { scroll: false }));
   };
-  const statusOpts: Opt[] = [["", x.open], ["completed", x.completed], ["all", x.all]];
+  const periodOpts: Opt[] = [["", x.anyTime], ["24h", x.past24h], ["7d", x.past7d], ["30d", x.past30d], ["12m", x.past12m]];
   const sortOpts: Opt[] = [["", x.newest], ["updated", x.updated], ["urgent", x.urgent]];
   const label = (opts: Opt[], v: string) => opts.find(([k]) => k === v)?.[1] ?? v;
   const chips: [string, string][] = [];
   if (get("q")) chips.push(["q", `“${get("q")}”`]);
-  if (get("cause")) chips.push(["cause", label(options.causes, get("cause"))]);
-  if (get("place")) chips.push(["place", label(options.places, get("place"))]);
-  if (get("status")) chips.push(["status", label(statusOpts, get("status"))]);
+  if (get("category")) chips.push(["category", label(options.causes, get("category"))]);
+  if (get("country")) chips.push(["country", label(options.places, get("country"))]);
+  if (get("period")) chips.push(["period", label(periodOpts, get("period"))]);
   if (get("emergency")) chips.push(["emergency", t(locale).campaign.emergency]);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const live = (v: string) => { if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => push({ q: v.trim() }), 450); };
@@ -65,13 +67,13 @@ export default function ExploreShell({ locale, options, children }: { locale: Lo
       <dialog ref={drawer} className="drawer" aria-label={x.filters} onClick={(e) => e.target === drawer.current && drawer.current?.close()}>
         <div className="drawer-head"><h2>{x.filters}</h2><button type="button" className="btn icon-only close-control" autoFocus onClick={() => drawer.current?.close()} aria-label={t(locale).x.common.close}><Icon name="close" /></button></div>
         <div className="drawer-body">
-          {([["cause", x.cause, options.causes, x.anyCause], ["place", x.location, options.places, x.anywhere], ["status", x.status, statusOpts, null], ["sort", x.sort, sortOpts, null]] as [string, string, Opt[], string | null][]).map(([key, title, opts, all]) => (
+          {([["category", x.cause, options.causes, x.anyCause], ["country", x.location, options.places, x.anywhere], ["period", x.period, periodOpts, null], ["sort", x.sort, sortOpts, null]] as [string, string, Opt[], string | null][]).map(([key, title, opts, all]) => (
             <fieldset key={key} className="field">
               <legend>{title}</legend>
-              <div className="row tight" style={{ marginTop: 6 }}>
+              {key === "country" ? <select className="input" aria-label={title} value={get(key)} onChange={(e) => push({ [key]: e.target.value })}><option value="">{all}</option>{opts.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select> : <div className="row tight" style={{ marginTop: 6 }}>
                 {all !== null && <button type="button" className={`chip ${!get(key) ? "on" : ""}`} aria-pressed={!get(key)} onClick={() => push({ [key]: "" })}>{all}</button>}
                 {opts.filter(([k]) => all === null || k).map(([k, v]) => <button key={k} type="button" className={`chip ${get(key) === k ? "on" : ""}`} aria-pressed={get(key) === k} onClick={() => push({ [key]: k })}>{v}</button>)}
-              </div>
+              </div>}
             </fieldset>
           ))}
         </div>
