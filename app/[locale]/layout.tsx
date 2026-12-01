@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fleur_De_Leah } from "next/font/google";
+import { Playwrite_FR_Trad } from "next/font/google";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import "../globals.css";
@@ -15,7 +15,7 @@ import { getSettings, unreadCount } from "@/lib/data";
 import { SITE_URL } from "@/lib/constants";
 import { canIndexPublicSite } from "@/lib/launch-readiness";
 
-const fleurDeLeah = Fleur_De_Leah({ subsets: ["latin"], weight: "400", display: "swap", variable: "--font-fleur-de-leah" });
+const playwriteFrTrad = Playwrite_FR_Trad({ weight: "400", display: "swap", variable: "--font-playwrite-fr-trad" });
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -47,7 +47,7 @@ export default async function Layout({ children, params }: { children: React.Rea
   const unread = viewer ? await unreadCount(viewer.id) : 0;
   const banner = settings.emergency.active ? settings.emergency[locale] || settings.emergency.fr : "";
   return (
-    <html lang={htmlLang[locale]} className={fleurDeLeah.variable} suppressHydrationWarning>
+    <html lang={htmlLang[locale]} className={playwriteFrTrad.variable} suppressHydrationWarning>
       <body>
         {banner && (
           <a className="emergency no-print" href={`/${locale}/explore?emergency=1`}>

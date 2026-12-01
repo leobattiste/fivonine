@@ -11,7 +11,7 @@ export const alt = "Yonkoutmen";
 export default async function Image({ params }: { params: Promise<{ locale: string; slug: string }> }) {
   const { locale: raw, slug } = await params;
   const locale = isLocale(raw) ? raw : "fr", d = t(locale);
-  const [data, logo, sans, sansBold] = await Promise.all([getCampaign(slug), readFile(join(process.cwd(), "lib/og/FleurDeLeah-Regular.ttf")), readFile(join(process.cwd(), "lib/og/Geist-Regular.ttf")), readFile(join(process.cwd(), "lib/og/Geist-SemiBold.ttf"))]);
+  const [data, logo, sans, sansBold] = await Promise.all([getCampaign(slug), readFile(join(process.cwd(), "lib/og/PlaywriteFRTrad-Regular.ttf")), readFile(join(process.cwd(), "lib/og/Geist-Regular.ttf")), readFile(join(process.cwd(), "lib/og/Geist-SemiBold.ttf"))]);
   const c = data && ["live", "completed"].includes(data.campaign.status) ? data.campaign : null;
   const cover = c?.cover_path && !c.cover_path.startsWith("fixture:") ? mediaUrl(c.cover_path) : null;
   const title = c?.title ?? d.home.headline;
@@ -21,7 +21,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
     (
       <div style={{ width: "100%", height: "100%", display: "flex", background: "#ffffff", color: "#111111", fontFamily: "Geist" }}>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 64, width: cover ? 660 : 1200 }}>
-          <div style={{ fontFamily: "Fleur De Leah", fontSize: 64, lineHeight: 1 }}>Yonkoutmen</div>
+          <div style={{ fontFamily: "Playwrite FR Trad", fontSize: 64, lineHeight: 1 }}>Yonkoutmen</div>
           <div style={{ display: "flex", flexDirection: "column" }}>
             <div style={{ fontSize: title.length > 60 ? 50 : 62, fontWeight: 700, lineHeight: 1.08, letterSpacing: -2 }}>{title.slice(0, 110)}</div>
             {place ? <div style={{ fontSize: 28, marginTop: 20, color: "#555555" }}>{place}</div> : null}
@@ -37,6 +37,6 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
         ) : null}
       </div>
     ),
-    { ...size, fonts: [{ name: "Geist", data: sans, style: "normal", weight: 400 }, { name: "Geist", data: sansBold, style: "normal", weight: 700 }, { name: "Fleur De Leah", data: logo, style: "normal", weight: 400 }] },
+    { ...size, fonts: [{ name: "Geist", data: sans, style: "normal", weight: 400 }, { name: "Geist", data: sansBold, style: "normal", weight: 700 }, { name: "Playwrite FR Trad", data: logo, style: "normal", weight: 400 }] },
   );
 }

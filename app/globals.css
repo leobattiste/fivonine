@@ -124,7 +124,7 @@ dl, dd, figure { margin: 0; }
 .eyebrow { font-size: var(--text-body); color: var(--muted); font-weight: 400; }
 
 /* Wordmark and its mark */
-.wordmark { display: inline-flex; align-items: center; text-decoration: none; font-family: var(--font-fleur-de-leah), "Fleur De Leah", cursive; font-weight: 400; font-style: normal; font-size: 32px; line-height: 1.6; letter-spacing: normal; color: var(--ink); white-space: nowrap; }
+.wordmark { display: inline-flex; align-items: center; text-decoration: none; font-family: var(--font-playwrite-fr-trad), "Playwrite FR Trad", cursive; font-weight: 400; font-style: normal; font-size: 16px; line-height: 1.6; letter-spacing: normal; color: var(--ink); white-space: nowrap; }
 .mark { width: 26px; height: 26px; flex: none; }
 
 /* Buttons: primary = solid deep green; secondary = transparent with sage border. */
