@@ -45,8 +45,6 @@ export default function Header({ locale, viewer }: { locale: Locale; viewer: Vie
   const accountItems = (includeProfile: boolean) => viewer && (
     <>
       {includeProfile && <Link href={L("/dashboard")}><Icon name="userCircle" size={18} />{n.profile}</Link>}
-      <Link href={L("/fundraisers")}><Icon name="hand" size={18} />{n.fundraisers}</Link>
-      <Link href={L("/impact")}><Icon name="heart" size={18} />{followUp[locale].mine.tab}</Link>
       <Link href={L("/dashboard?tab=saved")}><Icon name="bookmark" size={18} />{n.saved}</Link>
       <Link href={L("/notifications")}><Icon name="bell" size={18} />{n.notifications}{viewer.unread > 0 && <span className="count" aria-label={n.unread(viewer.unread)}>{viewer.unread}</span>}</Link>
       {viewer.admin && <Link href={L("/admin")}><Icon name="settings" size={18} />{n.admin}</Link>}
@@ -112,8 +110,6 @@ export default function Header({ locale, viewer }: { locale: Locale; viewer: Vie
             <hr className="drawer-rule" />
             {viewer ? (
               <>
-                <Link className="drawer-row" href={L("/fundraisers")}><span className="r-t"><Icon name="dashboard" size={20} />{m.fundraisers}</span></Link>
-                <Link className="drawer-row" href={L("/impact")}><span className="r-t"><Icon name="heart" size={20} />{m.impact}</span></Link>
                 <Link className="drawer-row" href={L("/notifications")}><span className="r-t"><Icon name="bell" size={20} />{n.notifications}{viewer.unread > 0 && <span className="count" aria-label={n.unread(viewer.unread)}>{viewer.unread}</span>}</span></Link>
                 {viewer.admin && <Link className="drawer-row" href={L("/admin")}><span className="r-t"><Icon name="settings" size={20} />{n.admin}</span></Link>}
               </>

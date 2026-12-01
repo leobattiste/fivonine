@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Icon from "./Icon";
+import { useSearchParams } from "next/navigation";
 
 export type Group = "live" | "pending" | "draft" | "needs" | "ended" | "other";
 export type FilterItem = { id: string; group: Group; title: string; at: string; card: ReactNode };
@@ -8,8 +9,9 @@ type Copy = { f: Record<"all" | "live" | "pending" | "draft" | "needs" | "ended"
 
 const ORDER = ["all", "live", "pending", "draft", "needs", "ended"] as const;
 
-export default function FundraiserFilter({ items, copy, initial, action, empty }: { items: FilterItem[]; copy: Copy; initial?: string; action: ReactNode; empty: ReactNode }) {
-  const [group, setGroup] = useState<string>(ORDER.includes(initial as (typeof ORDER)[number]) ? initial! : "all");
+export default function FundraiserFilter({ items, copy, action, empty }: { items: FilterItem[]; copy: Copy; action: ReactNode; empty: ReactNode }) {
+  const status = useSearchParams().get("status");
+  const group = ORDER.find((g) => g === status) ?? "all";
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<"newest" | "oldest">("newest");
   useEffect(() => {
@@ -35,7 +37,6 @@ export default function FundraiserFilter({ items, copy, initial, action, empty }
       .sort((a, b) => (sort === "newest" ? b.at.localeCompare(a.at) : a.at.localeCompare(b.at)));
   }, [items, group, q, sort]);
   const pick = (g: string) => {
-    setGroup(g);
     const url = new URL(window.location.href);
     if (g === "all") url.searchParams.delete("status"); else url.searchParams.set("status", g);
     window.history.replaceState(null, "", url);

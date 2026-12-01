@@ -4,6 +4,8 @@ import { notFound, redirect } from "next/navigation";
 import Icon from "@/components/Icon";
 import ActionForm, { Submit } from "@/components/ActionForm";
 import DashNav from "@/components/DashNav";
+import CampaignsTab from "@/components/dashboard/CampaignsTab";
+import DonationsTab from "@/components/dashboard/DonationsTab";
 import AccountSettings from "@/components/AccountSettings";
 import { accountCopy } from "@/lib/account-copy";
 import { FundraiserCard } from "@/components/Campaign";
@@ -19,23 +21,27 @@ import { followUp } from "@/lib/dict/follow-up";
 import { getCategories, getThreads, myBookmarks } from "@/lib/data";
 import { isLocale, t, type Locale } from "@/lib/i18n";
 export const metadata: Metadata = { robots: { index: false } };
-const TABS = ["profile", "saved", "messages", "settings"] as const;
+const TABS = ["profile", "campaigns", "donations", "saved", "messages", "settings"] as const;
 
-export default async function Dashboard({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ tab?: string }> }) {
+export default async function Dashboard({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams: Promise<{ tab?: string; status?: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const viewer = await requireViewer(locale, `/${locale}/dashboard`);
   const d = t(locale), sp = await searchParams;
-  if (sp.tab === "campaigns") redirect(`/${locale}/fundraisers`);
-  if (sp.tab === "support") redirect(`/${locale}/impact`);
+  if (sp.tab === "support") redirect(`/${locale}/dashboard?tab=donations`);
   if (sp.tab === "notifications") redirect(`/${locale}/notifications`);
   const tab = (TABS as readonly string[]).includes(sp.tab ?? "") ? (sp.tab as (typeof TABS)[number]) : "profile";
+  const query = new URLSearchParams();
+  if (tab !== "profile") query.set("tab", tab);
+  if (tab === "campaigns" && sp.status) query.set("status", sp.status);
+  const viewer = await requireViewer(locale, `/${locale}/dashboard${query.size ? `?${query}` : ""}`);
   return (
     <div className="wrap page">
       <div className="dash-shell">
         <DashNav locale={locale} tab={tab} />
         <div className="stack" style={{ gap: 28, minWidth: 0 }}>
           {viewer.profile.banned && <p className="notice err"><Icon name="lock" size={18} />{d.dash.restricted}</p>}
+          {tab === "campaigns" && <CampaignsTab locale={locale} viewerId={viewer.id} />}
+          {tab === "donations" && <DonationsTab locale={locale} viewerId={viewer.id} />}
           {tab === "messages" && <MessagesTab locale={locale} />}
           {tab === "saved" && <Saved locale={locale} viewerId={viewer.id} />}
           {tab === "profile" && <Profile locale={locale} viewer={viewer} />}
