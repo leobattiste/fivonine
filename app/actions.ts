@@ -9,6 +9,7 @@ import { createClient } from "@supabase/supabase-js";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/config";
 import { db } from "@/lib/supabase/server";
 import { isLocale, t, LOCALE_COOKIE, type Locale } from "@/lib/i18n";
+import { commentCopy } from "@/lib/comment-copy";
 import { profileCopy, PROFILE_REASONS } from "@/lib/profile-copy";
 import { accountCopy } from "@/lib/account-copy";
 import { followUp } from "@/lib/dict/follow-up";
@@ -754,4 +755,30 @@ export async function reportProfile(_: ActionResult, f: FormData): Promise<Actio
   if (!UUID.test(id) || id === user.id || !(PROFILE_REASONS as readonly string[]).includes(reason)) return fail(d.common.required);
   const { error } = await sb.from("reports").insert({ profile_id: id, reporter_id: user.id, reason, body: s(f, "body", 2000) });
   return error ? fail(/limit/i.test(error.message) ? d.auth.rate : d.common.error) : done(d.report.sent);
+}
+
+export async function postCampaignComment(_: ActionResult, f: FormData): Promise<ActionResult> {
+  const { locale, d, sb, user } = await ctx(f);
+  if (!sb || !user) return fail(d.common.signInFirst);
+  const id = s(f, "campaign_id"), body = s(f, "body", 2001), c = commentCopy(locale);
+  if (!UUID.test(id)) return fail(d.common.required);
+  if (!body || body.length > 2000) return fail(c.invalid);
+  const { error } = await sb.from("campaign_comments").insert({ campaign_id: id, author_id: user.id, body });
+  if (error) return fail(/limit/i.test(error.message) ? c.rate : d.common.error);
+  const { data } = await sb.from("campaigns").select("slug").eq("id", id).maybeSingle();
+  if (data?.slug) {
+    revalidatePath(`/${locale}/campaigns/${data.slug}`);
+    if (Number(s(f, "comments_page")) > 1) redirect(`/${locale}/campaigns/${data.slug}#comments`);
+  }
+  return done(c.posted);
+}
+export async function deleteCampaignComment(_: ActionResult, f: FormData): Promise<ActionResult> {
+  const { locale, d, sb, user } = await ctx(f);
+  if (!sb || !user) return fail(d.common.signInFirst);
+  const id = s(f, "comment_id");
+  if (!UUID.test(id)) return fail(d.common.required);
+  const { data, error } = await sb.rpc("delete_campaign_comment", { comment_id: id });
+  if (error || typeof data !== "string") return fail(d.common.error);
+  revalidatePath(`/${locale}/campaigns/${data}`);
+  return done(commentCopy(locale).deleted);
 }

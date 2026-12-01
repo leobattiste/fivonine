@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { followUp } from "@/lib/dict/follow-up";
+import CampaignComments from "@/components/CampaignComments";
+import { getCampaignComments, emptyComments } from "@/lib/comments";
+import { commentCopy } from "@/lib/comment-copy";
 import MessageForm from "@/components/MessageForm";
 import SafeImg from "@/components/SafeImg";
 import { Suspense } from "react";
@@ -28,16 +31,18 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const c = data.campaign;
   return { title: c.title, description: storyText(c.story).slice(0, 160), alternates: { canonical: `/${locale}/campaigns/${c.slug}` }, robots: c.status === "live" || c.status === "completed" ? undefined : { index: false } };
 }
-export default async function FundraiserPage({ params }: P) {
+export default async function FundraiserPage({ params, searchParams }: P & { searchParams: Promise<{ commentsPage?: string }> }) {
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
   const data = await getCampaign(slug);
   if (!data) notFound();
   const { campaign: c, methods, updates, contributions, vouches, team } = data;
   const d = t(locale), x = d.x.detail;
-  const [viewer, cats, since] = await Promise.all([getViewer(), getCategories(true), c.owner ? ownerSince(c.owner.id) : null]);
-  const state = viewer ? await getViewerState(c.id, viewer.id) : { bookmarked: false, remind: false, vouched: false };
   const isPublic = c.status === "live" || c.status === "completed";
+  const sp = await searchParams;
+  const requestedPage = sp.commentsPage && /^\d{1,6}$/.test(sp.commentsPage) ? Math.max(1, Number(sp.commentsPage)) : 1;
+  const [viewer, cats, since, comments] = await Promise.all([getViewer(), getCategories(true), c.owner ? ownerSince(c.owner.id) : null, isPublic ? getCampaignComments(c.id, requestedPage) : emptyComments]);
+  const state = viewer ? await getViewerState(c.id, viewer.id) : { bookmarked: false, remind: false, vouched: false };
   const mine = viewer?.id === c.owner_id;
   const change = mine || viewer?.profile.role === "admin" ? await getChange(c.id) : null;
   const path = `/${locale}/campaigns/${c.slug}`, url = `${SITE_URL}${path}`;
@@ -73,7 +78,7 @@ export default async function FundraiserPage({ params }: P) {
         </div>
       </header>
       <Cover c={c} className="f-cover" priority sizes="100vw" />
-          <SectionTabs items={[["story", x.tabs.story], ["organizer", x.tabs.organizer], ["support", x.support], ["updates", x.tabs.updates, updates.length], ["supporters", followUp[locale].wall.title, contributions.length]]} />
+          <SectionTabs items={[["story", x.tabs.story], ["organizer", x.tabs.organizer], ["support", x.support], ["updates", x.tabs.updates, updates.length], ["supporters", followUp[locale].wall.title, contributions.length], ...(isPublic ? [["comments", commentCopy(locale).title, comments.total] as [string, string, number]] : [])]} />
 
           <section id="story" className="f-section" aria-label={x.tabs.story}>
             {voice && <div className="voice"><Icon name="mic" size={20} /><span className="small">{d.campaign.listen}</span><audio controls preload="none" src={voice} /></div>}
@@ -212,6 +217,7 @@ export default async function FundraiserPage({ params }: P) {
               );
             })()}
           </section>
+          {isPublic && <CampaignComments locale={locale} campaignId={c.id} slug={c.slug} data={comments} viewer={viewer ? { banned: viewer.profile.banned } : null} />}
         </div>
 
       </div>
