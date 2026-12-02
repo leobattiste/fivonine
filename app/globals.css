@@ -1,3 +1,7 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
 /* yon kout men
    White is the foundation; sage supports sections and secondary actions;
    deep green highlights important text and actions. Neutrals are reserved for
@@ -1330,3 +1334,52 @@ textarea.input { border-radius: var(--r); padding: 14px 18px; }
 .proof-files { margin-top: 12px; }
 .proof-files li > span { min-width: 0; flex: 1; overflow-wrap: anywhere; }
 .proof-files .btn { flex: none; }
+
+/* Hirael editor, adapted to Yonkoutmen's typography and touch controls. */
+@theme inline {
+  --color-background: var(--white); --color-foreground: var(--ink);
+  --color-primary: var(--green); --color-primary-foreground: var(--white);
+  --color-muted: var(--sage); --color-muted-foreground: var(--muted);
+  --color-border: var(--line); --color-input: var(--line); --color-ring: var(--green);
+  --color-popover: var(--white); --color-popover-foreground: var(--ink);
+  --color-accent: var(--sage); --color-accent-foreground: var(--ink); --color-destructive: var(--err);
+}
+.rte-root { min-width:0; border:1.5px solid var(--line); border-radius:var(--r); background:var(--white); overflow:clip; }
+.rte-root:focus-within { border-color:var(--ink); box-shadow:0 0 0 3px var(--sage); }
+.rte-root[aria-invalid=true] { border-color:var(--err); }
+.rte-root[aria-disabled=true] { opacity:.55; }
+.rte-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:2px; padding:8px; border-bottom:1px solid var(--line); background:var(--white); }
+.rte-tool, .rte-button { display:inline-flex; align-items:center; justify-content:center; gap:6px; flex:none; min-width:40px; height:40px; padding:0 10px; border:0; border-radius:10px; background:transparent; color:var(--ink); font:inherit; cursor:pointer; }
+.rte-tool svg, .rte-button svg { flex:none; }
+.rte-tool:hover, .rte-button:hover { background:var(--sage); }
+.rte-tool[data-state=on] { background:var(--ink); color:var(--white); }
+.rte-tool:disabled, .rte-button:disabled { opacity:.35; cursor:default; }
+.rte-tool:focus-visible, .rte-button:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+.rte-separator[data-orientation=vertical] { width:1px; height:24px; background:var(--line); margin-inline:3px; flex:none; }
+.rte-extra { display:flex; flex-wrap:wrap; width:100%; gap:2px; border-top:1px solid var(--line); padding-top:8px; margin-top:6px; }
+.rte-body { min-height:300px; max-height:65vh; overflow-y:auto; max-width:none; padding:18px 20px; outline:none; overflow-wrap:anywhere; }
+.rte-body > :first-child { margin-top:0; }
+.rte-body p.is-editor-empty:first-child::before { content:attr(data-placeholder); float:left; height:0; color:var(--muted); pointer-events:none; }
+.rte-count { padding:0 16px 8px; font-size:var(--text-tiny); color:var(--muted); border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums; }
+.rte-input { width:100%; min-width:0; height:44px; border:1px solid var(--line-strong); border-radius:10px; padding:8px 12px; font:inherit; background:var(--white); color:var(--ink); }
+.rte-input:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+.rte-popover { z-index:100; width:min(340px,calc(100vw - 24px)); padding:14px; border:1px solid var(--line); border-radius:var(--r); background:var(--white); color:var(--ink); box-shadow:0 8px 30px #1112; }
+.rte-link-fields, .rte-link-label { display:flex; flex-direction:column; gap:8px; font-size:var(--text-body); }
+.rte-link-actions { display:flex; flex-wrap:wrap; gap:4px; }
+.rte-link-error { color:var(--err); font-size:var(--text-tiny); }
+.rte-tooltip { z-index:110; max-width:240px; padding:6px 10px; border-radius:8px; background:var(--ink); color:var(--white); font-size:var(--text-tiny); }
+.rte-link-bubble { z-index:90; display:flex; align-items:center; width:min(320px,calc(100vw - 16px)); padding:4px; border:1px solid var(--line); border-radius:12px; background:var(--white); box-shadow:0 8px 24px #1112; }
+.rte-link-bubble > a { display:flex; flex:1; align-items:center; min-width:0; gap:6px; padding:8px; font-size:var(--text-tiny); }
+.rte-link-bubble > a span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.rte-link-bubble > a svg { flex:none; }
+.rte-skeleton { background:var(--sage); border-radius:8px; }
+.rte-loading-tool { width:40px; height:40px; }
+.rte-loading-body { min-height:300px; margin:16px; }
+.fake-selection { background:#1112; border-radius:2px; }
+.story h1 { font-size:24px; line-height:1.3; }
+.story mark { color:var(--ink); background:#fff0a6; padding:0 2px; border-radius:3px; }
+.story code { font-family:ui-monospace,monospace; font-size:.9em; background:var(--sage); padding:2px 4px; border-radius:4px; }
+.story pre { padding:14px; background:var(--sage); border:1px solid var(--line); border-radius:12px; max-width:100%; overflow-x:auto; white-space:pre; }
+.story pre code { padding:0; }
+.story hr { width:100%; border:0; border-top:1px solid var(--line-strong); margin-block:12px; }
+@media (max-width:520px) { .rte-toolbar { padding:6px; } .rte-tool { min-width:36px; width:36px; padding:0; height:44px; } .rte-toolbar > .rte-separator { display:none; } .rte-body { min-height:280px; padding:16px; } }

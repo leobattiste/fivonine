@@ -238,6 +238,36 @@ async function ownerChecks(browser, locales, translate) {
       assert.equal(await page.locator(".side-nav").getByRole("link", { name: d.x.nav.fundraisers, exact: true }).count(), 0);
       await checkLayout(page, `${locale}-profile-mobile`);
     });
+    for (const locale of locales) await check(`${locale}: rich story formatting and safe link editing`, async () => {
+      const F = importTs("lib/dict/form.ts").formText[locale];
+      const L = importTs("lib/dict/editor.ts").editorText[locale];
+      await page.setViewportSize({width:390,height:844});
+      await goto(page, `/${locale}/create?new=1`);
+      await page.locator('.wizard-steps-mobile > summary').click();
+      await page.locator('.wizard-steps-mobile li button').nth(1).click();
+      const editor = page.getByRole('textbox',{name:F.ui.desc,exact:true});
+      await expectVisible(editor); await editor.fill('A clear campaign story for our community.');
+      await editor.press('ControlOrMeta+a');
+      const root=page.locator('[data-slot=rich-text-editor]');
+      await root.getByRole('button',{name:L.bold,exact:true}).click();
+      await root.getByRole('button',{name:L.more,exact:true}).click();
+      await root.getByRole('button',{name:L.underline,exact:true}).click();
+      await root.getByRole('button',{name:L.highlight,exact:true}).click();
+      await root.getByRole('button',{name:L.center,exact:true}).click();
+      await root.getByRole('button',{name:L.link,exact:true}).click();
+      const address=page.getByRole('textbox',{name:L.url,exact:true});
+      await address.fill('javascript:alert(1)');await address.press('Enter');
+      await expectVisible(page.getByRole('alert').filter({hasText:L.invalidLink}));
+      await address.fill('https://example.test/support');await address.press('Enter');
+      await address.waitFor({state:'detached'});
+      const html=JSON.parse(await page.locator('input[name=payload]').inputValue()).story;
+      for(const tag of ['strong','u','mark','a'])assert.ok(html.includes('<'+tag),tag);
+      assert.ok(html.includes('text-align: center'));assert.ok(html.includes('https://example.test/support'));
+      assert.equal(await page.locator('form form').count(),0);
+      await checkLayout(page,`${locale}-rich-story-mobile`);
+      await page.setViewportSize({width:1440,height:1000});
+      await checkLayout(page,`${locale}-rich-story-desktop`);
+    });
     for (const locale of locales) await check(`${locale}: standalone my campaigns navigation`, async () => {
       const d = translate(locale);
       for (const [name, width, height] of [["mobile", 390, 844], ["desktop", 1440, 1000]]) {
