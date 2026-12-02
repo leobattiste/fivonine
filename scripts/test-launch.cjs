@@ -37,6 +37,15 @@ const { safeNext, profileReady } = load("lib/auth.ts", {
   "./supabase/server": {},
 });
 const { storyHtml, storyText, cleanStory } = load("lib/story.ts");
+test('rich story formatting survives sanitization without allowing arbitrary CSS or unsafe links', () => {
+  const html = '<h1>Story</h1><p style="text-align:center;color:red;position:fixed"><u>Underlined</u> <s>old</s> <mark>highlight</mark> <code>code</code></p><hr><pre><code>example</code></pre><p><a href="javascript:alert(1)">bad</a></p>';
+  const clean = cleanStory(html);
+  assert.match(clean, /<h1>Story<\/h1>/); assert.match(clean, /text-align:center/);
+  for (const tag of ['u', 's', 'mark', 'code', 'hr', 'pre']) assert.ok(clean.includes('<' + tag));
+  assert.doesNotMatch(clean, /color:red|position:fixed|javascript:/);
+  assert.match(storyText(clean), /Underlined old highlight code/);
+  assert.equal(storyHtml(clean), clean);
+});
 const OWNER = "11111111-1111-4111-8111-111111111111";
 const OTHER = "22222222-2222-4222-8222-222222222222";
 const CAMPAIGN = "33333333-3333-4333-8333-333333333333";

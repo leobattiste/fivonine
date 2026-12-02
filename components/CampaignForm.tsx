@@ -509,7 +509,7 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
           </label>
           <div className="field">
             <label id="story-editor-label" htmlFor="story-editor">{ui.desc}</label>
-            <StoryEditor id="story-editor" labelledBy="story-editor-label" value={f.story} onChange={(html) => set("story", html)} placeholder={ui.storyHelp} labels={x.editor} invalid={Boolean(errors.story)} describedBy={errors.story ? "e-story story-meter" : "story-meter"} />
+            <StoryEditor locale={locale} id="story-editor" labelledBy="story-editor-label" value={f.story} onChange={(html) => set("story", html)} placeholder={ui.storyHelp} labels={x.editor} invalid={Boolean(errors.story)} describedBy={errors.story ? "e-story story-meter" : "story-meter"} />
             <p id="story-meter" className={`story-meter ${storyChars < 40 ? "low" : storyChars < 400 ? "mid" : "high"}`}><span className="story-meter-bar"><span style={{ width: `${Math.min(100, (storyChars / 600) * 100)}%` }} /></span><span>{storyChars < 40 ? cf.meter.short : storyChars < 400 ? cf.meter.ok : cf.meter.good} · {cf.meter.chars(storyChars)}</span></p>
             {err("story")}
           </div>
