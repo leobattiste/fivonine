@@ -33,13 +33,14 @@ function browserBundle(){
   }
   const react=add(require.resolve('react')),client=add(require.resolve('react-dom/client'));
   const form=add(path.join(root,'components/CampaignForm.tsx')),state=add(path.join(root,'lib/form.ts')),saved=add(path.join(root,'lib/form-initial.ts')),fixtures=add(path.join(root,'lib/fixtures.ts'));
+  const context=add(path.join(root,'lib/dict/beneficiary-labels.ts'));
   const text=add(path.join(root,'lib/dict/form.ts')),proof=add(path.join(root,'lib/dict/campaign-proof.ts'));
   return `const process={env:{NODE_ENV:'production'}};const modules=[${modules.join(',\n')}],cache={};
   function load(id){if(cache[id])return cache[id].exports;const module=cache[id]={exports:{}};modules[id].code(module,module.exports,name=>load(modules[id].imports[name]));return module.exports;}
   const React=load(${react}),client=load(${client}),ui=client.createRoot(document.getElementById('root'));let mount=0;
-  window.__media={};window.__uploaded=[];window.__saved=[];window.__copy=load(${text}).formText;window.__proofCopy=load(${proof}).campaignProof;
+  window.__contextLabels=load(${context}).beneficiaryLabels;window.__media={};window.__uploaded=[];window.__saved=[];window.__copy=load(${text}).formText;window.__proofCopy=load(${proof}).campaignProof;
   window.__save=async data=>{window.__saved.push(JSON.parse(data.get('payload')));return {ok:true,id:'${CAMPAIGN}',at:'12:00',message:'Saved'};};
-  window.__mount=(locale,resume=false)=>{const f=load(${state}).emptyForm(locale,'Marie Joseph','member@example.test');Object.assign(f,{title:'A campaign for testing',cause:'medical',country_code:'HT',department:'Nord',commune:'Cap-Haïtien',beneficiary_relation:'self'});
+  window.__mount=(locale,resume=false,unselected=false)=>{const f=load(${state}).emptyForm(locale,'Marie Joseph','member@example.test');Object.assign(f,{title:'A campaign for testing',cause:'medical',country_code:'HT',department:'Nord',commune:'Cap-Haïtien',beneficiary_relation:'self'});if(unselected)f.beneficiary_relation='';
     const previous=window.__saved.at(-1);const initial=resume?load(${saved}).formFromSaved({campaign:{...load(${fixtures}).fxMine[0],...previous,id:'${CAMPAIGN}'},priv:previous.priv,methods:previous.methods},null,'member@example.test'):f;
     ui.render(React.createElement(load(${form}).default,{key:++mount,locale,cats:load(${fixtures}).fxCategories,initial,draftKey:null,live:false,email:'member@example.test'}));};`;
 }
@@ -74,9 +75,19 @@ for(const locale of ['en','fr','ht','es'])test(`${locale}: form labels, uncroppe
   await page.evaluate(locale=>window.__mount(locale),locale);
   await page.locator('#s-basics').waitFor({timeout:10000}).catch(error=>{throw new Error(JSON.stringify({message:error.message,errors,boot}));});
   const copy=await page.evaluate(locale=>window.__copy[locale],locale),proof=await page.evaluate(locale=>window.__proofCopy[locale],locale);
+  await page.evaluate(locale=>window.__mount(locale,false,true),locale);
+  await page.locator('#s-basics').waitFor();
+  for(const type of ['none','self','other','org']){
+    if(type!=='none')await page.locator(`input[name=beneficiary-type][value=${type}]`).check();
+    const labels=await page.evaluate(({locale,type})=>window.__contextLabels(locale,type),{locale,type});
+    assert.ok(await page.getByRole('combobox',{name:labels.country,exact:true}).isVisible());
+    await step(page,'receive',copy);assert.ok(await page.getByRole('heading',{name:labels.receive,exact:true}).isVisible());assert.ok(await page.getByRole('combobox',{name:labels.receive,exact:true}).isVisible());
+    await step(page,'basics',copy);
+  }
+  await page.locator('input[name=beneficiary-type][value=self]').check();
   const category=await typography(page.locator('#s-basics .wizard-group > header h3').first());
   assert.deepEqual(await typography(page.locator('#s-basics > header h2')),category);
-  assert.deepEqual(await typography(page.locator('#s-basics label.field').filter({has:page.locator('select')}).filter({hasText:copy.ui.country}).locator('span').first()),category);
+  assert.deepEqual(await typography(page.locator('#s-basics label.field').filter({has:page.locator('select')}).filter({has:page.locator('select option[value=HT]')}).locator('span').first()),category);
   await step(page,'receive',copy);
   const deadline=page.locator('#s-receive input[type=date]'),placeholder=page.locator('#s-receive .date-placeholder');
   assert.equal(await placeholder.innerText(),copy.c.choose);
