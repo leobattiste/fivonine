@@ -97,10 +97,12 @@ for(const locale of ['en','fr','ht','es'])test(`${locale}: form labels, uncroppe
   assert.equal(await page.locator('#story-editor-label').innerText(),copy.ui.desc);assert.equal(await page.locator('.story-tips').count(),0);
   await step(page,'media',copy);assert.equal(await page.locator('#gallery-picker').getAttribute('accept'),'image/*');
   const wide=await imageFile(page,'wide.png',1200,600),tall=await imageFile(page,'tall.png',600,1200);
+  await page.evaluate(()=>{const original=window.createImageBitmap;window.createImageBitmap=async(...args)=>{window.createImageBitmap=original;throw new Error('Bitmap decoder unavailable');};});
   await page.locator('#gallery-picker').setInputFiles([wide,tall]);
   await page.waitForFunction(()=>document.querySelectorAll('.photo-tile img').length===2&&Array.from(document.querySelectorAll('.photo-tile img')).every(img=>img.naturalWidth>0));
   const photos=await page.locator('.photo-tile img').evaluateAll(images=>images.map(img=>{const box=img.getBoundingClientRect();return {natural:img.naturalWidth/img.naturalHeight,display:box.width/box.height};}));
   assert.deepEqual(photos.map(photo=>photo.natural),[2,0.5]);for(const photo of photos)assert.ok(Math.abs(photo.natural-photo.display)<0.01);
+  await page.evaluate(()=>{const original=HTMLCanvasElement.prototype.toBlob;let calls=0;HTMLCanvasElement.prototype.toBlob=function(callback){callback(null);if(++calls===2)HTMLCanvasElement.prototype.toBlob=original;};});
   await page.locator('#s-media input[type=file]').first().setInputFiles(wide);
   await page.waitForFunction(()=>document.querySelector('.cover-slot img')?.naturalWidth>0);
   const cover=await page.locator('.cover-slot .frame').boundingBox();assert.ok(Math.abs(cover.width-cover.height)<1);

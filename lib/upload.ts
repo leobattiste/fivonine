@@ -6,7 +6,21 @@ export const VIDEO_TYPES = ["video/mp4", "video/webm", "video/quicktime"];
 /** Resize in the browser so uploads stay small on slow connections. */
 export type Crop = { x: number; y: number; w: number; h: number };
 export async function toWebp(file: File, opts: { max: number; ratio?: number; focusY?: number; crop?: Crop }): Promise<Blob> {
-  const bitmap = await createImageBitmap(file);
+  let bitmap: ImageBitmap | HTMLImageElement;
+  try { bitmap = await createImageBitmap(file); }
+  catch {
+    // Safari and some phone formats need the browser's native image decoder.
+    const url = URL.createObjectURL(file);
+    try {
+      bitmap = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error("image-format"));
+        img.src = url;
+      });
+    } finally { URL.revokeObjectURL(url); }
+  }
+  if (!bitmap.width || !bitmap.height) throw new Error("image-format");
   let sw = bitmap.width, sh = bitmap.height, sx = 0, sy = 0;
   if (opts.crop) {
     sx = Math.max(0, opts.crop.x * bitmap.width); sy = Math.max(0, opts.crop.y * bitmap.height);
@@ -19,7 +33,7 @@ export async function toWebp(file: File, opts: { max: number; ratio?: number; fo
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(sw * scale); canvas.height = Math.round(sh * scale);
   canvas.getContext("2d")!.drawImage(bitmap, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
+  if ("close" in bitmap) bitmap.close();
   const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/webp", 0.82));
   if (blob && blob.type === "image/webp") return blob;
   const jpeg = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.85));
@@ -43,7 +57,14 @@ export async function uploadBlob(bucket: "media" | "documents", blob: Blob): Pro
 }
 export async function uploadImage(bucket: "media" | "documents", file: File, opts: { max: number; ratio?: number; focusY?: number; crop?: Crop }) {
   if (file.type === "application/pdf" && bucket === "documents") return uploadBlob(bucket, file);
-  return uploadBlob(bucket, await toWebp(file, opts));
+  let blob: Blob;
+  try { blob = await toWebp(file, opts); }
+  catch (error) {
+    // A valid original photo can still upload when canvas conversion is unavailable.
+    if (!opts.crop && !opts.ratio && ["image/jpeg", "image/png", "image/webp"].includes(file.type)) blob = file;
+    else throw error;
+  }
+  return uploadBlob(bucket, blob);
 }
 /** Phone videos go up as they are: re-encoding in the browser is too slow on most phones. */
 export async function uploadVideo(file: File) {
