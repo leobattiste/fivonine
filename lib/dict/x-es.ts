@@ -109,10 +109,10 @@ const x: X = {
     editor: { bold: "Negrita", italic: "Cursiva", heading: "Encabezado", bullets: "Lista con viñetas", numbers: "Lista numerada", quote: "Cita", link: "Enlace", linkPrompt: "Pega un enlace que comience con https://", undo: "Deshacer", redo: "Rehacer", placeholder: "Empieza por contar quién necesita ayuda y qué pasó. Después explica qué se pagará con el apoyo." },
     link: "Enlace", linkHint: "Una página desde la que se pueda enviar apoyo, como un enlace de PayPal o Cash App. Debe comenzar con https://",
     preview: "Así se verá", previewCard: "En los resultados de búsqueda", previewPage: "En la página de la campaña",
-    submit: "Enviar a revisión", submitChanges: "Enviar los cambios a revisión",
+    submit: "Presentar para revisión", submitChanges: "Presentar cambios para revisión",
     liveNote: "Esta campaña está publicada. Tus cambios pasarán por revisión y la versión publicada seguirá visible hasta que los aprobemos.",
     confirm: {
-      title: "Enviada a revisión", changesTitle: "Cambios enviados a revisión",
+      title: "Presentada para revisión", changesTitle: "Cambios presentados para revisión",
       body: "Una persona de nuestro equipo la leerá, normalmente en un plazo de dos días. Si necesitamos algo, te enviaremos un correo electrónico y dejaremos un mensaje aquí.",
       changesBody: "Los visitantes seguirán viendo la versión publicada hasta que aprobemos tus cambios.",
       status: "Estado", next: "Qué puedes hacer ahora", view: "Vista previa de la página", dashboard: "Ir a mis campañas",
@@ -148,7 +148,7 @@ const x: X = {
     published: "Publicado", proposed: "Propuesto", changed: "Qué cambió",
     fields: { title: "Título", story: "Historia", cover_path: "Foto", gallery: "Más fotos", cause: "Categoría", department: "Departamento", commune: "Comuna", beneficiary_name: "A favor de", goal_amount: "Meta", deadline: "Fecha de finalización", methods: "Cómo apoyar", urgent: "Urgente", video_url: "Video", voice_path: "Nota de voz", language: "Idioma", beneficiary_relation: "Relación", goal_currency: "Moneda" },
     more: "Más acciones", updatedOn: "Actualizada",
-    share: "Compartir", posted: "publicado", sent: "Enviada a revisión",
+    share: "Compartir", posted: "publicado", sent: "Presentada para revisión",
   },
   pages: {
     resources: {

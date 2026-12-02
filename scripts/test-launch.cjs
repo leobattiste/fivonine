@@ -73,6 +73,7 @@ function harness({ user = { id: OWNER, email: "owner@example.test" }, configured
         queries.push(q);
         if (resolve) return resolve(q);
         if (table === "profiles") return { data: { display_name: "Marie Joseph", bio: "Organizer helping my family.", department: "Nord", city: "Cap-Haïtien", role: "user", banned: false }, error: null };
+        if (table === "campaigns" && q.operation === "insert") return { data: { id: CAMPAIGN }, error: null };
         return { data: null, error: null };
       });
       const chain = new Proxy({}, {
@@ -308,6 +309,35 @@ test("non-admin and banned accounts cannot make moderation decisions", async () 
 });
 
 const verifiedPayload = () => ({ title: "Help Marie pay a hospital bill", story: "Marie needs help paying a hospital bill and recovering safely at home.", cause: "medical", country_code: "HT", department: "Nord", commune: "Cap-Haïtien", beneficiary_name: "Marie Joseph", beneficiary_relation: "self", cover_path: `${OWNER}/cover-photo.webp`, methods: [{ method: "moncash", details: "Marie Joseph +509 3712 0000" }], consent: true, priv: { contact_name: "Marie Joseph", contact_email: "owner@example.test", contact_details: "Phone / WhatsApp: +509 3712 0000", id_front_path: `${OWNER}/front-identity.webp`, selfie_path: `${OWNER}/selfie-identity.webp` } });
+test("campaign proof choices save privately and cannot attach another member's documents", async () => {
+  const document=`${OWNER}/medical-document.webp`, foreign=`${OTHER}/private-document.webp`;
+  const payload=verifiedPayload();payload.priv.documents=[document,foreign,document];
+  payload.priv.proof_choices={identity:'passport',evidence:{medical:[document,foreign],admin:[foreign]}};
+  const h=harness();
+  assert.equal((await h.actions.saveCampaign(null,form({locale:'en',intent:'draft',payload:JSON.stringify(payload)}))).ok,true);
+  const saved=writes(h).find(q=>q.table==='campaign_private').value;
+  assert.deepEqual(saved.documents,[document]);
+  assert.deepEqual(saved.proof_choices,{identity:'passport',evidence:{medical:[document]}});
+  assert.ok(!Object.hasOwn(writes(h).find(q=>q.table==='campaigns').value,'proof_choices'));
+});
+test("missing optional proof uploads return to verification before any campaign write", async () => {
+  const payload=verifiedPayload();payload.priv.documents=[`${OWNER}/missing-medical.webp`];
+  payload.priv.proof_choices={identity:'national_id',evidence:{medical:payload.priv.documents}};
+  const h=harness({uploaded:(_bucket,name)=>name!=='missing-medical.webp'});
+  const result=await h.actions.saveCampaign(null,form({locale:'en',intent:'submit',payload:JSON.stringify(payload)}));
+  assert.equal(result.ok,false);assert.equal(result.field,'proof_choices');assert.equal(writes(h).length,0);
+});
+test("gallery saves reject new videos while retaining existing campaign videos", async () => {
+  const video=`${OWNER}/existing-video.mp4`;
+  const payload=verifiedPayload();payload.gallery=[video];
+  const fresh=harness();
+  const rejected=await fresh.actions.saveCampaign(null,form({locale:'en',intent:'draft',payload:JSON.stringify(payload)}));
+  assert.equal(rejected.ok,false);assert.equal(rejected.field,'gallery');assert.equal(writes(fresh).length,0);
+  payload.id=CAMPAIGN;
+  const existing=harness({resolve:q=>({data:q.table==='campaigns'?{id:CAMPAIGN,status:'draft',owner_id:OWNER,slug:'existing-campaign',gallery:[video]}:q.table==='profiles'?{display_name:'Marie Joseph',bio:'Organizer helping my family.',department:'Nord',city:'Cap-Haïtien'}:null,error:null})});
+  assert.equal((await existing.actions.saveCampaign(null,form({locale:'en',intent:'draft',payload:JSON.stringify(payload)}))).ok,true);
+  assert.deepEqual(writes(existing).find(q=>q.table==='campaigns').value.gallery,[video]);
+});
 test("campaign submission requires identity, recipient details, contact and consent before writes", async () => {
   for (const [change, expected] of [
     [p => { p.priv.id_front_path = null; }, t("en").create.needIdentity],

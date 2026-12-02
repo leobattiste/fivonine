@@ -107,10 +107,10 @@ const x: X = {
     editor: { bold: "Gras", italic: "Italique", heading: "Titre", bullets: "Liste à puces", numbers: "Liste numérotée", quote: "Citation", link: "Lien", linkPrompt: "Collez un lien qui commence par https://", undo: "Annuler", redo: "Rétablir", placeholder: "Commencez par qui a besoin d'aide et ce qui s'est passé. Dites ensuite ce que le soutien paiera." },
     link: "Lien", linkHint: "Une page où l'on peut envoyer, comme un lien PayPal ou Cash App. Doit commencer par https://",
     preview: "Voici ce que verront les visiteurs", previewCard: "Dans les résultats", previewPage: "Sur la page de la campagne",
-    submit: "Envoyer pour vérification", submitChanges: "Envoyer les modifications",
+    submit: "Soumettre pour vérification", submitChanges: "Soumettre les modifications pour vérification",
     liveNote: "Cette campagne est publique. Vos modifications passent en vérification, et la version publiée reste visible jusqu'à leur approbation.",
     confirm: {
-      title: "Envoyée pour vérification", changesTitle: "Modifications envoyées",
+      title: "Soumise pour vérification", changesTitle: "Modifications soumises",
       body: "Une personne de notre équipe la lira, en général sous deux jours. Nous vous écrirons et laisserons une note ici si nous avons besoin de quelque chose.",
       changesBody: "Les visiteurs voient la version publiée jusqu'à l'approbation de vos modifications.",
       status: "Statut", next: "Ce que vous pouvez faire", view: "Voir l'aperçu", dashboard: "Aller à mes campagnes",
@@ -146,7 +146,7 @@ const x: X = {
     published: "Publiée", proposed: "Proposée", changed: "Ce qui change",
     fields: { title: "Titre", story: "Histoire", cover_path: "Photo", gallery: "Autres photos", cause: "Catégorie", department: "Département", commune: "Commune", beneficiary_name: "Pour", goal_amount: "Objectif", deadline: "Date de fin", methods: "Comment soutenir", urgent: "Urgent", video_url: "Vidéo", voice_path: "Note vocale", language: "Langue", beneficiary_relation: "Lien", goal_currency: "Devise" },
     more: "Autres actions", updatedOn: "Mise à jour",
-    share: "La partager", posted: "publiée", sent: "Envoyée pour vérification",
+    share: "La partager", posted: "publiée", sent: "Soumise pour vérification",
   },
   pages: {
     resources: {

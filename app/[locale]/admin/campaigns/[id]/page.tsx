@@ -14,6 +14,8 @@ import { getCategories } from "@/lib/data";
 import { fmtDate, fmtMoney, mediaUrl, campaignPlace } from "@/lib/format";
 import { isLocale, t } from "@/lib/i18n";
 import { storyHtml } from "@/lib/story";
+import { normalizeProofChoices, PROOF_TYPES } from "@/lib/campaign-proof";
+import { campaignProof } from "@/lib/dict/campaign-proof";
 export const metadata: Metadata = { title: "Review campaign", robots: { index: false } };
 const TIER: Record<string, string> = { none: "Reviewed only", id_checked: "Identity checked", community: "Community confirmed", organization: "Verified organization" };
 
@@ -24,6 +26,7 @@ export default async function AdminCampaign({ params }: { params: Promise<{ loca
   const [data, change, cats] = await Promise.all([adminCampaign(id), adminChange(id), getCategories(true)]);
   if (!data) notFound();
   const { campaign: c, owner, priv, methods, docs, signals, reports, audit, updates, contributions } = data;
+  const proofChoices = normalizeProofChoices(priv?.proof_choices, priv?.documents ?? []);
   const voice = mediaUrl(c.voice_path);
   const kv = (k: string, v: React.ReactNode) => <><dt>{k}</dt><dd>{v || <span className="muted">Not given</span>}</dd></>;
   const hide = (tid: string, table: string, hidden: boolean) => (
@@ -116,6 +119,8 @@ export default async function AdminCampaign({ params }: { params: Promise<{ loca
               {kv("Other contact", priv?.contact_details)}
               {kv("Reference", [priv?.reference_name, priv?.reference_contact].filter(Boolean).join(", "))}
               {kv("Consent", priv?.consent_at ? fmtDate(priv.consent_at, "en") : "")}
+              {kv("Identity document", campaignProof.en.identity[proofChoices.identity])}
+              {kv("Supporting proof selected", PROOF_TYPES.filter(type => Object.hasOwn(proofChoices.evidence, type)).map(type => campaignProof.en.evidence[type]).join(", "))}
             </dl>
             <h3>Verification files</h3>
             <ul className="row tight">{docs.map((d) => <li key={d.label}>{d.url ? <a className="btn small" href={d.url} target="_blank" rel="noopener noreferrer"><Icon name="file" size={15} />{d.label}</a> : <span className="tag line">{d.label}: missing</span>}</li>)}</ul>

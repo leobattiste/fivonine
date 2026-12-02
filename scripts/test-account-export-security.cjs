@@ -4,6 +4,7 @@ const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const root = path.resolve(__dirname, "..");
 const name = `fivonine-export-test-${process.pid}`;
+const image = process.env.FIVONINE_TEST_POSTGRES_IMAGE || "postgres:17";
 const docker = args => ["--host=unix:///var/run/docker.sock", ...args];
 const run = (args, input) => spawnSync("docker", docker(args), { input, encoding: "utf8", maxBuffer: 12 * 1024 * 1024 });
 function sql(source, mayFail = false) {
@@ -21,7 +22,7 @@ const check = (label, fn) => { fn(); checks++; console.log(`PASS ${label}`); };
 if (process.env.NODE_TEST_CONTEXT) {
   require("node:test").test("account export database security suite", { skip: "Run node scripts/test-account-export-security.cjs explicitly (requires Docker)." }, () => {});
 } else try {
-  const started = run(["run", "--rm", "-d", "--name", name, "--tmpfs", "/var/lib/postgresql/data:rw,size=256m", "-e", "POSTGRES_PASSWORD=local-test-only", "postgres:17"]);
+  const started = run(["run", "--rm", "-d", "--name", name, "--tmpfs", "/var/lib/postgresql/data:rw,size=256m", "-e", "POSTGRES_PASSWORD=local-test-only", image]);
   if (started.status) throw new Error(started.stderr);
   let ready = false;
   const deadline=Date.now()+45000;
@@ -38,6 +39,7 @@ if (process.env.NODE_TEST_CONTEXT) {
     sql(fs.readFileSync(path.join(root,"supabase/migrations",file),"utf8"));
   }
   sql(fs.readFileSync(path.join(root,"supabase/migrations/20261201230910_account_data_export.sql"),"utf8"));
+  sql(fs.readFileSync(path.join(root,"supabase/migrations/20261202094704_campaign_proof_choices.sql"),"utf8"));
   sql(`insert into auth.users(id,email,raw_user_meta_data) values
     ('${U}','export-u@example.test','{"display_name":"Export U"}'),('${V}','export-v@example.test','{"display_name":"Export V"}'),
     ('${W}','export-w@example.test','{"display_name":"Export W"}'),('${A}','export-a@example.test','{"display_name":"Export Admin"}');
@@ -48,8 +50,8 @@ if (process.env.NODE_TEST_CONTEXT) {
     insert into public.campaigns(id,owner_id,slug,title,story,cause,country_code,department) values
       ('${C}','${U}','export-campaign-u','Export campaign U','A sufficiently detailed account export test story.','medical','HT','Nord'),
       ('${D}','${V}','export-campaign-v','Export campaign V','Another sufficiently detailed account export story.','medical','HT','Ouest');
-    insert into public.campaign_private(campaign_id,contact_email,id_front_path,review_note,identity_checked_by,identity_evidence_hash) values
-      ('${C}','private-u@example.test','u/identity.webp','STAFF-ONLY','${A}','STAFF-HASH'),('${D}','private-v@example.test','v/identity.webp','OTHER-STAFF','${A}','OTHER-HASH');
+    insert into public.campaign_private(campaign_id,contact_email,id_front_path,review_note,identity_checked_by,identity_evidence_hash,proof_choices) values
+      ('${C}','private-u@example.test','u/identity.webp','STAFF-ONLY','${A}','STAFF-HASH','{"identity":"passport","evidence":{"medical":["u/private-medical.pdf"]}}'),('${D}','private-v@example.test','v/identity.webp','OTHER-STAFF','${A}','OTHER-HASH','{"identity":"national_id","evidence":{"legal":["OTHER-PRIVATE-PROOF"]}}');
     insert into public.support_methods(campaign_id,method,details) values('${C}','moncash','Account U'),('${D}','moncash','Account V');
     insert into public.contact_messages(user_id,email,body) values('${U}','export-u@example.test','Own contact'),('${V}','export-v@example.test','Other contact'),(null,'export-u@example.test','Matching email is not ownership');
     insert into public.reports(campaign_id,reporter_id,reason,body) values('${D}','${U}','other','Own report'),('${C}','${V}','other','Other report about own campaign');
@@ -101,6 +103,14 @@ if (process.env.NODE_TEST_CONTEXT) {
     assert.equal(as(U,"select count(*) from public.reports").stdout.trim(),"0");
     assert.notEqual(as(U,"select * from public.campaign_comments","aal1","authenticated",true).status,0);
     assert.notEqual(as(U,"select * from public.messages","aal1","authenticated",true).status,0);
+  });
+  check("proof selections stay owner-only, export completely and reject non-object metadata", () => {
+    assert.deepEqual(own.owned_fundraiser_private_details[0].proof_choices,{identity:'passport',evidence:{medical:['u/private-medical.pdf']}});
+    assert.doesNotMatch(JSON.stringify(own),/OTHER-PRIVATE-PROOF/);
+    assert.equal(as(V,`select count(*) from public.campaign_private where campaign_id='${C}'`).stdout.trim(),'0');
+    const invalid=as(U,`update public.campaign_private set proof_choices='[]'::jsonb where campaign_id='${C}'`,'aal1','authenticated',true);
+    assert.notEqual(invalid.status,0);assert.match(invalid.stderr,/campaign_proof_choices_object/);
+    assert.notEqual(as('',`select proof_choices from public.campaign_private`,'aal1','anon',true).status,0);
   });
   check("anonymous, missing-subject and target-user override calls are rejected", () => {
     for(const [id,role,source] of [["","anon","select public.export_my_account_data()"],["","authenticated","select public.export_my_account_data()"],[U,"authenticated",`select public.export_my_account_data('${V}')`]]) {

@@ -8,7 +8,7 @@ type Labels = { bold: string; italic: string; heading: string; bullets: string; 
 const toHtml = (v: string) => (/^\s*</.test(v) ? v : v.split(/\n{2,}/).filter(Boolean).map((p) => `<p>${p.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br>")}</p>`).join(""));
 
 /** A full story editor: headings, emphasis, lists, quotes and links, with a word count. */
-export default function StoryEditor({ value, onChange, placeholder, labels, invalid, describedBy, id }: { value: string; onChange: (html: string, text: string) => void; placeholder: string; labels: Labels; invalid?: boolean; describedBy?: string; id: string }) {
+export default function StoryEditor({ value, onChange, placeholder, labels, invalid, describedBy, labelledBy, id }: { value: string; onChange: (html: string, text: string) => void; placeholder: string; labels: Labels; invalid?: boolean; describedBy?: string; labelledBy?: string; id: string }) {
   const editor = useEditor({
     immediatelyRender: false,
     shouldRerenderOnTransaction: true,
@@ -17,13 +17,13 @@ export default function StoryEditor({ value, onChange, placeholder, labels, inva
       Placeholder.configure({ placeholder }),
     ],
     content: toHtml(value),
-    editorProps: { attributes: { class: "story-editor-body story", id, role: "textbox", "aria-multiline": "true", ...(describedBy ? { "aria-describedby": describedBy } : {}), ...(invalid ? { "aria-invalid": "true" } : {}) } },
+    editorProps: { attributes: { class: "story-editor-body story", id, role: "textbox", "aria-multiline": "true", ...(labelledBy ? { "aria-labelledby": labelledBy } : {}), ...(describedBy ? { "aria-describedby": describedBy } : {}), ...(invalid ? { "aria-invalid": "true" } : {}) } },
     onUpdate: ({ editor }) => onChange(editor.isEmpty ? "" : editor.getHTML(), editor.getText()),
   });
   useEffect(() => {
     if (!editor) return;
-    editor.setOptions({ editorProps: { attributes: { class: "story-editor-body story", id, role: "textbox", "aria-multiline": "true", ...(describedBy ? { "aria-describedby": describedBy } : {}), ...(invalid ? { "aria-invalid": "true" } : {}) } } });
-  }, [editor, invalid, describedBy, id]);
+    editor.setOptions({ editorProps: { attributes: { class: "story-editor-body story", id, role: "textbox", "aria-multiline": "true", ...(labelledBy ? { "aria-labelledby": labelledBy } : {}), ...(describedBy ? { "aria-describedby": describedBy } : {}), ...(invalid ? { "aria-invalid": "true" } : {}) } } });
+  }, [editor, invalid, describedBy, labelledBy, id]);
   useEffect(() => {
     if (!editor) return;
     const target = toHtml(value);

@@ -3,6 +3,8 @@ import { db } from "./supabase/server";
 import { checked, unavailable } from "./data-errors";
 import { FIXTURES, fxCampaigns, fxCategories, fxMethods, fxMine, fxPrivate, fxProfile } from "./fixtures";
 import type { Campaign, CampaignChange, CampaignPrivate, Category, Contribution, Profile, SupportMethod, Update } from "./types";
+import { normalizeProofChoices, PROOF_TYPES } from "./campaign-proof";
+import { campaignProof } from "./dict/campaign-proof";
 
 const OWNER = "owner:profiles!campaigns_owner_id_fkey(id,display_name,avatar_path,kind,org_name,org_verified)";
 async function adminDb() { return (await db()) ?? unavailable("admin_connection"); }
@@ -55,7 +57,11 @@ export async function adminCampaign(id: string): Promise<AdminDetail | null> {
   ]);
   for (const result of [owner, priv, methods, updates, contributions, signals, reports, audit, count]) checked(result, "admin_campaign_detail");
   const p = (priv.data ?? null) as CampaignPrivate | null;
-  const paths: [string, string | null][] = [["ID, front", p?.id_front_path ?? null], ["ID, back", p?.id_back_path ?? null], ["Selfie with ID", p?.selfie_path ?? null], ...(p?.documents ?? []).map((d, i): [string, string] => [`Document ${i + 1}`, d])];
+  const selectedProof = normalizeProofChoices(p?.proof_choices, p?.documents ?? []);
+  const paths: [string, string | null][] = [["ID, front", p?.id_front_path ?? null], ["ID, back", p?.id_back_path ?? null], ["Selfie with ID", p?.selfie_path ?? null], ...(p?.documents ?? []).map((path, index): [string, string] => {
+    const type = PROOF_TYPES.find(type => selectedProof.evidence[type]?.includes(path));
+    return [type ? `${campaignProof.en.evidence[type]} · ${index + 1}` : `Document ${index + 1}`, path];
+  })];
   const docs = await Promise.all(paths.map(async ([label, path]) => ({ label, url: path ? (await sb.storage.from("documents").createSignedUrl(path, 600)).data?.signedUrl ?? null : null })));
   return { campaign: c, owner: (owner.data ?? null) as Profile | null, priv: p, methods: (methods.data ?? []) as SupportMethod[], updates: (updates.data ?? []) as Update[], contributions: (contributions.data ?? []) as Contribution[], docs, signals: (signals.data ?? []) as Signal[], reports: reports.data ?? [], audit: audit.data ?? [], ownerCampaigns: count.count ?? 0 };
 }
