@@ -392,3 +392,9 @@ test("replacing published identity evidence resubmits the withdrawn draft for re
   assert.equal(writes(h).some(q => q.table === 'campaign_changes'), false);
   assert.ok(writes(h).some(q => q.table === 'campaigns' && q.value.status === 'pending'));
 });
+
+test("gallery saves retain ten organizer photos and exclude an eleventh",async()=>{
+ const payload=verifiedPayload();payload.gallery=Array.from({length:11},(_,i)=>`${OWNER}/gallery-photo-${i}.webp`);
+ const h=harness();assert.equal((await h.actions.saveCampaign(null,form({locale:'en',intent:'draft',payload:JSON.stringify(payload)}))).ok,true);
+ assert.deepEqual(writes(h).find(q=>q.table==='campaigns').value.gallery,payload.gallery.slice(0,10));
+});

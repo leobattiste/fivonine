@@ -1,6 +1,7 @@
 "use client";
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import Icon from "./Icon";
+import { GALLERY_LIMIT } from "@/lib/media-limits";
 import StoryEditor from "./StoryEditor";
 import { saveCampaign } from "@/app/actions";
 import { DEPARTMENTS, US_STATES, METHODS, RELATIONS, type MethodGroup } from "@/lib/constants";
@@ -104,7 +105,7 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
   const methods = useMemo(() => Object.entries(f.methods).filter(([, v]) => v.details.trim().length >= 3).map(([method, v]) => ({ method, details: v.details.trim(), link: v.link.trim() })), [f.methods]);
   // A stock/demo preview is not a valid fundraiser cover for review.
   // Only an image uploaded to the organizer's media folder can satisfy this requirement.
-  const photos = Array.from(new Set([f.cover_path, ...f.gallery].filter((p): p is string => Boolean(p)))).slice(0, 10);
+  const photos = Array.from(new Set([f.cover_path, ...f.gallery].filter((p): p is string => Boolean(p)))).slice(0, GALLERY_LIMIT + 1);
   const uploadedCover = Boolean(f.cover_path && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/[a-z0-9-]{8,60}\.(webp|jpg|jpeg|png)$/i.test(f.cover_path));
   const illustrativeCover = Boolean(f.cover_path && !uploadedCover);
   const needsBeneficiaryConsent = !live && Boolean(beneficiaryType) && beneficiaryType !== "self";
@@ -145,9 +146,9 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
   const missing = useMemo(check, // eslint-disable-next-line react-hooks/exhaustive-deps
     [f, consent, methods, verificationConsent, beneficiaryConsent, live]);
   const verificationKeys = ["contact_name", "contact_email", "contact_details", "id_front_path", "selfie_path", "proof_choices", "verificationConsent"];
-  const sectionOf = (key: string) => verificationKeys.includes(key) ? "verification" : key.startsWith("beneficiary_") || ["cause", "department", "country_code", "commune", "organization_role"].includes(key) ? "basics" : key === "title" || key === "story" ? "story" : key === "goal_amount" || key === "deadline" || key === "budget" ? "goal" : key === "cover_path" || key === "video_url" ? "media" : key === "consent" ? "submit" : "receive";
+  const sectionOf = (key: string) => verificationKeys.includes(key) ? "verification" : key.startsWith("beneficiary_") || ["cause", "department", "country_code", "commune", "organization_role"].includes(key) ? "basics" : key === "title" || key === "story" ? "story" : key === "goal_amount" || key === "deadline" || key === "budget" ? "receive" : key === "cover_path" || key === "video_url" ? "media" : key === "consent" ? "submit" : "receive";
   const items: [string, string][] = [
-    ["basics", navCopy.basics], ["story", navCopy.story], ["goal", navCopy.goal],
+    ["basics", navCopy.basics], ["story", navCopy.story],
     ["media", F.steps.media], ["receive", navCopy.support],
     ["verification", F.steps.verification], ["submit", navCopy.review],
   ];
@@ -213,7 +214,7 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
   }
   async function addGallery(files: FileList | null) {
     if (!files || busy !== null || pending) return;
-    const selected = Array.from(files).slice(0, Math.max(0, 9 - f.gallery.length));
+    const selected = Array.from(files).slice(0, Math.max(0, GALLERY_LIMIT - f.gallery.length));
     if (!selected.length) return;
     setBusy("photos"); setUpErr(null); setPhotoProgress({ done: 0, total: selected.length });
     const paths: string[] = [];
@@ -227,12 +228,12 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
         } catch { failed = true; }
         setPhotoProgress({ done: i + 1, total: selected.length });
       }
-      if (paths.length) setF((p) => ({ ...p, gallery: Array.from(new Set([...p.gallery, ...paths])).filter((g) => g !== p.cover_path).slice(0, 9) }));
+      if (paths.length) setF((p) => ({ ...p, gallery: Array.from(new Set([...p.gallery, ...paths])).filter((g) => g !== p.cover_path).slice(0, GALLERY_LIMIT) }));
       if (failed) setUpErr(ui.photoError);
     } finally { setBusy(null); }
   }
   function makeCover(path: string) {
-    setF((p) => ({ ...p, cover_path: path, gallery: Array.from(new Set([p.cover_path, ...p.gallery].filter((v): v is string => Boolean(v && v !== path)))).slice(0, 9) }));
+    setF((p) => ({ ...p, cover_path: path, gallery: Array.from(new Set([p.cover_path, ...p.gallery].filter((v): v is string => Boolean(v && v !== path)))).slice(0, GALLERY_LIMIT) }));
     setPhotoMenu(null);
     setErrors((old) => { const next = { ...old }; delete next.cover_path; return next; });
   }
@@ -240,7 +241,7 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
     setF((p) => {
       const all = Array.from(new Set([p.cover_path, ...p.gallery].filter((v): v is string => Boolean(v && v !== path))));
       const cover = p.cover_path === path ? all[0] ?? null : p.cover_path;
-      return { ...p, cover_path: cover, gallery: all.filter(v => v !== cover).slice(0, 9) };
+      return { ...p, cover_path: cover, gallery: all.filter(v => v !== cover).slice(0, GALLERY_LIMIT) };
     });
     setPhotoMenu(null);
   }
@@ -320,7 +321,7 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
   const catName = cats.find((v) => v.slug === f.cause)?.[`name_${locale}`] ?? "";
   const where = campaignPlace(f, locale);
   const amount = Number(f.goal_amount) > 0 ? fmtMoney(Number(f.goal_amount), f.goal_currency, locale) : null;
-  const summaries: Record<string,string> = { basics: [beneficiaryType ? navCopy[beneficiaryType] : "", f.beneficiary_name, catName, where].filter(Boolean).join(" · "), story: f.title, goal: [amount ?? ui.noGoal, f.deadline].filter(Boolean).join(" · "), media: ui.summaryPhotos(photos.length), receive: ui.summaryMethods(methods.length), verification: ui.summaryDocs([f.priv.id_front_path, f.priv.selfie_path].filter(Boolean).length) };
+  const summaries: Record<string,string> = { basics: [beneficiaryType ? navCopy[beneficiaryType] : "", f.beneficiary_name, catName, where].filter(Boolean).join(" · "), story: f.title, goal: [amount ?? ui.noGoal, f.deadline].filter(Boolean).join(" · "), media: ui.summaryPhotos(photos.length), receive: [amount ?? ui.noGoal, ui.summaryMethods(methods.length)].join(" · "), verification: ui.summaryDocs([f.priv.id_front_path, f.priv.selfie_path].filter(Boolean).length) };
   const savedAccount = state?.ok && state.at ? x.savedAccount(state.at) : null;
   const canDraft = f.title.trim().length >= 4;
 
@@ -485,9 +486,45 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
           </details>
         </section>
 
-        <section id="s-goal" className="part" role="tabpanel" aria-labelledby="wizard-tab-goal" tabIndex={-1} hidden={activeStep !== "goal"}>
-          <header><h2>{ui.goal}</h2><p className="muted">{cf.goalHint}</p></header>
-          <label className="field"><span>{k.goal.label}</span>
+        <section id="s-media" className="part wizard-panel" role="tabpanel" aria-labelledby="wizard-tab-media" tabIndex={-1} hidden={activeStep !== "media"}>
+          <div className="wizard-group">
+            <header><h3>{ui.coverTitle}</h3><p className="small muted">{ui.coverHint}</p></header>
+            <input ref={photoPicker} type="file" accept="image/*" hidden disabled={navigationLocked} onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; void addCover(file); }} />
+            {f.cover_path ? (
+              <div className="cover-slot">
+                <div className="frame campaign-cover">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={src(f.cover_path)} alt={ui.coverTitle} /></div>
+                <button type="button" className="btn small" data-cover-replace disabled={navigationLocked} {...inv("cover_path")} onClick={() => photoPicker.current?.click()}><Icon name={busy === "cover" ? "spinner" : "image"} size={16} />{busy === "cover" ? c.uploading : ui.coverChange}</button>
+              </div>
+            ) : (
+              <button type="button" className="upload-zone cover-add" data-cover-replace aria-busy={busy === "cover"} disabled={navigationLocked} {...inv("cover_path")} onClick={() => photoPicker.current?.click()}><Icon name={busy === "cover" ? "spinner" : "image"} size={26} /><span>{busy === "cover" ? c.uploading : ui.coverAdd}</span></button>
+            )}
+            {illustrativeCover && <p className="small muted">{k.cover.demoReplace}</p>}
+            {err("cover_path")}
+          </div>
+          <div className="wizard-group">
+            <header><h3>{ui.galleryTitle}</h3><p className="small muted">{ui.galleryHint}</p></header>
+            <input id="gallery-picker" type="file" accept="image/*" multiple hidden disabled={navigationLocked} onChange={(e) => { const files = e.target.files; void addGallery(files); e.target.value = ""; }} />
+            <div className="photo-grid photo-mosaic">
+              {f.gallery.map((p, i) => (
+                <div className="photo-tile" key={p}>
+                  <div className="frame">{isVideo(p) ? <video src={src(p)} muted playsInline preload="metadata" aria-label={`${ui.video} ${i + 1}`} /> : <>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={src(p)} alt={`${ui.photos} ${i + 1}`} /></>}</div>
+                  {isVideo(p) && <span className="photo-cover-label">{ui.video}</span>}
+                  <button type="button" className="photo-options-btn" aria-label={`${ui.photoMenu} ${i + 1}`} aria-expanded={photoMenu === p} disabled={navigationLocked} onClick={() => setPhotoMenu(photoMenu === p ? null : p)} onKeyDown={(e) => { if (e.key === "Escape") setPhotoMenu(null); }}><Icon name="more" size={20} /></button>
+                  {photoMenu === p && <div className="photo-options-menu">
+                    {!isVideo(p) && <button type="button" disabled={navigationLocked} onClick={() => makeCover(p)}>{ui.makeCover}</button>}
+                    <button type="button" disabled={navigationLocked} onClick={() => deletePhoto(p)}>{ui.delete}</button>
+                  </div>}
+                </div>
+              ))}
+              {f.gallery.length < GALLERY_LIMIT && <button type="button" className="upload-zone photo-add" aria-busy={busy === "photos"} disabled={navigationLocked} {...inv("gallery")} onClick={() => document.getElementById("gallery-picker")?.click()}><Icon name={busy === "photos" ? "spinner" : "plus"} size={24} /><span>{busy === "photos" ? ui.uploading : ui.galleryAdd}</span>{busy === "photos" && <small>{photoProgress.done}/{photoProgress.total}</small>}</button>}
+            </div>
+            <p className="xs muted">{f.gallery.length}/{GALLERY_LIMIT}</p>
+            {err("gallery")}
+          </div>
+        </section>
+
+        <section id="s-receive" className="part" role="tabpanel" aria-labelledby="wizard-tab-receive" tabIndex={-1} hidden={activeStep !== "receive"}>
+          <label className="field"><span>{ui.goal}</span>
             <span className="joined">
               <input className="input" inputMode="decimal" value={f.goal_amount} placeholder="0.00" {...inv("goal_amount")} onChange={(e) => { const v = e.target.value.replace(",", "."); if (/^\d{0,9}(\.\d{0,2})?$/.test(v)) set("goal_amount", v); }} />
               <select className="input" aria-label={d.support.currency} value={f.goal_currency} onChange={(e) => set("goal_currency", e.target.value)}><option>HTG</option><option>USD</option></select>
@@ -495,19 +532,8 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
           </label>
           {err("goal_amount")}
           <p className="small muted">{ui.goalEmpty}</p>
-          <label className="field"><span>{ui.deadline}</span>
-            <span className={`date-control${!f.deadline ? " is-empty" : ""}`}>
-              <input className="input" type="date" value={f.deadline} onChange={(e) => set("deadline", e.target.value)} {...inv("deadline")} />
-              {!f.deadline && <span className="date-placeholder" aria-hidden="true">{c.choose}</span>}
-            </span>
-            <small>{cf.deadlineHint}</small>{err("deadline")}
-          </label>
-          <div className="row tight" role="group" aria-label={cf.deadlinePick}>
-            {[30, 60, 90].map((n) => <button key={n} type="button" className={`chip ${f.deadline === inDays(n) ? "on" : ""}`} aria-pressed={f.deadline === inDays(n)} onClick={() => set("deadline", inDays(n))}>{cf.days(n)}</button>)}
-            <button type="button" className={`chip ${!f.deadline ? "on" : ""}`} aria-pressed={!f.deadline} onClick={() => set("deadline", "")}>{cf.noEnd}</button>
-          </div>
           <div className="wizard-group budget-block">
-            <header><h3>{cf.budget.title}</h3><p className="small muted">{cf.budget.hint}</p></header>
+            <header><h3>{cf.budget.title}{opt}</h3><p className="small muted">{cf.budget.hint}</p></header>
             {f.budget.map((l, i) => (
               <div className="budget-line" key={i}>
                 <label className="field"><span className={i ? "sr" : undefined}>{cf.budget.label}</span><input className="input" value={l.label} maxLength={80} placeholder={cf.budget.labelPh} onChange={(e) => setBudget(i, { label: e.target.value })} {...inv("budget")} /></label>
@@ -527,48 +553,7 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
               </div>
             )}
           </div>
-        </section>
-
-        <section id="s-media" className="part wizard-panel" role="tabpanel" aria-labelledby="wizard-tab-media" tabIndex={-1} hidden={activeStep !== "media"}>
-          <header><h2>{ui.photoTitle}</h2></header>
-          <div className="wizard-group">
-            <header><h3>{ui.coverTitle}</h3><p className="small muted">{ui.coverHint}</p></header>
-            <input ref={photoPicker} type="file" accept="image/*" hidden disabled={navigationLocked} onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; void addCover(file); }} />
-            {f.cover_path ? (
-              <div className="cover-slot">
-                <div className="frame campaign-cover">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={src(f.cover_path)} alt={ui.coverTitle} /></div>
-                <button type="button" className="btn small" data-cover-replace disabled={navigationLocked} {...inv("cover_path")} onClick={() => photoPicker.current?.click()}><Icon name={busy === "cover" ? "spinner" : "image"} size={16} />{busy === "cover" ? c.uploading : ui.coverChange}</button>
-              </div>
-            ) : (
-              <button type="button" className="upload-zone cover-add" data-cover-replace aria-busy={busy === "cover"} disabled={navigationLocked} {...inv("cover_path")} onClick={() => photoPicker.current?.click()}><Icon name={busy === "cover" ? "spinner" : "image"} size={26} /><span>{busy === "cover" ? c.uploading : ui.coverAdd}</span></button>
-            )}
-            {illustrativeCover && <p className="small muted">{k.cover.demoReplace}</p>}
-            {err("cover_path")}
-          </div>
-          <div className="wizard-group">
-            <header><h3>{ui.galleryTitle}</h3><p className="small muted">{ui.galleryHint}</p></header>
-            <input id="gallery-picker" type="file" accept="image/*" multiple hidden disabled={navigationLocked} onChange={(e) => { const files = e.target.files; void addGallery(files); e.target.value = ""; }} />
-            <div className="photo-grid">
-              {f.gallery.map((p, i) => (
-                <div className="photo-tile" key={p}>
-                  <div className="frame">{isVideo(p) ? <video src={src(p)} muted playsInline preload="metadata" aria-label={`${ui.video} ${i + 1}`} /> : <>{/* eslint-disable-next-line @next/next/no-img-element */}<img src={src(p)} alt={`${ui.photos} ${i + 1}`} /></>}</div>
-                  {isVideo(p) && <span className="photo-cover-label">{ui.video}</span>}
-                  <button type="button" className="photo-options-btn" aria-label={`${ui.photoMenu} ${i + 1}`} aria-expanded={photoMenu === p} disabled={navigationLocked} onClick={() => setPhotoMenu(photoMenu === p ? null : p)} onKeyDown={(e) => { if (e.key === "Escape") setPhotoMenu(null); }}><Icon name="more" size={20} /></button>
-                  {photoMenu === p && <div className="photo-options-menu">
-                    {!isVideo(p) && <button type="button" disabled={navigationLocked} onClick={() => makeCover(p)}>{ui.makeCover}</button>}
-                    <button type="button" disabled={navigationLocked} onClick={() => deletePhoto(p)}>{ui.delete}</button>
-                  </div>}
-                </div>
-              ))}
-              {f.gallery.length < 9 && <button type="button" className="upload-zone photo-add" aria-busy={busy === "photos"} disabled={navigationLocked} {...inv("gallery")} onClick={() => document.getElementById("gallery-picker")?.click()}><Icon name={busy === "photos" ? "spinner" : "plus"} size={24} /><span>{busy === "photos" ? ui.uploading : ui.galleryAdd}</span>{busy === "photos" && <small>{photoProgress.done}/{photoProgress.total}</small>}</button>}
-            </div>
-            <p className="xs muted">{f.gallery.length}/9</p>
-            {err("gallery")}
-          </div>
-        </section>
-
-        <section id="s-receive" className="part" role="tabpanel" aria-labelledby="wizard-tab-receive" tabIndex={-1} hidden={activeStep !== "receive"}>
-          <header><h2>{k.receive.label}</h2></header>
+          <header><h3>{k.receive.label}</h3></header>
           {err("methods")}
           <label className="field"><span className="sr">{ui.addMethod}</span><select className="input" value={methodToAdd} onChange={(e) => { const id=e.target.value; if(id) setMethod(id, {details:formatPayment(id,{},locale)}); setMethodToAdd(""); }} disabled={Object.keys(f.methods).length >= 12 || navigationLocked}><option value="">{ui.chooseMethod}</option>{groups.map(([group,label]) => <optgroup key={group} label={label}>{METHODS.filter(m => m.group === group && !f.methods[m.id]).map(m => <option key={m.id} value={m.id}>{m.name || d.support.other}</option>)}</optgroup>)}</select></label>
           <div className="method-groups">
@@ -594,6 +579,17 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
                 })}
               </fieldset>
             ))}
+          </div>
+          <label className="field"><span>{ui.deadline}</span>
+            <span className={`date-control${!f.deadline ? " is-empty" : ""}`}>
+              <input className="input" type="date" value={f.deadline} onChange={(e) => set("deadline", e.target.value)} {...inv("deadline")} />
+              {!f.deadline && <span className="date-placeholder" aria-hidden="true">{c.choose}</span>}
+            </span>
+            <small>{cf.deadlineHint}</small>{err("deadline")}
+          </label>
+          <div className="row tight" role="group" aria-label={cf.deadlinePick}>
+            {[30, 60, 90].map((n) => <button key={n} type="button" className={`chip ${f.deadline === inDays(n) ? "on" : ""}`} aria-pressed={f.deadline === inDays(n)} onClick={() => set("deadline", inDays(n))}>{cf.days(n)}</button>)}
+            <button type="button" className={`chip ${!f.deadline ? "on" : ""}`} aria-pressed={!f.deadline} onClick={() => set("deadline", "")}>{cf.noEnd}</button>
           </div>
         </section>
 

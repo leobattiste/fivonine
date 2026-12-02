@@ -77,20 +77,20 @@ for(const locale of ['en','fr','ht','es'])test(`${locale}: form labels, uncroppe
   const category=await typography(page.locator('#s-basics .wizard-group > header h3').first());
   assert.deepEqual(await typography(page.locator('#s-basics > header h2')),category);
   assert.deepEqual(await typography(page.locator('#s-basics label.field').filter({has:page.locator('select')}).filter({hasText:copy.ui.country}).locator('span').first()),category);
-  await step(page,'goal',copy);
-  const deadline=page.locator('#s-goal input[type=date]'),placeholder=page.locator('#s-goal .date-placeholder');
+  await step(page,'receive',copy);
+  const deadline=page.locator('#s-receive input[type=date]'),placeholder=page.locator('#s-receive .date-placeholder');
   assert.equal(await placeholder.innerText(),copy.c.choose);
   const originalViewport=page.viewportSize();
   for(const width of [320,originalViewport.width]){
     await page.setViewportSize({width,height:originalViewport.height});
-    const box=await deadline.boundingBox(),amount=await page.locator('#s-goal .joined input').boundingBox();
+    const box=await deadline.boundingBox(),amount=await page.locator('#s-receive .joined input').boundingBox();
     assert.equal(box.height,amount.height);assert.ok(box.x>=0&&box.x+box.width<=width);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   }
   await deadline.fill('2030-12-31');await deadline.blur();assert.equal(await placeholder.count(),0);
   assert.equal(JSON.parse(await page.locator('input[name=payload]').inputValue()).deadline,'2030-12-31');
-  await page.locator('#s-goal [role=group] button').first().click();assert.match(await deadline.inputValue(),/^\d{4}-\d{2}-\d{2}$/);
-  await page.locator('#s-goal [role=group] button').last().click();assert.equal(await deadline.inputValue(),'');assert.ok(await placeholder.isVisible());
+  await page.locator('#s-receive [role=group] button').first().click();assert.match(await deadline.inputValue(),/^\d{4}-\d{2}-\d{2}$/);
+  await page.locator('#s-receive [role=group] button').last().click();assert.equal(await deadline.inputValue(),'');assert.ok(await placeholder.isVisible());
   await step(page,'story',copy);
   assert.deepEqual(await typography(page.locator('#s-story label.field > span').first()),category);
   assert.deepEqual(await typography(page.locator('#story-editor-label')),category);
@@ -103,6 +103,10 @@ for(const locale of ['en','fr','ht','es'])test(`${locale}: form labels, uncroppe
   const photos=await page.locator('.photo-tile img').evaluateAll(images=>images.map(img=>{const box=img.getBoundingClientRect();return {natural:img.naturalWidth/img.naturalHeight,display:box.width/box.height};}));
   assert.deepEqual(photos.map(photo=>photo.natural),[2,0.5]);for(const photo of photos)assert.ok(Math.abs(photo.natural-photo.display)<0.01);
   await page.evaluate(()=>{const original=HTMLCanvasElement.prototype.toBlob;let calls=0;HTMLCanvasElement.prototype.toBlob=function(callback){callback(null);if(++calls===2)HTMLCanvasElement.prototype.toBlob=original;};});
+  await page.setViewportSize({width:320,height:originalViewport.height});
+  await page.locator('.photo-options-btn').first().click();
+  const menuBox=await page.locator('.photo-options-menu').boundingBox();assert.ok(menuBox.x>=0&&menuBox.x+menuBox.width<=320);
+  await page.locator('.photo-options-btn').first().click();await page.setViewportSize(originalViewport);
   await page.locator('#s-media input[type=file]').first().setInputFiles(wide);
   await page.waitForFunction(()=>document.querySelector('.cover-slot img')?.naturalWidth>0);
   const cover=await page.locator('.cover-slot .frame').boundingBox();assert.ok(Math.abs(cover.width-cover.height)<1);
@@ -129,5 +133,10 @@ for(const locale of ['en','fr','ht','es'])test(`${locale}: form labels, uncroppe
   await step(page,'basics',copy);await page.locator('input[name=beneficiary-type][value=org]').check();
   await page.getByRole('combobox',{name:copy.k.category.label,exact:true}).selectOption('business');
   await step(page,'verification',copy);assert.equal(await page.locator('#s-verification input[type=file]').count(),2);
-  await step(page,'submit',copy);assert.equal(await page.locator('#wizard-tab-submit').innerText(),`7. ${copy.steps.submit}`);
+  await step(page,'media',copy);
+  await page.locator('#gallery-picker').setInputFiles(Array.from({length:9},(_,i)=>({...wide,name:`extra-${i}.png`})));
+  await page.waitForFunction(()=>JSON.parse(document.querySelector('input[name=payload]').value).gallery.length===10);
+  assert.equal(await page.locator('.photo-tile').count(),10);assert.equal(await page.locator('.photo-add').count(),0);
+  assert.equal(await page.locator('.photo-grid').evaluate(el=>getComputedStyle(el).columnCount),originalViewport.width<=700?'2':'3');
+  await step(page,'submit',copy);assert.equal(await page.locator('#wizard-tab-submit').innerText(),`6. ${copy.steps.submit}`);
 });

@@ -1,3 +1,4 @@
+import { formText } from "@/lib/dict/form";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -90,9 +91,10 @@ export default async function FundraiserPage({ params, searchParams }: P & { sea
             )}
             {c.video_url && <p><a className="btn small" href={c.video_url} target="_blank" rel="noopener noreferrer nofollow"><Icon name="external" size={16} />{d.campaign.video}<span className="sr"> ({d.x.common.newTab})</span></a></p>}
             {c.gallery.length > 0 && (
-              <div className="gallery" aria-label={d.campaign.photos}>
+              <section className="stack"><h2>{formText[locale].ui.galleryTitle}</h2>
+              <div className="gallery photo-mosaic" aria-label={formText[locale].ui.galleryTitle}>
                 {c.gallery.map((g) => <div key={g} className="frame">{/\.(mp4|webm|mov)$/i.test(g) ? <video src={mediaUrl(g) ?? ""} controls playsInline preload="metadata" /> : <SafeImg src={mediaUrl(g) ?? ""} alt="" loading="lazy" />}</div>)}
-              </div>
+              </div></section>
             )}
           </section>
 

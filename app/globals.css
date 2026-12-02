@@ -1383,3 +1383,11 @@ textarea.input { border-radius: var(--r); padding: 14px 18px; }
 .story pre code { padding:0; }
 .story hr { width:100%; border:0; border-top:1px solid var(--line-strong); margin-block:12px; }
 @media (max-width:520px) { .rte-toolbar { padding:6px; } .rte-tool { min-width:36px; width:36px; padding:0; height:44px; } .rte-toolbar > .rte-separator { display:none; } .rte-body { min-height:280px; padding:16px; } }
+
+/* Masonry-style galleries retain each photo's original proportions. */
+.photo-mosaic.gallery, .photo-mosaic.photo-grid { display:block; columns:3; column-gap:12px; }
+.photo-mosaic > .frame, .photo-mosaic > .photo-tile, .photo-mosaic > .photo-add { display:block; width:100%; break-inside:avoid; margin-bottom:12px; }
+.photo-mosaic > .photo-add { display:flex; }
+@media (max-width:700px) { .photo-mosaic.gallery, .photo-mosaic.photo-grid { columns:2; } }
+
+.photo-mosaic .photo-options-menu { width:100%; min-width:0; max-width:100%; }
