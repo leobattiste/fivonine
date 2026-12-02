@@ -1391,3 +1391,16 @@ textarea.input { border-radius: var(--r); padding: 14px 18px; }
 @media (max-width:700px) { .photo-mosaic.gallery, .photo-mosaic.photo-grid { columns:2; } }
 
 .photo-mosaic .photo-options-menu { width:100%; min-width:0; max-width:100%; }
+
+/* Give campaign questions room while keeping labels with their controls. */
+.wizard-form .part { gap:24px; }
+.wizard-form .part .field { gap:8px; }
+.wizard-form .part > .stack, .wizard-form .cols-2 { gap:24px; }
+.wizard-form .wizard-group { gap:20px; }
+.wizard-form .method-groups { gap:28px; }
+.wizard-form .method-pick { gap:16px; }
+.wizard-form .method-pick .opt-row { padding:20px; gap:24px; }
+.wizard-form .method-pick .opt-row .stack { gap:24px; }
+.wizard-form .method-groups + .field { margin-top:16px; }
+.wizard-form #s-receive > header { margin-bottom:-16px; }
+.wizard-form .method-pick > legend { margin-bottom:12px; }
