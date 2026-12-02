@@ -1,6 +1,7 @@
 "use client";
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import Icon from "./Icon";
+import { beneficiaryLabels } from "@/lib/dict/beneficiary-labels";
 import { GALLERY_LIMIT } from "@/lib/media-limits";
 import StoryEditor from "./StoryEditor";
 import { saveCampaign } from "@/app/actions";
@@ -56,6 +57,7 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
   const navCopy = { ...F.nav, basics: F.steps.basics, story: F.steps.story, goal: F.steps.goal, support: F.steps.receive, review: F.steps.submit };
   const countries = useMemo(() => countryList ?? countryOptions(locale), [countryList, locale]);
   const beneficiaryType = f.beneficiary_relation === "self" ? "self" : f.beneficiary_relation === "organization" ? "org" : f.beneficiary_relation ? "other" : "";
+  const contextualLabels = beneficiaryLabels(locale, beneficiaryType);
   const [busy, setBusy] = useState<string | null>(null);
   const [upErr, setUpErr] = useState<string | null>(null);
   const [consent, setConsent] = useState([false, false, false]);
@@ -456,7 +458,7 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
           </label>
           </div>
           <div className="wizard-group">
-          <label className="field"><span>{ui.country}</span>
+          <label className="field"><span>{contextualLabels.country}</span>
             <select className="input" value={f.country_code} {...inv("country_code")} onChange={(e) => { const code = e.target.value; setF(p => ({ ...p, country_code: code, goal_currency: p.goal_amount.trim() ? p.goal_currency : code && code !== "HT" ? "USD" : "HTG", department: code && code !== "HT" && code !== "US" ? "Diaspora" : "", commune: !p.country_code && p.department === "Diaspora" ? p.commune : "" })); setErrors(old => { const next = {...old}; delete next.country_code; delete next.department; delete next.commune; return next; }); }}>
               <option value="">{c.choose}</option>
               {countries.map(({code, name}) => <option key={code} value={code}>{name}</option>)}
@@ -465,7 +467,7 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
           {f.country_code === "HT" ? <div className="cols-2">
             <label className="field"><span>{c.department}</span><select className="input" value={f.department === "Diaspora" ? "" : f.department} onChange={(e) => set("department", e.target.value)} {...inv("department")}><option value="">{c.choose}</option>{DEPARTMENTS.filter(v => v !== "Diaspora").map(v => <option key={v}>{v}</option>)}</select>{err("department")}</label>
             <label className="field"><span>{c.commune}</span><input className="input" value={f.commune} maxLength={80} onChange={(e) => set("commune", e.target.value)} /></label>
-          </div> : f.country_code && <div className={f.country_code === "US" ? "cols-2" : "stack"}>{f.country_code === "US" && <label className="field"><span>{({en:"State",fr:"État",ht:"Eta",es:"Estado"})[locale]}</span><select className="input" value={f.department === "Diaspora" ? "" : f.department} onChange={(e) => set("department", e.target.value)}><option value="">{c.choose}</option>{US_STATES.map(v => <option key={v}>{v}</option>)}</select></label>}<label className="field"><span>{ui.city}</span><input className="input" value={f.commune} maxLength={80} onChange={(e) => set("commune", e.target.value)} {...inv("commune")} />{err("commune")}</label></div>}
+          </div> : f.country_code && <div className={f.country_code === "US" ? "cols-2" : "stack"}>{f.country_code === "US" && <label className="field"><span>{({en:"Which department or state?",fr:"Dans quel département ou État ?",ht:"Nan ki depatman oswa eta?",es:"¿En qué departamento o estado?"})[locale]}</span><select className="input" value={f.department === "Diaspora" ? "" : f.department} onChange={(e) => set("department", e.target.value)}><option value="">{c.choose}</option>{US_STATES.map(v => <option key={v}>{v}</option>)}</select></label>}<label className="field"><span>{ui.city}</span><input className="input" value={f.commune} maxLength={80} onChange={(e) => set("commune", e.target.value)} {...inv("commune")} />{err("commune")}</label></div>}
           </div>
         </section>
 
@@ -502,7 +504,7 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
             {err("cover_path")}
           </div>
           <div className="wizard-group">
-            <header><h3>{ui.galleryTitle}</h3><p className="small muted">{ui.galleryHint}</p></header>
+            <header><h3>{ui.galleryPrompt}</h3><p className="small muted">{ui.galleryHint}</p></header>
             <input id="gallery-picker" type="file" accept="image/*" multiple hidden disabled={navigationLocked} onChange={(e) => { const files = e.target.files; void addGallery(files); e.target.value = ""; }} />
             <div className="photo-grid photo-mosaic">
               {f.gallery.map((p, i) => (
@@ -553,9 +555,9 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
               </div>
             )}
           </div>
-          <header><h3>{k.receive.label}</h3></header>
+          <header><h3>{contextualLabels.receive}</h3></header>
           {err("methods")}
-          <label className="field"><span className="sr">{ui.addMethod}</span><select className="input" value={methodToAdd} onChange={(e) => { const id=e.target.value; if(id) setMethod(id, {details:formatPayment(id,{},locale)}); setMethodToAdd(""); }} disabled={Object.keys(f.methods).length >= 12 || navigationLocked}><option value="">{ui.chooseMethod}</option>{groups.map(([group,label]) => <optgroup key={group} label={label}>{METHODS.filter(m => m.group === group && !f.methods[m.id]).map(m => <option key={m.id} value={m.id}>{m.name || d.support.other}</option>)}</optgroup>)}</select></label>
+          <label className="field"><span className="sr">{contextualLabels.receive}</span><select className="input" value={methodToAdd} onChange={(e) => { const id=e.target.value; if(id) setMethod(id, {details:formatPayment(id,{},locale)}); setMethodToAdd(""); }} disabled={Object.keys(f.methods).length >= 12 || navigationLocked}><option value="">{ui.chooseMethod}</option>{groups.map(([group,label]) => <optgroup key={group} label={label}>{METHODS.filter(m => m.group === group && !f.methods[m.id]).map(m => <option key={m.id} value={m.id}>{m.name || d.support.other}</option>)}</optgroup>)}</select></label>
           <div className="method-groups">
             {Object.keys(f.methods).length > 0 && <p className="notice warn small"><Icon name="alert" size={16} />{cf.pay.doubleCheck}</p>}
             {Object.keys(f.methods).length > 0 && <p className="small muted">{({en:"Public payment details",fr:"Coordonnées de paiement publiques",ht:"Enfòmasyon peman piblik",es:"Datos de pago públicos"})[locale]}</p>}
@@ -580,7 +582,7 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
               </fieldset>
             ))}
           </div>
-          <label className="field"><span>{ui.deadline}</span>
+          <label className="field"><span>{ui.deadline}{opt}</span>
             <span className={`date-control${!f.deadline ? " is-empty" : ""}`}>
               <input className="input" type="date" value={f.deadline} onChange={(e) => set("deadline", e.target.value)} {...inv("deadline")} />
               {!f.deadline && <span className="date-placeholder" aria-hidden="true">{c.choose}</span>}
@@ -606,7 +608,7 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
           <h3>{ui.contact}</h3>
           <p className="small muted" id="verification-contact-hint">{verification.contactHint}</p>
           <label className="field"><span>{ui.phone}</span><input className="input" type="tel" inputMode="tel" autoComplete="tel" value={splitContact(f.priv.contact_details).phone} maxLength={60} onChange={(e)=>setPriv("contact_details",formatContact(e.target.value,splitContact(f.priv.contact_details).notes))} {...inv("contact_details")}/>{err("contact_details")}</label>
-          <label className="field"><span>{ui.contactExtra}</span><textarea className="input" rows={2} maxLength={500} value={splitContact(f.priv.contact_details).notes} onChange={(e)=>setPriv("contact_details",formatContact(splitContact(f.priv.contact_details).phone,e.target.value))}/></label>
+          <label className="field"><span>{ui.contactExtra}{opt}</span><textarea className="input" rows={2} maxLength={500} value={splitContact(f.priv.contact_details).notes} onChange={(e)=>setPriv("contact_details",formatContact(splitContact(f.priv.contact_details).phone,e.target.value))}/></label>
           <details className="disclose"><summary>{cf.why.title}</summary><dl className="stack small">{cf.why.points.map(([term, body]) => <div key={term}><dt>{term}</dt><dd className="muted">{body}</dd></div>)}</dl></details>
           <label className="check"><input type="checkbox" checked={verificationConsent} required aria-required="true" onChange={(e) => { setVerificationConsent(e.target.checked); setErrors((old) => { const next = { ...old }; delete next.verificationConsent; return next; }); }} {...inv("verificationConsent")} /><span>{verification.consent}</span></label>
           {err("verificationConsent")}
