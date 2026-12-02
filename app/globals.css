@@ -167,6 +167,14 @@ textarea.input { height: auto; min-height: 110px; resize: vertical; line-height:
 select.input { appearance: none; padding-right: 40px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%23111111' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 15px center; }
 .input[aria-invalid="true"] { border-color: var(--err); box-shadow: none; }
 .input:disabled { background-color: transparent; opacity: .55; cursor: not-allowed; }
+/* Native date controls must fit their field, including Safari's intrinsic date width. */
+.date-control { position: relative; display: block; width: 100%; min-width: 0; }
+.date-control > .input { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; height: var(--ctl); min-height: var(--ctl); padding-block: 0; line-height: normal; text-align: left; }
+.date-control > .input::-webkit-date-and-time-value { min-height: 1.25em; text-align: left; }
+.date-control > .input::-webkit-datetime-edit { padding: 0; }
+.date-control.is-empty > .input:not(:focus) { color: transparent; }
+.date-placeholder { position: absolute; inset-inline-start: 20px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.date-control:focus-within > .date-placeholder { display: none; }
 .field-error { display: flex; gap: 6px; align-items: flex-start; color: var(--err); font-size: var(--text-tiny); font-weight: 400; }
 .check { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; line-height: 1.45; }
 .check input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--green); flex: none; }

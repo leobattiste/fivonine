@@ -76,8 +76,21 @@ for(const locale of ['en','fr','ht','es'])test(`${locale}: form labels, uncroppe
   const copy=await page.evaluate(locale=>window.__copy[locale],locale),proof=await page.evaluate(locale=>window.__proofCopy[locale],locale);
   const category=await typography(page.locator('#s-basics .wizard-group > header h3').first());
   assert.deepEqual(await typography(page.locator('#s-basics > header h2')),category);
-  assert.deepEqual(await typography(page.locator('#s-basics .wizard-group > header h3').nth(1)),category);
   assert.deepEqual(await typography(page.locator('#s-basics label.field').filter({has:page.locator('select')}).filter({hasText:copy.ui.country}).locator('span').first()),category);
+  await step(page,'goal',copy);
+  const deadline=page.locator('#s-goal input[type=date]'),placeholder=page.locator('#s-goal .date-placeholder');
+  assert.equal(await placeholder.innerText(),copy.c.choose);
+  const originalViewport=page.viewportSize();
+  for(const width of [320,originalViewport.width]){
+    await page.setViewportSize({width,height:originalViewport.height});
+    const box=await deadline.boundingBox(),amount=await page.locator('#s-goal .joined input').boundingBox();
+    assert.equal(box.height,amount.height);assert.ok(box.x>=0&&box.x+box.width<=width);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
+  await deadline.fill('2030-12-31');await deadline.blur();assert.equal(await placeholder.count(),0);
+  assert.equal(JSON.parse(await page.locator('input[name=payload]').inputValue()).deadline,'2030-12-31');
+  await page.locator('#s-goal [role=group] button').first().click();assert.match(await deadline.inputValue(),/^\d{4}-\d{2}-\d{2}$/);
+  await page.locator('#s-goal [role=group] button').last().click();assert.equal(await deadline.inputValue(),'');assert.ok(await placeholder.isVisible());
   await step(page,'story',copy);
   assert.deepEqual(await typography(page.locator('#s-story label.field > span').first()),category);
   assert.deepEqual(await typography(page.locator('#story-editor-label')),category);

@@ -489,7 +489,6 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
           </label>
           </div>
           <div className="wizard-group">
-          <header><h3>{ui.location}</h3></header>
           <label className="field"><span>{ui.country}</span>
             <select className="input" value={f.country_code} {...inv("country_code")} onChange={(e) => { const code = e.target.value; setF(p => ({ ...p, country_code: code, goal_currency: p.goal_amount.trim() ? p.goal_currency : code && code !== "HT" ? "USD" : "HTG", department: code && code !== "HT" && code !== "US" ? "Diaspora" : "", commune: !p.country_code && p.department === "Diaspora" ? p.commune : "" })); setErrors(old => { const next = {...old}; delete next.country_code; delete next.department; delete next.commune; return next; }); }}>
               <option value="">{c.choose}</option>
@@ -530,7 +529,13 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
           </label>
           {err("goal_amount")}
           <p className="small muted">{ui.goalEmpty}</p>
-          <label className="field"><span>{ui.deadline}</span><input className="input" type="date" value={f.deadline} onChange={(e) => set("deadline", e.target.value)} {...inv("deadline")} /><small>{cf.deadlineHint}</small>{err("deadline")}</label>
+          <label className="field"><span>{ui.deadline}</span>
+            <span className={`date-control${!f.deadline ? " is-empty" : ""}`}>
+              <input className="input" type="date" value={f.deadline} onChange={(e) => set("deadline", e.target.value)} {...inv("deadline")} />
+              {!f.deadline && <span className="date-placeholder" aria-hidden="true">{c.choose}</span>}
+            </span>
+            <small>{cf.deadlineHint}</small>{err("deadline")}
+          </label>
           <div className="row tight" role="group" aria-label={cf.deadlinePick}>
             {[30, 60, 90].map((n) => <button key={n} type="button" className={`chip ${f.deadline === inDays(n) ? "on" : ""}`} aria-pressed={f.deadline === inDays(n)} onClick={() => set("deadline", inDays(n))}>{cf.days(n)}</button>)}
             <button type="button" className={`chip ${!f.deadline ? "on" : ""}`} aria-pressed={!f.deadline} onClick={() => set("deadline", "")}>{cf.noEnd}</button>
