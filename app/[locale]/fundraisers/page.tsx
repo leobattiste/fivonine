@@ -5,7 +5,7 @@ export default async function Fundraisers({ params, searchParams }: { params: Pr
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const { status } = await searchParams;
-  const query = new URLSearchParams({ tab: "campaigns" });
+  const query = new URLSearchParams();
   if (status) query.set("status", status);
-  redirect(`/${locale}/dashboard?${query}`);
+  redirect(`/${locale}/my-campaigns${query.size ? `?${query}` : ""}`);
 }

@@ -451,6 +451,7 @@ export async function saveCampaign(_: ActionResult, f: FormData): Promise<Action
       if (error) return fail(d.common.error);
       after(() => drainOutbox());
       revalidatePath(`/${locale}/dashboard`);
+      revalidatePath(`/${locale}/my-campaigns`);
       redirect(`/${locale}/dashboard/campaigns/${id}?changes=1`);
     }
     if (status !== "needs_changes") return fail(d.common.error);
@@ -485,6 +486,7 @@ export async function saveCampaign(_: ActionResult, f: FormData): Promise<Action
   }
   after(() => drainOutbox());
   revalidatePath(`/${locale}/dashboard`);
+  revalidatePath(`/${locale}/my-campaigns`);
   if (!submit) {
     const at = new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", timeZone: "America/Port-au-Prince" }).format(new Date());
     return { ok: true, message: d.common.saved, id, at };
@@ -497,6 +499,7 @@ export async function discardChanges(f: FormData) {
   if (!sb || !user || !UUID.test(id)) return;
   await sb.from("campaign_changes").delete().eq("campaign_id", id);
   revalidatePath(`/${locale}/dashboard/campaigns/${id}`);
+  revalidatePath(`/${locale}/my-campaigns`);
 }
 export async function setCampaignStatus(f: FormData) {
   const { locale, sb, user } = await ctx(f);
@@ -512,7 +515,8 @@ export async function deleteCampaign(f: FormData) {
   if (!sb || !user || !UUID.test(id)) return;
   await sb.from("campaigns").delete().eq("id", id).eq("owner_id", user.id);
   revalidatePath(`/${locale}/dashboard`);
-  redirect(`/${locale}/fundraisers`);
+  revalidatePath(`/${locale}/my-campaigns`);
+  redirect(`/${locale}/my-campaigns`);
 }
 export async function postUpdate(_: ActionResult, f: FormData): Promise<ActionResult> {
   const { locale, d, sb, user } = await ctx(f);

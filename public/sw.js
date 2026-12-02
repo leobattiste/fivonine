@@ -21,7 +21,7 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
-  if (/\/(admin|dashboard|login|create|auth|api)(\/|$)/.test(url.pathname)) return;
+  if (/\/(admin|dashboard|my-campaigns|fundraisers|login|create|auth|api)(\/|$)/.test(url.pathname)) return;
   if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {
     event.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return res; })));
     return;
