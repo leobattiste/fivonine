@@ -20,7 +20,7 @@ export default function DashNav({ locale, tab }: { locale: Locale; tab: string }
       nav.scrollLeft += activeRect.right - navRect.right + margin;
     }
   }, [tab]);
-  const items: [string, string, IconName][] = [["profile", n.profile, "userCircle"], ["campaigns", n.fundraisers, "dashboard"], ["donations", followUp[locale].menu.donations, "heart"], ["saved", n.saved, "bookmark"], ["messages", followUp[locale].msg.tab, "mail"], ["settings", n.settings, "settings"]];
+  const items: [string, string, IconName][] = [["profile", n.profile, "userCircle"], ["donations", followUp[locale].menu.donations, "heart"], ["saved", n.saved, "bookmark"], ["messages", followUp[locale].msg.tab, "mail"], ["settings", n.settings, "settings"]];
   return (
     <nav ref={navRef} className="side-nav" aria-label={n.account}>
       {items.map(([k, label, icon]) => (

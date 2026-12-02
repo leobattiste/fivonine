@@ -175,7 +175,7 @@ test("offline navigation retains an already opened campaign instead of replacing
   const response = await navigate("/es/campaigns/help-marie");
   assert.equal(await response.text(), '<html lang="es"><h1>Ayuda para Marie</h1></html>');
   // Member pages continue to bypass public offline caching.
-  for (const route of ["/es/login", "/ht/create", "/fr/dashboard", "/en/admin"]) assert.equal(navigate(route), undefined);
+  for (const route of ["/es/login", "/ht/create", "/fr/dashboard", "/en/admin", "/en/my-campaigns", "/fr/my-campaigns?status=draft", "/es/fundraisers"]) assert.equal(navigate(route), undefined);
 });
 
 test("offline cache stores only responses explicitly marked anonymous by the server", async () => {

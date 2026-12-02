@@ -196,7 +196,7 @@ test("member mutations wait for an enrolled second factor", async () => {
 
 test("member page guards preserve the destination through the MFA challenge", async () => {
   for (const locale of locales) {
-    const next = `/${locale}/dashboard?tab=campaigns#drafts`;
+    const next = `/${locale}/my-campaigns?status=draft#drafts`;
     const pending = harness({ assurance: { currentLevel: "aal1", nextLevel: "aal2", currentAuthenticationMethods: [] } });
     await assert.rejects(pending.guards.requireViewer(locale, next), (error) => error.url === `/${locale}/auth/mfa?next=${encodeURIComponent(next)}`);
     assert.equal(pending.assuranceChecks.length, 1);

@@ -43,7 +43,7 @@ export default async function Manage({ params, searchParams }: { params: Promise
   return (
     <div className="wrap page">
       {confirm && <><ClearDraft storageKey={`fivonine-draft-${viewer.id}`} /><ClearDraft storageKey={`fivonine-draft-${viewer.id}-${c.id}`} /></>}
-      <Link className="crumb" href={L("/dashboard")}><Icon name="left" size={18} />{d.x.nav.dashboard}</Link>
+      <Link className="crumb" href={L("/my-campaigns")}><Icon name="left" size={18} />{d.x.nav.fundraisers}</Link>
 
       {confirm ? (
         <section className="confirm-card" aria-labelledby="confirm-h">
@@ -52,7 +52,7 @@ export default async function Manage({ params, searchParams }: { params: Promise
           <dl><div><dt>{d.x.dash.fields.title}</dt><dd>{(change?.payload.row.title as string) ?? c.title}</dd></div><div><dt>{d.x.form.confirm.status}</dt><dd>{confirm === "sent" ? d.status[c.status] : y.changesPending}</dd></div></dl>
           <div className="row">
             <Link className="btn" href={L(`/campaigns/${c.slug}`)}><Icon name="eye" size={18} />{d.x.form.confirm.view}</Link>
-            <Link className="btn quiet" href={L("/dashboard")}>{d.x.form.confirm.dashboard}</Link>
+            <Link className="btn quiet" href={L("/my-campaigns")}>{d.x.form.confirm.dashboard}</Link>
           </div>
           {confirm === "sent" && (() => {
             const cf = createFlow[locale], url = `${SITE_URL}/${locale}/campaigns/${c.slug}`, message = cf.after.message(c.title, url);

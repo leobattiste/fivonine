@@ -28,6 +28,7 @@ export default function Header({ locale, viewer }: { locale: Locale; viewer: Vie
   const L = (p: string) => `/${locale}${p}`;
   const links: [string, string][] = [["/explore", n.explore], ["/create", n.fundraiser], ["/how-it-works", n.how], ["/about", n.about]];
   const isActive = (href: string) => path.startsWith(L(href.split("?")[0])) || (href === "/explore" && path.startsWith(L("/campaigns")));
+  const campaignsActive = isActive("/my-campaigns") || isActive("/dashboard/campaigns");
   const switchLocale = (next: Locale) => {
     document.cookie = `${LOCALE_COOKIE}=${next};path=/;max-age=31536000;SameSite=Lax`;
     location.assign(localizedPath(path + location.search + location.hash, next));
@@ -45,6 +46,7 @@ export default function Header({ locale, viewer }: { locale: Locale; viewer: Vie
   const accountItems = (includeProfile: boolean) => viewer && (
     <>
       {includeProfile && <Link href={L("/dashboard")}><Icon name="userCircle" size={18} />{n.profile}</Link>}
+      <Link href={L("/my-campaigns")}><Icon name="dashboard" size={18} />{n.fundraisers}</Link>
       <Link href={L("/dashboard?tab=saved")}><Icon name="bookmark" size={18} />{n.saved}</Link>
       <Link href={L("/notifications")}><Icon name="bell" size={18} />{n.notifications}{viewer.unread > 0 && <span className="count" aria-label={n.unread(viewer.unread)}>{viewer.unread}</span>}</Link>
       {viewer.admin && <Link href={L("/admin")}><Icon name="settings" size={18} />{n.admin}</Link>}
@@ -103,7 +105,8 @@ export default function Header({ locale, viewer }: { locale: Locale; viewer: Vie
             <hr className="drawer-rule" />
             {viewer ? (
               <>
-                <Link className="drawer-row" href={L("/dashboard")} aria-current={isActive("/dashboard") ? "page" : undefined} onClick={() => drawer.current?.close()}><span className="r-t"><Icon name="userCircle" size={20} />{n.dashboard}</span></Link>
+                <Link className="drawer-row" href={L("/dashboard")} aria-current={isActive("/dashboard") && !campaignsActive ? "page" : undefined} onClick={() => drawer.current?.close()}><span className="r-t"><Icon name="userCircle" size={20} />{n.dashboard}</span></Link>
+                <Link className="drawer-row" href={L("/my-campaigns")} aria-current={campaignsActive ? "page" : undefined} onClick={() => drawer.current?.close()}><span className="r-t"><Icon name="dashboard" size={20} />{n.fundraisers}</span></Link>
                 <Link className="drawer-row" href={L("/notifications")}><span className="r-t"><Icon name="bell" size={20} />{n.notifications}{viewer.unread > 0 && <span className="count" aria-label={n.unread(viewer.unread)}>{viewer.unread}</span>}</span></Link>
                 {viewer.admin && <Link className="drawer-row" href={L("/admin")}><span className="r-t"><Icon name="settings" size={20} />{n.admin}</span></Link>}
               </>

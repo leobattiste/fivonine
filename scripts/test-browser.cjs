@@ -173,8 +173,9 @@ async function anonymousChecks(browser, locales, translate) {
       assert.ok((await page.locator("main").innerText()).includes(d.x.pages.safety.limits));
     });
     await check(`${locale}: member routes require login`, async () => {
-      for (const route of ["create", "dashboard", "admin"]) {
+      for (const route of ["create", "dashboard", "my-campaigns", "my-campaigns?status=draft", "admin"]) {
         await goto(page, `/${locale}/${route}`);
+        await page.waitForURL(url => url.pathname === `/${locale}/login`);
         const url = new URL(page.url());
         assert.equal(url.pathname, `/${locale}/login`);
         assert.equal(url.searchParams.get("next"), `/${locale}/${route}`);
@@ -230,10 +231,47 @@ async function ownerChecks(browser, locales, translate) {
       await checkLayout(page, `${locale}-compose-mobile`);
       await goto(page, `/${locale}/dashboard/campaigns/c1`);
       await expectVisible(page.getByRole("textbox", { name: d.dash.updateBody }));
+      assert.equal(await page.locator(".crumb").getAttribute("href"), `/${locale}/my-campaigns`);
       await checkLayout(page, `${locale}-manage-mobile`);
       await goto(page, `/${locale}/dashboard?tab=profile`);
       assert.equal(new URL(page.url()).pathname, `/${locale}/dashboard`);
+      assert.equal(await page.locator(".side-nav").getByRole("link", { name: d.x.nav.fundraisers, exact: true }).count(), 0);
       await checkLayout(page, `${locale}-profile-mobile`);
+    });
+    for (const locale of locales) await check(`${locale}: standalone my campaigns navigation`, async () => {
+      const d = translate(locale);
+      for (const [name, width, height] of [["mobile", 390, 844], ["desktop", 1440, 1000]]) {
+        await page.setViewportSize({ width, height });
+        await goto(page, `/${locale}/my-campaigns`);
+        await expectVisible(page.getByRole("heading", { name: d.x.nav.fundraisers, exact: true }));
+        assert.equal(await page.locator("main .side-nav").count(), 0);
+        assert.equal(await page.locator(".fl-controls").getByRole("link", { name: d.x.nav.share, exact: true }).getAttribute("href"), `/${locale}/create`);
+        await page.getByRole("combobox", { name: d.x.explore.filters, exact: true }).selectOption("live");
+        await page.waitForURL(url => url.pathname === `/${locale}/my-campaigns` && url.searchParams.get("status") === "live");
+        await page.locator(".f-rows > li").nth(1).waitFor({ state: "detached", timeout: 10000 });
+        assert.equal(await page.locator(".f-rows > li").count(), 1);
+        await checkLayout(page, `${locale}-my-campaigns-${name}`);
+        await page.getByRole("button", { name: d.x.nav.openMenu, exact: true }).click();
+        const menu = page.locator("dialog[open]");
+        const account = menu.getByRole("link", { name: d.x.nav.dashboard, exact: true });
+        const campaigns = menu.getByRole("link", { name: d.x.nav.fundraisers, exact: true });
+        assert.equal(await campaigns.getAttribute("href"), `/${locale}/my-campaigns`);
+        assert.equal(await campaigns.getAttribute("aria-current"), "page");
+        assert.equal(await account.getAttribute("aria-current"), null);
+        const links = await menu.locator("a.drawer-row").allTextContents();
+        assert.equal(links.indexOf(d.x.nav.fundraisers), links.indexOf(d.x.nav.dashboard) + 1);
+        await campaigns.click();
+        await page.waitForURL(url => url.pathname === `/${locale}/my-campaigns` && !url.search);
+        assert.equal(await page.locator("dialog[open]").count(), 0);
+      }
+      for (const legacy of ["dashboard?tab=campaigns&status=draft", "fundraisers?status=draft", "dashboard/fundraisers?status=draft"]) {
+        await goto(page, `/${locale}/${legacy}`);
+        await page.waitForURL(url => url.pathname === `/${locale}/my-campaigns` && url.searchParams.get("status") === "draft");
+        assert.equal(new URL(page.url()).pathname, `/${locale}/my-campaigns`);
+        assert.equal(new URL(page.url()).searchParams.get("status"), "draft");
+        assert.equal(await page.getByRole("combobox", { name: d.x.explore.filters, exact: true }).inputValue(), "draft");
+      }
+      await page.setViewportSize({ width: 390, height: 844 });
     });
   } finally { await page.close(); }
 }
