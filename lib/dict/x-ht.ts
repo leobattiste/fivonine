@@ -109,10 +109,10 @@ const x: X = {
     editor: { bold: "Gra", italic: "Italik", heading: "Tit", bullets: "Lis ak pwen", numbers: "Lis ak nimewo", quote: "Sitasyon", link: "Lyen", linkPrompt: "Kole yon lyen ki kòmanse ak https://", undo: "Defè", redo: "Refè", placeholder: "Kòmanse ak kiyès ki bezwen èd ak sa ki pase. Apre sa, di kisa sipò a pral peye." },
     link: "Lyen", linkHint: "Yon paj kote moun ka voye sipò a, tankou yon lyen PayPal oswa Cash App. Li dwe kòmanse ak https://",
     preview: "Men kijan l ap parèt", previewCard: "Nan rezilta rechèch yo", previewPage: "Sou paj kanpay la",
-    submit: "Voye pou verifikasyon", submitChanges: "Voye chanjman yo pou verifikasyon",
+    submit: "Soumèt pou verifikasyon", submitChanges: "Soumèt chanjman yo pou verifikasyon",
     liveNote: "Kanpay sa a piblik. Chanjman ou yo ap pase anba verifikasyon, epi vèsyon ki deja pibliye a rete piblik jiskaske nou apwouve yo.",
     confirm: {
-      title: "Voye pou verifikasyon", changesTitle: "Chanjman yo voye pou verifikasyon",
+      title: "Soumèt pou verifikasyon", changesTitle: "Chanjman yo soumèt pou verifikasyon",
       body: "Yon moun nan ekip nou an pral li li, anjeneral nan de jou. N ap voye yon imèl ba ou epi kite yon mesaj la a si nou bezwen anyen.",
       changesBody: "Vizitè yo kontinye wè vèsyon ki deja pibliye a jiskaske nou apwouve chanjman ou yo.",
       status: "Estati", next: "Sa ou ka fè kounye a", view: "Wè apèsi paj la", dashboard: "Ale nan kanpay mwen yo",
@@ -148,7 +148,7 @@ const x: X = {
     published: "Pibliye", proposed: "Pwopoze", changed: "Sa ki chanje",
     fields: { title: "Tit", story: "Istwa", cover_path: "Foto", gallery: "Plis foto", cause: "Kategori", department: "Depatman", commune: "Komin", beneficiary_name: "Sipò a se pou", goal_amount: "Objektif", deadline: "Dat fen", methods: "Kijan pou bay sipò", urgent: "Ijan", video_url: "Videyo", voice_path: "Mesaj vokal", language: "Lang", beneficiary_relation: "Relasyon", goal_currency: "Kalite lajan" },
     more: "Plis aksyon", updatedOn: "Mete ajou",
-    share: "Pataje li", posted: "pibliye", sent: "Voye pou verifikasyon",
+    share: "Pataje li", posted: "pibliye", sent: "Soumèt pou verifikasyon",
   },
   pages: {
     resources: {

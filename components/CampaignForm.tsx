@@ -2,10 +2,11 @@
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import Icon from "./Icon";
 import StoryEditor from "./StoryEditor";
+import CampaignProofChoices from "./CampaignProofChoices";
 import { saveCampaign } from "@/app/actions";
 import { DEPARTMENTS, US_STATES, METHODS, RELATIONS, type MethodGroup } from "@/lib/constants";
 import { t, type Locale } from "@/lib/i18n";
-import { uploadImage, uploadVideo, VIDEO_TYPES } from "@/lib/upload";
+import { uploadImage } from "@/lib/upload";
 import { fmtMoney, mediaUrl, campaignPlace } from "@/lib/format";
 import { restoreDeviceDraft, type FormState, type IdentityFileField } from "@/lib/form";
 import { formText } from "@/lib/dict/form";
@@ -13,6 +14,8 @@ import type { Category } from "@/lib/types";
 import { countryOptions, isCountry } from "@/lib/countries";
 import { formatPayment, parsePayment, paymentFields, paymentLabel, paymentValid, paymentIssues, paymentRows, formatWalletNumber, splitContact, formatContact } from "@/lib/payment-fields";
 import { createFlow } from "@/lib/dict/create-flow";
+import { IDENTITY_TYPES, normalizeProofChoices, type ProofChoices, type ProofType } from "@/lib/campaign-proof";
+import { campaignProof } from "@/lib/dict/campaign-proof";
 export type { FormState };
 
 const LINK = /^https:\/\/[^\s]+$/;
@@ -55,6 +58,7 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
   const navCopy = { ...F.nav, basics: F.steps.basics, story: F.steps.story, goal: F.steps.goal, support: F.steps.receive, review: F.steps.submit };
   const countries = useMemo(() => countryList ?? countryOptions(locale), [countryList, locale]);
   const beneficiaryType = f.beneficiary_relation === "self" ? "self" : f.beneficiary_relation === "organization" ? "org" : f.beneficiary_relation ? "other" : "";
+  const proofCopy = campaignProof[locale], selectedProof = normalizeProofChoices(f.priv.proof_choices, f.priv.documents);
   const [busy, setBusy] = useState<string | null>(null);
   const [upErr, setUpErr] = useState<string | null>(null);
   const [consent, setConsent] = useState([false, false, false]);
@@ -144,7 +148,7 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
   }
   const missing = useMemo(check, // eslint-disable-next-line react-hooks/exhaustive-deps
     [f, consent, methods, verificationConsent, beneficiaryConsent, live]);
-  const verificationKeys = ["contact_name", "contact_email", "contact_details", "id_front_path", "selfie_path", "verificationConsent"];
+  const verificationKeys = ["contact_name", "contact_email", "contact_details", "id_front_path", "selfie_path", "proof_choices", "verificationConsent"];
   const sectionOf = (key: string) => verificationKeys.includes(key) ? "verification" : key.startsWith("beneficiary_") || ["cause", "department", "country_code", "commune", "organization_role"].includes(key) ? "basics" : key === "title" || key === "story" ? "story" : key === "goal_amount" || key === "deadline" || key === "budget" ? "goal" : key === "cover_path" || key === "video_url" ? "media" : key === "consent" ? "submit" : "receive";
   const items: [string, string][] = [
     ["basics", navCopy.basics], ["story", navCopy.story], ["goal", navCopy.goal],
@@ -193,9 +197,9 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
   // Server-side validation can reject a cover path that the browser could not verify.
   // Point the organizer at the exact field instead of showing an unexplained footer error.
   useEffect(() => {
-    if (state?.ok === false && state.field === "cover_path") {
-      setErrors((previous) => ({ ...previous, cover_path: state.message }));
-      jump("media");
+    if (state?.ok === false && (state.field === "cover_path" || state.field === "gallery" || state.field === "proof_choices")) {
+      setErrors((previous) => ({ ...previous, [state.field!]: state.message }));
+      jump(state.field === "proof_choices" ? "verification" : "media");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
@@ -217,16 +221,18 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
     if (!selected.length) return;
     setBusy("photos"); setUpErr(null); setPhotoProgress({ done: 0, total: selected.length });
     const paths: string[] = [];
-    let failed = false, tooBig = false;
+    let failed = false;
     try {
       for (let i = 0; i < selected.length; i++) {
         const file = selected[i];
-        try { paths.push(VIDEO_TYPES.includes(file.type) ? await uploadVideo(file) : await uploadImage("media", file, { max: 1600 })); }
-        catch (e) { if (e instanceof Error && e.message === "too-big") tooBig = true; else failed = true; }
+        try {
+          if (!file.type.startsWith("image/")) { failed = true; continue; }
+          paths.push(await uploadImage("media", file, { max: 1600 }));
+        } catch { failed = true; }
         setPhotoProgress({ done: i + 1, total: selected.length });
       }
       if (paths.length) setF((p) => ({ ...p, gallery: Array.from(new Set([...p.gallery, ...paths])).filter((g) => g !== p.cover_path).slice(0, 9) }));
-      if (tooBig) setUpErr(ui.videoTooBig); else if (failed) setUpErr(ui.photoError);
+      if (failed) setUpErr(ui.photoError);
     } finally { setBusy(null); }
   }
   function makeCover(path: string) {
@@ -242,10 +248,35 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
     });
     setPhotoMenu(null);
   }
-  async function addDocument(file: File | undefined) {
-    if (!file) return;
+  const setProofChoices = (next: ProofChoices) => {
+    setF(previous => {
+      const old = normalizeProofChoices(previous.priv.proof_choices, previous.priv.documents);
+      const kept = new Set(Object.values(next.evidence).flat());
+      const removed = new Set(Object.values(old.evidence).flat().filter(path => !kept.has(path)));
+      const documents = previous.priv.documents.filter(path => !removed.has(path));
+      return { ...previous, priv: { ...previous.priv, documents, proof_choices: normalizeProofChoices(next, documents) } };
+    });
+    setVerificationConsent(false);
+  };
+  const removeProofDocument = (path: string) => {
+    setF(previous => {
+      const documents = previous.priv.documents.filter(item => item !== path);
+      return { ...previous, priv: { ...previous.priv, documents, proof_choices: normalizeProofChoices(previous.priv.proof_choices, documents) } };
+    });
+    setVerificationConsent(false);
+  };
+  async function addDocument(file: File, type: ProofType) {
+    if (busy !== null || pending || f.priv.documents.length >= 8) return;
     const path = await run("documents", () => uploadImage("documents", file, { max: 2000 }));
-    if (path) setF((p) => ({ ...p, priv: { ...p.priv, documents: [...p.priv.documents, path].slice(0, 8) } }));
+    if (path) {
+      setF(previous => {
+        const documents = [...previous.priv.documents, path].slice(0, 8);
+        const choices = normalizeProofChoices(previous.priv.proof_choices, previous.priv.documents);
+        const next = { ...choices, evidence: { ...choices.evidence, [type]: [...(choices.evidence[type] ?? []), path] } };
+        return { ...previous, priv: { ...previous.priv, documents, proof_choices: normalizeProofChoices(next, documents) } };
+      });
+      setVerificationConsent(false);
+    }
   }
   async function addIdentity(key: IdentityFileField, file: File | undefined) {
     if (!file) return;
@@ -473,14 +504,13 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
         </section>
 
         <section id="s-story" className="part wizard-panel" role="tabpanel" aria-labelledby="wizard-tab-story" tabIndex={-1} hidden={activeStep !== "story"}>
-          <header><h2>{ui.story}</h2><p className="muted">{ui.storyHelp}</p></header>
           <label className="field"><span>{ui.title}</span>
             <input className="input" value={f.title} maxLength={Math.max(80, initial.title.length)} placeholder={k.title.ph} onChange={(e) => set("title", e.target.value)} {...inv("title")} />
             <small>{f.title.length}/{Math.max(80, initial.title.length)}</small>{err("title")}
           </label>
           <div className="field">
-            <label htmlFor="story-editor">{ui.desc}</label>
-            <StoryEditor id="story-editor" value={f.story} onChange={(html) => set("story", html)} placeholder={ui.storyHelp} labels={x.editor} invalid={Boolean(errors.story)} describedBy={errors.story ? "e-story story-meter" : "story-meter"} />
+            <label id="story-editor-label" htmlFor="story-editor">{ui.desc}</label>
+            <StoryEditor id="story-editor" labelledBy="story-editor-label" value={f.story} onChange={(html) => set("story", html)} placeholder={ui.storyHelp} labels={x.editor} invalid={Boolean(errors.story)} describedBy={errors.story ? "e-story story-meter" : "story-meter"} />
             <p id="story-meter" className={`story-meter ${storyChars < 40 ? "low" : storyChars < 400 ? "mid" : "high"}`}><span className="story-meter-bar"><span style={{ width: `${Math.min(100, (storyChars / 600) * 100)}%` }} /></span><span>{storyChars < 40 ? cf.meter.short : storyChars < 400 ? cf.meter.ok : cf.meter.good} · {cf.meter.chars(storyChars)}</span></p>
             {err("story")}
           </div>
@@ -488,7 +518,6 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
             <summary>{cf.prompts.title}</summary>
             <ol className="story-prompts">{prompts.map((q) => <li key={q}>{q}</li>)}</ol>
           </details>
-          <div className="story-tips"><p className="small"><strong>{cf.prompts.tipsTitle}</strong></p><ul className="small muted">{cf.prompts.tips.map((tip) => <li key={tip}><Icon name="check" size={14} />{tip}</li>)}</ul></div>
         </section>
 
         <section id="s-goal" className="part" role="tabpanel" aria-labelledby="wizard-tab-goal" tabIndex={-1} hidden={activeStep !== "goal"}>
@@ -547,7 +576,7 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
           </div>
           <div className="wizard-group">
             <header><h3>{ui.galleryTitle}</h3><p className="small muted">{ui.galleryHint}</p></header>
-            <input id="gallery-picker" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" multiple hidden disabled={navigationLocked} onChange={(e) => { const files = e.target.files; void addGallery(files); e.target.value = ""; }} />
+            <input id="gallery-picker" type="file" accept="image/*" multiple hidden disabled={navigationLocked} onChange={(e) => { const files = e.target.files; void addGallery(files); e.target.value = ""; }} />
             <div className="photo-grid">
               {f.gallery.map((p, i) => (
                 <div className="photo-tile" key={p}>
@@ -560,9 +589,10 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
                   </div>}
                 </div>
               ))}
-              {f.gallery.length < 9 && <button type="button" className="upload-zone photo-add" aria-busy={busy === "photos"} disabled={navigationLocked} onClick={() => document.getElementById("gallery-picker")?.click()}><Icon name={busy === "photos" ? "spinner" : "plus"} size={24} /><span>{busy === "photos" ? ui.uploading : ui.galleryAdd}</span>{busy === "photos" && <small>{photoProgress.done}/{photoProgress.total}</small>}</button>}
+              {f.gallery.length < 9 && <button type="button" className="upload-zone photo-add" aria-busy={busy === "photos"} disabled={navigationLocked} {...inv("gallery")} onClick={() => document.getElementById("gallery-picker")?.click()}><Icon name={busy === "photos" ? "spinner" : "plus"} size={24} /><span>{busy === "photos" ? ui.uploading : ui.galleryAdd}</span>{busy === "photos" && <small>{photoProgress.done}/{photoProgress.total}</small>}</button>}
             </div>
             <p className="xs muted">{f.gallery.length}/9</p>
+            {err("gallery")}
           </div>
         </section>
 
@@ -596,18 +626,15 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
           </div>
         </section>
 
-        <section id="s-verification" className="part" role="tabpanel" aria-labelledby="wizard-tab-verification" tabIndex={-1} hidden={activeStep !== "verification"} aria-busy={[...verificationKeys, "id_back_path"].includes(busy ?? "")}>
+        <section id="s-verification" className="part" role="tabpanel" aria-labelledby="wizard-tab-verification" tabIndex={-1} hidden={activeStep !== "verification"} aria-busy={[...verificationKeys, "id_back_path", "documents"].includes(busy ?? "")}>
           <header><h2 id="verification-title">{verification.title}</h2><p className="muted">{verification.intro}</p></header>
-          <section className="why-id" aria-labelledby="why-id-title">
-            <h3 id="why-id-title"><Icon name="lock" size={18} />{cf.why.title}</h3>
-            <dl>{cf.why.points.map(([term, body]) => <div key={term}><dt>{term}</dt><dd>{body}</dd></div>)}</dl>
-          </section>
-          <h3>{ui.contact}</h3>
-          <p className="small muted" id="verification-contact-hint">{verification.contactHint}</p>
-          <label className="field"><span>{ui.phone}</span><input className="input" type="tel" inputMode="tel" autoComplete="tel" value={splitContact(f.priv.contact_details).phone} maxLength={60} onChange={(e)=>setPriv("contact_details",formatContact(e.target.value,splitContact(f.priv.contact_details).notes))} {...inv("contact_details")}/>{err("contact_details")}</label>
-          <label className="field"><span>{ui.contactExtra}</span><textarea className="input" rows={2} maxLength={500} value={splitContact(f.priv.contact_details).notes} onChange={(e)=>setPriv("contact_details",formatContact(splitContact(f.priv.contact_details).phone,e.target.value))}/></label>
           <div className="stack">
-            <h3>{ui.identity}</h3>
+            <label className="field"><span>{proofCopy.identityLabel}</span>
+              <select className="input" name="identity-document-type" value={selectedProof.identity} disabled={navigationLocked} onChange={event => setProofChoices({ ...selectedProof, identity: IDENTITY_TYPES.find(type => type === event.target.value) ?? "government_id" })}>
+                {IDENTITY_TYPES.map(type => <option key={type} value={type}>{proofCopy.identity[type]}</option>)}
+              </select>
+              <small>{proofCopy.required}</small>
+            </label>
             <p className="muted" id="identity-hint">{verification.identityHint}</p>
             <small id="identity-format">{verification.format}</small>
             <div className="cols-2">
@@ -616,26 +643,23 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
             </div>
             {identityInput("id_back_path", c.idBack, true)}
           </div>
-          <details className="disclose more-proof" open={Boolean(f.priv.reference_name || f.priv.reference_contact || f.priv.documents.length || (beneficiaryType && beneficiaryType !== "self"))}>
+          <CampaignProofChoices locale={locale} relation={f.beneficiary_relation} category={f.cause} choices={selectedProof} documents={f.priv.documents} busy={navigationLocked} invalid={Boolean(errors.proof_choices)} describedBy={errors.proof_choices ? "e-proof_choices" : undefined} onChange={setProofChoices} onAdd={addDocument} onRemove={removeProofDocument} />
+          {err("proof_choices")}
+          <h3>{ui.contact}</h3>
+          <p className="small muted" id="verification-contact-hint">{verification.contactHint}</p>
+          <label className="field"><span>{ui.phone}</span><input className="input" type="tel" inputMode="tel" autoComplete="tel" value={splitContact(f.priv.contact_details).phone} maxLength={60} onChange={(e)=>setPriv("contact_details",formatContact(e.target.value,splitContact(f.priv.contact_details).notes))} {...inv("contact_details")}/>{err("contact_details")}</label>
+          <label className="field"><span>{ui.contactExtra}</span><textarea className="input" rows={2} maxLength={500} value={splitContact(f.priv.contact_details).notes} onChange={(e)=>setPriv("contact_details",formatContact(splitContact(f.priv.contact_details).phone,e.target.value))}/></label>
+          <details className="disclose more-proof" open={Boolean(f.priv.reference_name || f.priv.reference_contact)}>
             <summary>{ui.moreProof}</summary>
             <div className="stack">
-            <p className="small muted">{ui.moreProofHint}</p>
-          <div className="cols-2">
-            <label className="field"><span>{c.referenceName}</span><input className="input" value={f.priv.reference_name} maxLength={120} onChange={(e) => setPriv("reference_name", e.target.value)} /></label>
-            <label className="field"><span>{c.referenceContact}</span><input className="input" value={f.priv.reference_contact} maxLength={200} onChange={(e) => setPriv("reference_contact", e.target.value)} /></label>
-          </div>
-          {beneficiaryType && beneficiaryType !== "self" && <p className="muted">{navCopy.authorization}</p>}
-          <div className="field"><span>{k.media.documents}</span>
-            <small>{k.media.documentsHint}</small>
-            <small>{verification.recipientEvidence}</small>
-            {f.priv.documents.map((path, i) => <div className="row" key={path}><Icon name="done" size={16}/><span>{k.media.documents} {i + 1} · {c.uploaded}</span><button type="button" className="btn small quiet" onClick={() => setPriv("documents", f.priv.documents.filter(p => p !== path))}>{d.common.remove}</button></div>)}
-            {f.priv.documents.length < 8 && (
-              <label className="upload-zone small"><input type="file" accept="image/*,application/pdf" disabled={busy !== null} onChange={(e) => { addDocument(e.target.files?.[0]); e.target.value = ""; }} />
-                <Icon name={busy === "documents" ? "spinner" : "file"} size={22} className={busy === "documents" ? "icon spin" : "icon"} /><span>{busy === "documents" ? c.uploading : c.addDocument}</span></label>
-            )}
-          </div>
+              <p className="small muted">{ui.moreProofHint}</p>
+              <div className="cols-2">
+                <label className="field"><span>{c.referenceName}</span><input className="input" value={f.priv.reference_name} maxLength={120} onChange={(e) => setPriv("reference_name", e.target.value)} /></label>
+                <label className="field"><span>{c.referenceContact}</span><input className="input" value={f.priv.reference_contact} maxLength={200} onChange={(e) => setPriv("reference_contact", e.target.value)} /></label>
+              </div>
             </div>
           </details>
+          <details className="disclose"><summary>{cf.why.title}</summary><dl className="stack small">{cf.why.points.map(([term, body]) => <div key={term}><dt>{term}</dt><dd className="muted">{body}</dd></div>)}</dl></details>
           <label className="check"><input type="checkbox" checked={verificationConsent} required aria-required="true" onChange={(e) => { setVerificationConsent(e.target.checked); setErrors((old) => { const next = { ...old }; delete next.verificationConsent; return next; }); }} {...inv("verificationConsent")} /><span>{verification.consent}</span></label>
           {err("verificationConsent")}
         </section>

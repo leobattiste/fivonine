@@ -1,6 +1,9 @@
 "use server";
 import { isCountry } from "@/lib/countries";
 import { assuranceSatisfied } from "@/lib/assurance";
+import { normalizeProofChoices } from "@/lib/campaign-proof";
+import { campaignProof } from "@/lib/dict/campaign-proof";
+import { formText } from "@/lib/dict/form";
 import { paymentValid, splitContact } from "@/lib/payment-fields";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -311,7 +314,7 @@ type Payload = {
   goal_amount?: string | number | null; goal_currency?: string; deadline?: string; urgent?: boolean; cover_path?: string | null; gallery?: string[];
   video_url?: string; voice_path?: string | null; language?: string; methods?: { method: string; details: string; link?: string }[];
   budget?: { label?: string; amount?: string | number }[]; hadBudget?: boolean;
-  priv?: { contact_name?: string; contact_email?: string; contact_details?: string; id_front_path?: string | null; id_back_path?: string | null; selfie_path?: string | null; reference_name?: string; reference_contact?: string; documents?: string[] };
+  priv?: { contact_name?: string; contact_email?: string; contact_details?: string; id_front_path?: string | null; id_back_path?: string | null; selfie_path?: string | null; reference_name?: string; reference_contact?: string; documents?: string[]; proof_choices?: unknown };
   consent?: boolean;
 };
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -336,6 +339,14 @@ export async function saveCampaign(_: ActionResult, f: FormData): Promise<Action
     const { data: existingDraft } = await sb.from("campaigns").select("cover_path")
       .eq("id", p.id).eq("owner_id", user.id).eq("status", "draft").maybeSingle();
     if (existingDraft?.cover_path === p.cover_path) previewCover = p.cover_path;
+  }
+  const requestedVideos = (Array.isArray(p.gallery) ? p.gallery : []).map(own).filter((path): path is string => Boolean(path && /\.(mp4|webm|mov)$/.test(path)));
+  if (requestedVideos.length) {
+    const id = typeof p.id === "string" && UUID.test(p.id) ? p.id : "";
+    const existing = id ? await sb.from("campaigns").select("gallery").eq("id", id).eq("owner_id", user.id).maybeSingle() : { data: null, error: null };
+    if (existing.error) return fail(d.common.error);
+    const retained = new Set(Array.isArray(existing.data?.gallery) ? existing.data.gallery : []);
+    if (requestedVideos.some(path => !retained.has(path))) return { ok: false, message: formText[locale].ui.galleryPhotosOnly, field: "gallery" };
   }
   const title = str(p.title, 120), story = cleanStory(str(p.story, 20000));
   const storyLen = storyText(story).length;
@@ -373,6 +384,7 @@ export async function saveCampaign(_: ActionResult, f: FormData): Promise<Action
     .filter((m) => METHOD_IDS.includes(m.method) && m.details.length >= 3 && !seen.has(m.method) && seen.add(m.method))
     .slice(0, 12);
   const pv = p.priv ?? {};
+  const documents = Array.from(new Set((Array.isArray(pv.documents) ? pv.documents : []).map(own).filter((path): path is string => Boolean(path)))).slice(0, 8);
   const priv = {
     contact_name: str(pv.contact_name, 120) || null,
     contact_email: EMAIL.test(str(pv.contact_email, 254)) ? str(pv.contact_email, 254) : null,
@@ -381,7 +393,8 @@ export async function saveCampaign(_: ActionResult, f: FormData): Promise<Action
     id_back_path: /\.(webp|jpg|jpeg|png)$/.test(own(pv.id_back_path) ?? "") ? own(pv.id_back_path) : null,
     selfie_path: /\.(webp|jpg|jpeg|png)$/.test(own(pv.selfie_path) ?? "") ? own(pv.selfie_path) : null,
     reference_name: str(pv.reference_name, 120) || null, reference_contact: str(pv.reference_contact, 200) || null,
-    documents: (Array.isArray(pv.documents) ? pv.documents : []).map(own).filter((x): x is string => Boolean(x)).slice(0, 8),
+    documents,
+    proof_choices: normalizeProofChoices(pv.proof_choices, documents),
   };
   // A private draft can be saved before it has a title; everything else needs one.
   if (submit && title.length < 4) return fail(`${d.create.missing} ${d.create.needTitle}`);
@@ -412,13 +425,14 @@ export async function saveCampaign(_: ActionResult, f: FormData): Promise<Action
   }
   if (submit) {
     // An owner-prefixed path is not proof of an upload. Check the private bucket before accepting it.
-    const paths = [priv.id_front_path!, priv.selfie_path!];
+    const paths = [priv.id_front_path!, priv.selfie_path!, ...priv.documents];
     const results = await Promise.all(paths.map(async (path) => {
       const name = path.slice(user.id.length + 1);
       const { data, error } = await sb.storage.from("documents").list(user.id, { search: name, limit: 10 });
       return !error && data?.some((object) => object.name === name);
     }));
-    if (results.some((exists) => !exists)) return fail(d.create.needIdentity);
+    if (results.slice(0, 2).some(exists => !exists)) return fail(d.create.needIdentity);
+    if (results.slice(2).some(exists => !exists)) return { ok: false, message: campaignProof[locale].missing, field: "proof_choices" };
   }
   const { data: me, error: profileError } = await sb.from("profiles").select("display_name,bio,department,city").eq("id", user.id).maybeSingle();
   if (profileError) return fail(d.common.error);

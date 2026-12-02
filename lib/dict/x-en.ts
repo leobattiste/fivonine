@@ -70,7 +70,7 @@ const x = {
     title: "Create a campaign",
     sub: "Tell your story, show who it's for, and say how people can help. Our team reviews it before it goes public.",
     editTitle: "Edit your campaign",
-    steps: ["Who it's for", "The story", "Photos", "How to support", "Verification", "Preview and send"],
+    steps: ["Who it's for", "Story", "Photos", "How to support", "Verification", "Preview and submit"],
     stepOf: (a: number, b: number) => `Step ${a} of ${b}`,
     done: "completed", current: "current step", upcoming: "not started",
     optional: "Optional",
@@ -107,10 +107,10 @@ const x = {
     editor: { bold: "Bold", italic: "Italic", heading: "Heading", bullets: "Bulleted list", numbers: "Numbered list", quote: "Quote", link: "Link", linkPrompt: "Paste a link that starts with https://", undo: "Undo", redo: "Redo", placeholder: "Start with who needs help and what happened. Then say what the support will pay for." },
     link: "Link", linkHint: "A page where people can send it, like a PayPal or Cash App link. Must start with https://",
     preview: "This is how it will look", previewCard: "In search results", previewPage: "On the campaign page",
-    submit: "Send for review", submitChanges: "Send changes for review",
+    submit: "Submit for review", submitChanges: "Submit changes for review",
     liveNote: "This campaign is public. Your changes go to review, and the published version stays public until we approve them.",
     confirm: {
-      title: "Sent for review", changesTitle: "Changes sent for review",
+      title: "Submitted for review", changesTitle: "Changes submitted for review",
       body: "A person on our team will read it, usually within two days. We'll email you and leave a note here if we need anything.",
       changesBody: "Visitors keep seeing the published version until we approve your changes.",
       status: "Status", next: "What you can do now", view: "Preview the page", dashboard: "Go to my campaigns",
@@ -146,7 +146,7 @@ const x = {
     published: "Published", proposed: "Proposed", changed: "What changed",
     fields: { title: "Title", story: "Story", cover_path: "Photo", gallery: "More photos", cause: "Category", department: "Department", commune: "Commune", beneficiary_name: "Raising for", goal_amount: "Goal", deadline: "End date", methods: "How to support", urgent: "Urgent", video_url: "Video", voice_path: "Voice note", language: "Language", beneficiary_relation: "Relation", goal_currency: "Currency" },
     more: "More actions", updatedOn: "Updated",
-    share: "Share it", posted: "posted", sent: "Sent for review",
+    share: "Share it", posted: "posted", sent: "Submitted for review",
   },
   pages: {
     resources: {

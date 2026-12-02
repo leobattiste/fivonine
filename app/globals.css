@@ -448,7 +448,10 @@ dialog::backdrop { background: rgba(17,17,17, .45); }
 .f-section + .f-section { margin-top: 44px; }
 .story { font-size: var(--text-body); line-height: 1.75; max-width: 68ch; display: flex; flex-direction: column; gap: 1.1em; }
 .gallery { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(46%, 200px), 1fr)); }
-.gallery .frame { aspect-ratio: 1; border-radius: 16px; }
+.gallery { align-items: start; }
+.gallery .frame { aspect-ratio: auto; border-radius: 16px; }
+.gallery .frame img { position: static; height: auto; object-fit: contain; }
+.gallery .frame > .img-fallback { position: relative; height: auto; min-height: 120px; }
 .voice { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 14px 16px; border: 1.5px solid var(--sage); border-radius: 16px; background: transparent; }
 .timeline { display: flex; flex-direction: column; gap: 28px; border-left: 2px solid var(--line); padding-left: 22px; margin-left: 6px; }
 .timeline li { position: relative; display: flex; flex-direction: column; gap: 10px; max-width: 68ch; }
@@ -982,9 +985,12 @@ textarea.input { border-radius: var(--r); padding: 14px 18px; }
 /* Fundraiser photo library, including the selected cover. */
 .photo-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; min-width:0; }
 .photo-tile { position:relative; min-width:0; }
-.photo-tile > .frame, .photo-add { width:100%; aspect-ratio:1/1; }
+.photo-tile > .frame, .photo-add { width:100%; }
+.photo-add { aspect-ratio:1/1; }
 .photo-tile > .frame { border:1.5px solid var(--sage); }
-.photo-tile > .frame img { object-fit:cover; }
+.photo-grid { align-items: start; }
+.photo-tile > .frame { aspect-ratio: auto; }
+.photo-tile > .frame img { position: static; height: auto; object-fit: contain; }
 .photo-add.upload-zone { min-height:0; padding:12px; max-width:none; }
 .photo-options-btn { position:absolute; top:8px; right:8px; z-index:2; width:40px; height:40px; display:grid; place-items:center; border-radius:999px; color:var(--green); background:var(--white); border:1px solid var(--sage); }
 .photo-cover-label { position:absolute; left:8px; bottom:8px; z-index:1; border-radius:999px; background:var(--green); color:var(--white); padding:4px 10px; font-size:var(--text-tiny); }
@@ -1105,7 +1111,7 @@ textarea.input { border-radius: var(--r); padding: 14px 18px; }
 .cover-slot .frame img { width: 100%; height: 100%; object-fit: cover; }
 .cover-add { min-height: 0; width: 100%; aspect-ratio: 1 / 1; }
 .photo-tile .frame video, .gallery .frame video { width: 100%; height: 100%; object-fit: cover; display: block; background: var(--ink); }
-.gallery .frame video { object-fit: contain; }
+.gallery .frame video, .photo-tile .frame video { height: auto; object-fit: contain; }
 
 /* Review status, support confirmations, final report */
 .review-steps { display: flex; gap: 8px; list-style: none; padding: 0; margin: 0 0 12px; flex-wrap: wrap; }
@@ -1290,3 +1296,29 @@ textarea.input { border-radius: var(--r); padding: 14px 18px; }
 }
 .admin-role-control { max-width: 100%; }
 .admin-role-control .admin-role-button { overflow-wrap: anywhere; max-width: 100%; white-space: normal; height: auto; padding-block: 8px; text-align: center; }
+
+/* Campaign field headings follow the Category heading at every step. */
+.wizard-form .part > header > h2,
+.wizard-form .part > h3,
+.wizard-form .part .stack > h3,
+.wizard-form .wizard-group > header > h3,
+.wizard-form .field > span:first-child:not(.sr),
+.wizard-form .field > label,
+.wizard-form .field > legend:not(.sr),
+.wizard-form .field > strong {
+  font-family: var(--font);
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.proof-options { gap: 12px; }
+.proof-options > legend { margin-bottom: 8px; }
+.proof-option { padding: 14px; border: 1px solid var(--line); border-radius: var(--r); }
+.proof-option.selected { border-color: var(--line-strong); }
+.proof-option .check { align-items: flex-start; }
+.proof-files { margin-top: 12px; }
+.proof-files li > span { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.proof-files .btn { flex: none; }
