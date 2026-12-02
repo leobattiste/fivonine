@@ -2,7 +2,6 @@
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
 import Icon from "./Icon";
 import StoryEditor from "./StoryEditor";
-import CampaignProofChoices from "./CampaignProofChoices";
 import { saveCampaign } from "@/app/actions";
 import { DEPARTMENTS, US_STATES, METHODS, RELATIONS, type MethodGroup } from "@/lib/constants";
 import { t, type Locale } from "@/lib/i18n";
@@ -14,8 +13,6 @@ import type { Category } from "@/lib/types";
 import { countryOptions, isCountry } from "@/lib/countries";
 import { formatPayment, parsePayment, paymentFields, paymentLabel, paymentValid, paymentIssues, paymentRows, formatWalletNumber, splitContact, formatContact } from "@/lib/payment-fields";
 import { createFlow } from "@/lib/dict/create-flow";
-import { IDENTITY_TYPES, normalizeProofChoices, type ProofChoices, type ProofType } from "@/lib/campaign-proof";
-import { campaignProof } from "@/lib/dict/campaign-proof";
 export type { FormState };
 
 const LINK = /^https:\/\/[^\s]+$/;
@@ -58,7 +55,6 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
   const navCopy = { ...F.nav, basics: F.steps.basics, story: F.steps.story, goal: F.steps.goal, support: F.steps.receive, review: F.steps.submit };
   const countries = useMemo(() => countryList ?? countryOptions(locale), [countryList, locale]);
   const beneficiaryType = f.beneficiary_relation === "self" ? "self" : f.beneficiary_relation === "organization" ? "org" : f.beneficiary_relation ? "other" : "";
-  const proofCopy = campaignProof[locale], selectedProof = normalizeProofChoices(f.priv.proof_choices, f.priv.documents);
   const [busy, setBusy] = useState<string | null>(null);
   const [upErr, setUpErr] = useState<string | null>(null);
   const [consent, setConsent] = useState([false, false, false]);
@@ -248,36 +244,6 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
     });
     setPhotoMenu(null);
   }
-  const setProofChoices = (next: ProofChoices) => {
-    setF(previous => {
-      const old = normalizeProofChoices(previous.priv.proof_choices, previous.priv.documents);
-      const kept = new Set(Object.values(next.evidence).flat());
-      const removed = new Set(Object.values(old.evidence).flat().filter(path => !kept.has(path)));
-      const documents = previous.priv.documents.filter(path => !removed.has(path));
-      return { ...previous, priv: { ...previous.priv, documents, proof_choices: normalizeProofChoices(next, documents) } };
-    });
-    setVerificationConsent(false);
-  };
-  const removeProofDocument = (path: string) => {
-    setF(previous => {
-      const documents = previous.priv.documents.filter(item => item !== path);
-      return { ...previous, priv: { ...previous.priv, documents, proof_choices: normalizeProofChoices(previous.priv.proof_choices, documents) } };
-    });
-    setVerificationConsent(false);
-  };
-  async function addDocument(file: File, type: ProofType) {
-    if (busy !== null || pending || f.priv.documents.length >= 8) return;
-    const path = await run("documents", () => uploadImage("documents", file, { max: 2000 }));
-    if (path) {
-      setF(previous => {
-        const documents = [...previous.priv.documents, path].slice(0, 8);
-        const choices = normalizeProofChoices(previous.priv.proof_choices, previous.priv.documents);
-        const next = { ...choices, evidence: { ...choices.evidence, [type]: [...(choices.evidence[type] ?? []), path] } };
-        return { ...previous, priv: { ...previous.priv, documents, proof_choices: normalizeProofChoices(next, documents) } };
-      });
-      setVerificationConsent(false);
-    }
-  }
   async function addIdentity(key: IdentityFileField, file: File | undefined) {
     if (!file) return;
     if (!ID_IMAGE_TYPES.includes(file.type)) { setUpErr(verification.invalidFile); return; }
@@ -354,7 +320,7 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
   const catName = cats.find((v) => v.slug === f.cause)?.[`name_${locale}`] ?? "";
   const where = campaignPlace(f, locale);
   const amount = Number(f.goal_amount) > 0 ? fmtMoney(Number(f.goal_amount), f.goal_currency, locale) : null;
-  const summaries: Record<string,string> = { basics: [beneficiaryType ? navCopy[beneficiaryType] : "", f.beneficiary_name, catName, where].filter(Boolean).join(" · "), story: f.title, goal: [amount ?? ui.noGoal, f.deadline].filter(Boolean).join(" · "), media: ui.summaryPhotos(photos.length), receive: ui.summaryMethods(methods.length), verification: ui.summaryDocs([f.priv.id_front_path, f.priv.id_back_path, f.priv.selfie_path, ...f.priv.documents].filter(Boolean).length) };
+  const summaries: Record<string,string> = { basics: [beneficiaryType ? navCopy[beneficiaryType] : "", f.beneficiary_name, catName, where].filter(Boolean).join(" · "), story: f.title, goal: [amount ?? ui.noGoal, f.deadline].filter(Boolean).join(" · "), media: ui.summaryPhotos(photos.length), receive: ui.summaryMethods(methods.length), verification: ui.summaryDocs([f.priv.id_front_path, f.priv.selfie_path].filter(Boolean).length) };
   const savedAccount = state?.ok && state.at ? x.savedAccount(state.at) : null;
   const canDraft = f.title.trim().length >= 4;
 
@@ -634,36 +600,17 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
         <section id="s-verification" className="part" role="tabpanel" aria-labelledby="wizard-tab-verification" tabIndex={-1} hidden={activeStep !== "verification"} aria-busy={[...verificationKeys, "id_back_path", "documents"].includes(busy ?? "")}>
           <header><h2 id="verification-title">{verification.title}</h2><p className="muted">{verification.intro}</p></header>
           <div className="stack">
-            <label className="field"><span>{proofCopy.identityLabel}</span>
-              <select className="input" name="identity-document-type" value={selectedProof.identity} disabled={navigationLocked} onChange={event => setProofChoices({ ...selectedProof, identity: IDENTITY_TYPES.find(type => type === event.target.value) ?? "government_id" })}>
-                {IDENTITY_TYPES.map(type => <option key={type} value={type}>{proofCopy.identity[type]}</option>)}
-              </select>
-              <small>{proofCopy.required}</small>
-            </label>
             <p className="muted" id="identity-hint">{verification.identityHint}</p>
             <small id="identity-format">{verification.format}</small>
             <div className="cols-2">
               {identityInput("id_front_path", c.idFront)}
               {identityInput("selfie_path", c.selfie)}
             </div>
-            {identityInput("id_back_path", c.idBack, true)}
           </div>
-          <CampaignProofChoices locale={locale} relation={f.beneficiary_relation} category={f.cause} choices={selectedProof} documents={f.priv.documents} busy={navigationLocked} invalid={Boolean(errors.proof_choices)} describedBy={errors.proof_choices ? "e-proof_choices" : undefined} onChange={setProofChoices} onAdd={addDocument} onRemove={removeProofDocument} />
-          {err("proof_choices")}
           <h3>{ui.contact}</h3>
           <p className="small muted" id="verification-contact-hint">{verification.contactHint}</p>
           <label className="field"><span>{ui.phone}</span><input className="input" type="tel" inputMode="tel" autoComplete="tel" value={splitContact(f.priv.contact_details).phone} maxLength={60} onChange={(e)=>setPriv("contact_details",formatContact(e.target.value,splitContact(f.priv.contact_details).notes))} {...inv("contact_details")}/>{err("contact_details")}</label>
           <label className="field"><span>{ui.contactExtra}</span><textarea className="input" rows={2} maxLength={500} value={splitContact(f.priv.contact_details).notes} onChange={(e)=>setPriv("contact_details",formatContact(splitContact(f.priv.contact_details).phone,e.target.value))}/></label>
-          <details className="disclose more-proof" open={Boolean(f.priv.reference_name || f.priv.reference_contact)}>
-            <summary>{ui.moreProof}</summary>
-            <div className="stack">
-              <p className="small muted">{ui.moreProofHint}</p>
-              <div className="cols-2">
-                <label className="field"><span>{c.referenceName}</span><input className="input" value={f.priv.reference_name} maxLength={120} onChange={(e) => setPriv("reference_name", e.target.value)} /></label>
-                <label className="field"><span>{c.referenceContact}</span><input className="input" value={f.priv.reference_contact} maxLength={200} onChange={(e) => setPriv("reference_contact", e.target.value)} /></label>
-              </div>
-            </div>
-          </details>
           <details className="disclose"><summary>{cf.why.title}</summary><dl className="stack small">{cf.why.points.map(([term, body]) => <div key={term}><dt>{term}</dt><dd className="muted">{body}</dd></div>)}</dl></details>
           <label className="check"><input type="checkbox" checked={verificationConsent} required aria-required="true" onChange={(e) => { setVerificationConsent(e.target.checked); setErrors((old) => { const next = { ...old }; delete next.verificationConsent; return next; }); }} {...inv("verificationConsent")} /><span>{verification.consent}</span></label>
           {err("verificationConsent")}
