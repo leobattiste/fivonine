@@ -83,13 +83,6 @@ export default function Header({ locale, viewer }: { locale: Locale; viewer: Vie
               {locales.map((l) => <option key={l} value={l}>{localeNames[l]}</option>)}
             </select>
           </label>
-          <Link
-            className="btn icon-only only-narrow header-account-icon"
-            href={viewer ? L("/dashboard") : L("/login")}
-            aria-label={viewer ? n.profile : n.signIn}
-          >
-            <Icon name="userCircle" size={24} />
-          </Link>
           <button className="btn icon-only only-narrow menu-btn" onClick={() => drawer.current?.showModal()} aria-label={n.openMenu}>
             <Icon name="menu" size={26} />
           </button>
@@ -110,7 +103,7 @@ export default function Header({ locale, viewer }: { locale: Locale; viewer: Vie
             <hr className="drawer-rule" />
             {viewer ? (
               <>
-                <Link className="drawer-row" href={L("/dashboard")} aria-current={isActive("/dashboard") ? "page" : undefined} onClick={() => drawer.current?.close()}><span className="r-t"><Icon name="dashboard" size={20} />{n.dashboard}</span></Link>
+                <Link className="drawer-row" href={L("/dashboard")} aria-current={isActive("/dashboard") ? "page" : undefined} onClick={() => drawer.current?.close()}><span className="r-t"><Icon name="userCircle" size={20} />{n.dashboard}</span></Link>
                 <Link className="drawer-row" href={L("/notifications")}><span className="r-t"><Icon name="bell" size={20} />{n.notifications}{viewer.unread > 0 && <span className="count" aria-label={n.unread(viewer.unread)}>{viewer.unread}</span>}</span></Link>
                 {viewer.admin && <Link className="drawer-row" href={L("/admin")}><span className="r-t"><Icon name="settings" size={20} />{n.admin}</span></Link>}
               </>

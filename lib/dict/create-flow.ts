@@ -46,7 +46,7 @@ export const createFlow: Record<Locale, Copy> = {
     consentOther: (n) => `${n || "The person I am raising for"} knows about this campaign and agrees to it.`,
     consentOrg: (n) => `I am authorized by ${n || "the organization"} to raise funds for it.`,
     preview: { open: "See it as supporters will", title: "Preview", note: "This is how your campaign will look once it is approved.", close: "Close preview", support: "How to send money", budget: "How the money will be used", video: "Watch the video", organizer: "Organized by", noStory: "Your story will appear here.", noMethods: "Add at least one way to receive money." },
-    coOrg: "Want help running it? After you submit, you can add co-organizers from your dashboard.",
+    coOrg: "Want help running it? After you submit, you can add co-organizers from your account.",
     after: { title: "What happens next", steps: (e) => ["We review your campaign. This usually takes up to 2 days.", `We email you at ${e} when it is approved, or if we need a change.`, "Once it is live, share it on WhatsApp and with your family groups."], shareTitle: "Your share message is ready", shareBody: "Copy it now. The link works as soon as your campaign is approved.", message: (t, u) => `Please help: ${t}. Every contribution, big or small, counts. ${u}`, copy: "Copy message", copied: "Message copied", teamTitle: "Add a co-organizer", teamBody: "A family member or friend can help post updates and answer questions.", teamCta: "Add someone" },
   },
   fr: {
@@ -77,7 +77,7 @@ export const createFlow: Record<Locale, Copy> = {
     consentOther: (n) => `${n || "La personne pour qui je campagne"} est au courant de cette campagne et l’accepte.`,
     consentOrg: (n) => `Je suis autorisé par ${n || "l’organisation"} à collecter des fonds pour elle.`,
     preview: { open: "Voir comme un donateur", title: "Aperçu", note: "Voici votre campagne telle qu’elle apparaîtra une fois approuvée.", close: "Fermer l’aperçu", support: "Comment envoyer l’argent", budget: "Comment l’argent sera utilisé", video: "Voir la vidéo", organizer: "Organisée par", noStory: "Votre histoire apparaîtra ici.", noMethods: "Ajoutez au moins un moyen de recevoir l’argent." },
-    coOrg: "Besoin d’aide pour la gérer ? Après l’envoi, vous pourrez ajouter des co-organisateurs depuis votre tableau de bord.",
+    coOrg: "Besoin d’aide pour la gérer ? Après l’envoi, vous pourrez ajouter des co-organisateurs depuis votre compte.",
     after: { title: "La suite", steps: (e) => ["Nous vérifions votre campagne, en général sous 2 jours.", `Nous vous écrivons à ${e} quand elle est approuvée, ou si un changement est nécessaire.`, "Une fois en ligne, partagez-la sur WhatsApp et dans vos groupes familiaux."], shareTitle: "Votre message de partage est prêt", shareBody: "Copiez-le maintenant. Le lien fonctionnera dès l’approbation.", message: (t, u) => `Aidez-nous : ${t}. Chaque contribution compte, petite ou grande. ${u}`, copy: "Copier le message", copied: "Message copié", teamTitle: "Ajouter un co-organisateur", teamBody: "Un proche peut aider à publier des nouvelles et à répondre aux questions.", teamCta: "Ajouter quelqu’un" },
   },
   ht: {
@@ -108,7 +108,7 @@ export const createFlow: Record<Locale, Copy> = {
     consentOther: (n) => `${n || "Moun m ap ranmase pou li a"} konnen kanpay sa a epi li dakò.`,
     consentOrg: (n) => `${n || "Òganizasyon an"} otorize m pou m ranmase lajan pou li.`,
     preview: { open: "Gade l jan moun yo pral wè l", title: "Apèsi", note: "Men jan kanpay ou a pral parèt lè yo apwouve l.", close: "Fèmen apèsi a", support: "Kijan pou voye lajan", budget: "Kijan lajan an pral sèvi", video: "Gade videyo a", organizer: "Òganize pa", noStory: "Istwa w ap parèt la a.", noMethods: "Ajoute omwen yon fason pou resevwa lajan." },
-    coOrg: "Ou bezwen èd pou jere l? Apre w voye l, ou ka ajoute ko-òganizatè nan tablo bò kont ou.",
+    coOrg: "Ou bezwen èd pou jere l? Apre w voye l, ou ka ajoute ko-òganizatè nan kont ou.",
     after: { title: "Sa k ap vini apre", steps: (e) => ["Nou verifye kanpay ou a. Sa pran jiska 2 jou anjeneral.", `N ap ekri w nan ${e} lè li apwouve, oswa si nou bezwen yon chanjman.`, "Lè l piblik, pataje l sou WhatsApp ak nan gwoup fanmi w."], shareTitle: "Mesaj pou pataje a pare", shareBody: "Kopye l kounye a. Lyen an ap mache depi yo apwouve kanpay la.", message: (t, u) => `Tanpri ede: ${t}. Chak kout men konte, piti kou gwo. ${u}`, copy: "Kopye mesaj la", copied: "Mesaj la kopye", teamTitle: "Ajoute yon ko-òganizatè", teamBody: "Yon fanmi oswa yon zanmi ka ede w poste nouvèl epi reponn kesyon.", teamCta: "Ajoute yon moun" },
   },
   es: {
@@ -139,7 +139,7 @@ export const createFlow: Record<Locale, Copy> = {
     consentOther: (n) => `${n || "La persona para quien recaudo"} sabe de esta campaña y está de acuerdo.`,
     consentOrg: (n) => `${n || "La organización"} me autoriza a recaudar fondos para ella.`,
     preview: { open: "Verla como quien apoya", title: "Vista previa", note: "Así se verá tu campaña cuando sea aprobada.", close: "Cerrar vista previa", support: "Cómo enviar el dinero", budget: "Cómo se usará el dinero", video: "Ver el video", organizer: "Organizada por", noStory: "Tu historia aparecerá aquí.", noMethods: "Añade al menos una forma de recibir el dinero." },
-    coOrg: "¿Quieres ayuda para gestionarla? Después de enviarla podrás añadir co-organizadores desde tu panel.",
+    coOrg: "¿Quieres ayuda para gestionarla? Después de enviarla podrás añadir co-organizadores desde tu cuenta.",
     after: { title: "Qué pasa ahora", steps: (e) => ["Revisamos tu campaña. Suele tardar hasta 2 días.", `Te escribimos a ${e} cuando esté aprobada o si necesitamos un cambio.`, "Cuando esté publicada, compártela por WhatsApp y en tus grupos familiares."], shareTitle: "Tu mensaje para compartir está listo", shareBody: "Cópialo ahora. El enlace funcionará en cuanto se apruebe.", message: (t, u) => `Por favor ayuda: ${t}. Cada aporte cuenta, grande o pequeño. ${u}`, copy: "Copiar mensaje", copied: "Mensaje copiado", teamTitle: "Añadir un co-organizador", teamBody: "Un familiar o amigo puede ayudar a publicar novedades y responder preguntas.", teamCta: "Añadir a alguien" },
   },
 };

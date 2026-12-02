@@ -6,7 +6,7 @@ const x: X = {
   nav: {
     explore: "Donar", fundraiser: "Crear una campaña", how: "Cómo funciona", about: "Quiénes somos", share: "Crear una campaña", search: "Buscar", searchLabel: "Buscar campañas",
     searchHint: "Un nombre, un lugar o una necesidad", go: "Buscar", signIn: "Iniciar sesión", account: "Cuenta", openMenu: "Abrir el menú", closeMenu: "Cerrar el menú",
-    socials: "Redes sociales", otherLink: "Otro enlace",     dashboard: "Panel de control", fundraisers: "Mis campañas", saved: "Marcadores", notifications: "Notificaciones", profile: "Perfil", admin: "Administración", signOut: "Cerrar sesión",
+    socials: "Redes sociales", otherLink: "Otro enlace",     dashboard: "Cuenta", fundraisers: "Mis campañas", saved: "Marcadores", notifications: "Notificaciones", profile: "Perfil", admin: "Administración", signOut: "Cerrar sesión",
     settings: "Configuración", preferences: "Preferencias", security: "Seguridad", requestDeletion: "Solicitar la eliminación de la cuenta",
     unread: (n: number) => (n === 1 ? "1 sin leer" : `${n} sin leer`),
   },
