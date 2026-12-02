@@ -9,6 +9,7 @@ create table auth.users(id uuid primary key default gen_random_uuid(),email text
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
 -- Metadata interfaces used by the account-security migrations.
 create table auth.sessions(id uuid primary key, user_id uuid references auth.users(id), created_at timestamptz, updated_at timestamptz, user_agent text);
+create table auth.mfa_factors(id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete cascade, status text not null default 'unverified', secret text);
 create table auth.audit_log_entries(id uuid primary key, payload jsonb, created_at timestamptz);
 create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims',true),'')::jsonb,'{}'::jsonb) $$;
 create table storage.buckets(id text primary key,name text,public boolean default false,file_size_limit bigint,allowed_mime_types text[]);

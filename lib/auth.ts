@@ -7,6 +7,7 @@ import type { Profile } from "./types";
 import type { Locale } from "./i18n";
 import { checked } from "./data-errors";
 import { isMissingSession } from "./auth-errors";
+import { assuranceSatisfied } from "./assurance";
 export type Viewer = { id: string; email: string; profile: Profile };
 export const getViewer = cache(async (): Promise<Viewer | null> => {
   if (FIXTURES) return process.env.FIVONINE_FIXTURE_USER ? { id: fxProfile.id, email: "roseline@example.com", profile: fxProfile } : null;
@@ -28,7 +29,8 @@ export async function requireViewer(locale: Locale, next: string) {
   const sb = await db();
   if (sb) {
     const { data, error } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-    if (!error && data?.nextLevel === "aal2" && data.currentLevel !== "aal2")
+    if (error || !data) throw new Error("Security verification is temporarily unavailable. Please try again.");
+    if (!assuranceSatisfied(data, error))
       redirect(`/${locale}/auth/mfa?next=${encodeURIComponent(next)}`);
   }
   return v;
