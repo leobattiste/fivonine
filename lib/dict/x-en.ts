@@ -4,7 +4,7 @@ const x = {
   nav: {
     explore: "Donate", fundraiser: "Create a campaign", how: "How it works", about: "About", share: "Create a campaign", search: "Search", searchLabel: "Search campaigns",
     searchHint: "A name, a place or a need", go: "Search", signIn: "Sign in", account: "Account", openMenu: "Open menu", closeMenu: "Close menu",
-    socials: "Social links", otherLink: "Other link",     dashboard: "Dashboard", fundraisers: "My campaigns", saved: "Bookmarked", notifications: "Notifications", profile: "Profile", admin: "Admin", signOut: "Sign out",
+    socials: "Social links", otherLink: "Other link",     dashboard: "Account", fundraisers: "My campaigns", saved: "Bookmarked", notifications: "Notifications", profile: "Profile", admin: "Admin", signOut: "Sign out",
     settings: "Settings", preferences: "Preferences", security: "Security", requestDeletion: "Request account deletion",
     unread: (n: number) => (n === 1 ? "1 unread" : `${n} unread`),
   },

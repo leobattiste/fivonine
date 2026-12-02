@@ -6,7 +6,7 @@ const x: X = {
   nav: {
     explore: "Fè yon don", fundraiser: "Kreye yon kanpay", how: "Kijan sa mache", about: "Sou nou", share: "Kreye yon kanpay", search: "Chèche", searchLabel: "Chèche kanpay",
     searchHint: "Yon non, yon kote oswa yon bezwen", go: "Chèche", signIn: "Konekte", account: "Kont", openMenu: "Louvri meni an", closeMenu: "Fèmen meni an",
-    socials: "Rezo sosyal", otherLink: "Lòt lyen",     dashboard: "Tablo de bò", fundraisers: "Kanpay mwen yo", saved: "Favori mwen yo", notifications: "Notifikasyon", profile: "Pwofil", admin: "Administrasyon", signOut: "Dekonekte",
+    socials: "Rezo sosyal", otherLink: "Lòt lyen",     dashboard: "Kont", fundraisers: "Kanpay mwen yo", saved: "Favori mwen yo", notifications: "Notifikasyon", profile: "Pwofil", admin: "Administrasyon", signOut: "Dekonekte",
     settings: "Paramèt", preferences: "Preferans", security: "Sekirite", requestDeletion: "Mande pou efase kont mwen",
     unread: (n: number) => (n === 1 ? "1 poko li" : `${n} poko li`),
   },
