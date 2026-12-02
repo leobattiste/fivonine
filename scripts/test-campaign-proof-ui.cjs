@@ -65,7 +65,7 @@ async function imageFile(page,name,width,height){
   return {name,mimeType:'image/png',buffer:Buffer.from(data,'base64')};
 }
 const typography=locator=>locator.evaluate(element=>{const style=getComputedStyle(element);return ['fontFamily','fontSize','fontWeight','lineHeight','letterSpacing'].map(key=>style[key]);});
-for(const locale of ['en','fr','ht','es'])test(`${locale}: form labels, uncropped photos and saved private proof choices`,async t=>{
+for(const locale of ['en','fr','ht','es'])test(`${locale}: form labels, uncropped photos and organizer ID uploads`,async t=>{
   const page=await browser.newPage({viewport:{width:['en','ht'].includes(locale)?390:1100,height:1000}}),errors=[];
   page.on('pageerror',error=>errors.push(error.message));t.after(async()=>{await page.close();assert.deepEqual(errors,[]);});
   const boot=[];page.on('console',message=>{if(message.type()==='error')boot.push(message.text());});
@@ -110,25 +110,24 @@ for(const locale of ['en','fr','ht','es'])test(`${locale}: form labels, uncroppe
   await page.waitForFunction(()=>!document.querySelector('#gallery-picker').disabled);
   assert.equal((await page.evaluate(()=>JSON.parse(document.querySelector('input[name=payload]').value))).gallery.length,2);
   await step(page,'verification',copy);assert.equal(await page.locator('#verification-title').innerText(),copy.verification.title);
-  await page.locator('select[name=identity-document-type]').selectOption('passport');
-  assert.equal(await page.locator('input[name=proof-authorization]').count(),0);
-  await page.locator('input[name=proof-medical]').check();
-  await page.locator('.proof-option').filter({has:page.locator('input[name=proof-medical]')}).locator('input[type=file]').setInputFiles(wide);
-  await page.waitForFunction(()=>JSON.parse(document.querySelector('input[name=payload]').value).priv.documents.length===1);
+  assert.equal(await page.locator('#s-verification input[type=file]').count(),2);
+  assert.equal(await page.locator('#verify-id_back_path, .proof-options, .more-proof, select[name=identity-document-type]').count(),0);
+  await page.locator('#verify-id_front_path').setInputFiles(wide);
+  await page.waitForFunction(()=>JSON.parse(document.querySelector('input[name=payload]').value).priv.id_front_path);
+  await page.locator('#verify-selfie_path').setInputFiles(tall);
+  await page.waitForFunction(()=>JSON.parse(document.querySelector('input[name=payload]').value).priv.selfie_path);
   let payload=await page.evaluate(()=>JSON.parse(document.querySelector('input[name=payload]').value));
-  assert.equal(payload.priv.proof_choices.identity,'passport');assert.deepEqual(payload.priv.proof_choices.evidence.medical,payload.priv.documents);assert.ok(!payload.gallery.includes(payload.priv.documents[0]));
-  assert.deepEqual(await page.evaluate(()=>window.__uploaded.map(file=>file.bucket)),['media','media','media','documents']);
-  await step(page,'basics',copy);await page.locator('input[name=beneficiary-type][value=other]').check();
-  await page.getByRole('combobox',{name:copy.k.category.label,exact:true}).selectOption('education');
-  await step(page,'verification',copy);assert.ok(await page.locator('input[name=proof-authorization]').isVisible());assert.ok(await page.locator('input[name=proof-education]').isVisible());assert.ok(await page.locator('input[name=proof-medical]').isChecked());
+  assert.ok(payload.priv.id_front_path);assert.ok(payload.priv.selfie_path);
+  assert.equal(payload.priv.id_back_path,null);assert.deepEqual(payload.priv.documents,[]);
+  assert.deepEqual(await page.evaluate(()=>window.__uploaded.map(file=>file.bucket)),['media','media','media','documents','documents']);
   await page.getByRole('button',{name:copy.x.saveDraft,exact:true}).first().click();
   await page.waitForFunction(()=>window.__saved.length===1);
   await page.evaluate(locale=>window.__mount(locale,true),locale);await page.locator('#s-basics').waitFor();await step(page,'verification',copy);
-  assert.equal(await page.locator('select[name=identity-document-type]').inputValue(),'passport');assert.ok(await page.locator('input[name=proof-medical]').isChecked());
-  payload=await page.evaluate(()=>JSON.parse(document.querySelector('input[name=payload]').value));assert.equal(payload.priv.documents.length,1);
-  await page.locator('input[name=proof-medical]').click();await page.waitForFunction(()=>JSON.parse(document.querySelector('input[name=payload]').value).priv.documents.length===0);
+  assert.equal(await page.locator('#s-verification input[type=file]').count(),2);
+  const restored=await page.evaluate(()=>JSON.parse(document.querySelector('input[name=payload]').value));
+  assert.equal(restored.priv.id_front_path,payload.priv.id_front_path);assert.equal(restored.priv.selfie_path,payload.priv.selfie_path);
   await step(page,'basics',copy);await page.locator('input[name=beneficiary-type][value=org]').check();
   await page.getByRole('combobox',{name:copy.k.category.label,exact:true}).selectOption('business');
-  await step(page,'verification',copy);assert.ok(await page.locator('input[name=proof-organization_registration]').isVisible());assert.ok(await page.locator('input[name=proof-budget]').isVisible());
+  await step(page,'verification',copy);assert.equal(await page.locator('#s-verification input[type=file]').count(),2);
   await step(page,'submit',copy);assert.equal(await page.locator('#wizard-tab-submit').innerText(),`7. ${copy.steps.submit}`);
 });
