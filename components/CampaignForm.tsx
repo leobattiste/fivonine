@@ -329,7 +329,7 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
 
   const card = (
     <article className="fcard preview-card" aria-hidden="true">
-      {f.cover_path ? <div className="frame">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={src(f.cover_path)} alt="" /></div> : <div className="frame empty"><Icon name="image" size={40} /></div>}
+      {f.cover_path ? <div className="frame campaign-cover">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={src(f.cover_path)} alt="" /></div> : <div className="frame campaign-cover empty"><Icon name="image" size={40} /></div>}
       <p className="meta"><span>{catName || "—"}</span></p>
       <h3>{f.title.trim() || k.title.ph}</h3>
       <p className="foot">
@@ -536,7 +536,7 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
             <input ref={photoPicker} type="file" accept="image/*" hidden disabled={navigationLocked} onChange={(e) => { const file = e.target.files?.[0]; e.target.value = ""; void addCover(file); }} />
             {f.cover_path ? (
               <div className="cover-slot">
-                <div className="frame">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={src(f.cover_path)} alt={ui.coverTitle} /></div>
+                <div className="frame campaign-cover">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={src(f.cover_path)} alt={ui.coverTitle} /></div>
                 <button type="button" className="btn small" data-cover-replace disabled={navigationLocked} {...inv("cover_path")} onClick={() => photoPicker.current?.click()}><Icon name={busy === "cover" ? "spinner" : "image"} size={16} />{busy === "cover" ? c.uploading : ui.coverChange}</button>
               </div>
             ) : (
@@ -689,7 +689,7 @@ export default function CampaignForm({ locale, cats, initial, draftKey, live, em
       <dialog ref={previewDialog} className="modal preview-modal" aria-labelledby="preview-title" onClose={() => setPreviewOpen(false)} onClick={(e) => { if (e.target === e.currentTarget) closePreview(); }}>
         {previewOpen && <div className="stack">
           <div className="preview-head"><div><p className="eyebrow" id="preview-title">{cf.preview.title}</p><p className="small muted">{cf.preview.note}</p></div><button type="button" className="btn small quiet" aria-label={cf.preview.close} onClick={closePreview}><Icon name="close" size={20} /></button></div>
-          {f.cover_path ? <div className="frame preview-cover">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={src(f.cover_path)} alt="" /></div> : <div className="frame empty preview-cover"><Icon name="image" size={40} /></div>}
+          {f.cover_path ? <div className="frame campaign-cover preview-cover">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={src(f.cover_path)} alt="" /></div> : <div className="frame campaign-cover empty preview-cover"><Icon name="image" size={40} /></div>}
           <div className="stack tight">
             <p className="small muted">{[catName, where].filter(Boolean).join(" · ")}</p>
             <h2>{f.title.trim() || k.title.ph}</h2>

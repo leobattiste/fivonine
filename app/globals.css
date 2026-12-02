@@ -288,6 +288,7 @@ dialog::backdrop { background: rgba(17,17,17, .45); }
 .frame { position: relative; overflow: hidden; border-radius: 16px; background: var(--mint); isolation: isolate; }
 .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .frame { min-height: 0; }
+.campaign-cover { aspect-ratio: 1 / 1; }
 .frame.empty { display: grid; place-items: center; color: var(--green); }
 .frame figcaption, .credit { font-size: var(--text-tiny); color: var(--muted); }
 .frame .credit-over { position: absolute; left: 10px; bottom: 8px; z-index: 2; font-size: var(--text-tiny); color: var(--white); text-shadow: 0 1px 6px rgba(0,0,0,.55); text-decoration: none; }
@@ -432,7 +433,7 @@ dialog::backdrop { background: rgba(17,17,17, .45); }
   .f-grid > .f-a { grid-column: 1; grid-row: 1; }
   .f-grid > .f-b { grid-column: 1; grid-row: 2; }
   .f-grid > .support { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow-y: auto; scrollbar-width: thin; }
-  .f-cover { aspect-ratio: 16 / 10; max-width: none; }
+  .f-cover { max-width: none; }
 }
 .people { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
 .person { display: flex; gap: 12px; align-items: center; padding: 16px; border: 1.5px solid var(--sage); border-radius: 16px; background: transparent; text-decoration: none; }
@@ -741,7 +742,7 @@ details.disclose[open] > summary::after { transform: rotate(45deg); }
 .flyer-bar .btn { width: auto; }
 .flyer-sheet { width: 100%; max-width: 680px; margin-inline: auto; display: flex; flex-direction: column; gap: 18px; padding: 32px; border-radius: 16px; border: 1px solid var(--line-strong, #ddd); background: #fff; }
 .flyer-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.flyer-cover { aspect-ratio: 16 / 9; width: 100%; }
+.flyer-cover { aspect-ratio: 1 / 1; width: 100%; }
 .flyer-cols { display: grid; gap: 24px; grid-template-columns: 1fr; align-items: start; }
 @media (min-width: 640px) { .flyer-cols { grid-template-columns: 220px 1fr; } }
 .flyer-qr { display: flex; flex-direction: column; gap: 10px; }
@@ -758,6 +759,7 @@ details.disclose[open] > summary::after { transform: rotate(45deg); }
   body { color: #000; }
   main { padding-top: 0; }
   .flyer-sheet { border: 0; padding: 0; max-width: none; }
+  .flyer-cover { max-width: 90mm; align-self: center; flex-shrink: 0; }
   .flyer { padding: 0 !important; }
 }
 .hero > *, .explore-head > *, .f-grid > *, .manage-grid > *, .contact-layout > *, .help-layout > *, .about-hero > *, .auth-layout > *, .form-shell > *, .dash-shell > *, .admin-shell > *, .review-shell > *, .doc > *, .stories > * { min-width: 0; }
@@ -1042,7 +1044,7 @@ textarea.input { border-radius: var(--r); padding: 14px 18px; }
 .why-id dd { color: var(--ink); }
 @media (min-width: 700px) { .why-id dl { grid-template-columns: 1fr 1fr; gap: 14px 24px; } }
 .preview-modal { width: min(680px, calc(100vw - 2 * var(--gutter))); max-height: calc(100dvh - 32px); overflow: auto; }
-.preview-modal .preview-cover { aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden; }
+.preview-modal .preview-cover { aspect-ratio: 1 / 1; border-radius: 12px; overflow: hidden; }
 .preview-modal .preview-cover img { width: 100%; height: 100%; object-fit: cover; }
 .preview-goal { font-size: var(--text-heading); font-weight: 600; }
 .preview-methods { display: grid; gap: 10px; }
@@ -1099,9 +1101,9 @@ textarea.input { border-radius: var(--r); padding: 14px 18px; }
 
 /* ---------- Cover and gallery fields ---------- */
 .cover-slot { display: grid; gap: 10px; justify-items: start; }
-.cover-slot .frame { width: 100%; aspect-ratio: 4 / 3; border-radius: var(--r); overflow: hidden; }
+.cover-slot .frame { width: 100%; aspect-ratio: 1 / 1; border-radius: var(--r); overflow: hidden; }
 .cover-slot .frame img { width: 100%; height: 100%; object-fit: cover; }
-.cover-add { min-height: 160px; width: 100%; }
+.cover-add { min-height: 0; width: 100%; aspect-ratio: 1 / 1; }
 .photo-tile .frame video, .gallery .frame video { width: 100%; height: 100%; object-fit: cover; display: block; background: var(--ink); }
 .gallery .frame video { object-fit: contain; }
 
@@ -1228,7 +1230,7 @@ textarea.input { border-radius: var(--r); padding: 14px 18px; }
 .f-li .thumbnail .credit-over { display: none; }
 @media (max-width: 699px) {
   .f-li .f-row { grid-template-columns: 1fr; }
-  .f-li .f-row .thumbnail { width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; }
+  .f-li .f-row .thumbnail { width: 100%; aspect-ratio: 1 / 1; border-radius: 12px; }
   .f-li .f-row > .row { justify-content: space-between !important; }
 }
 
