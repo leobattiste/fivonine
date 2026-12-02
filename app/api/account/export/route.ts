@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/supabase/server";
+import { assuranceSatisfied } from "@/lib/assurance";
 export const dynamic = "force-dynamic";
 const COLLECTIONS = [
   "profile", "fundraisers", "bookmarks", "support_records", "vouches", "notifications",
@@ -19,7 +20,7 @@ export async function GET() {
   const { data: { user }, error: authError } = await sb.auth.getUser();
   if (authError || !user) return NextResponse.json({ error: "Sign in required" }, { status: 401, headers });
   const { data: aal, error: aalError } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (aalError || !aal || (aal.nextLevel === "aal2" && aal.currentLevel !== "aal2"))
+  if (!assuranceSatisfied(aal, aalError))
     return NextResponse.json({ error: "Two-factor verification required" }, { status: 403, headers });
   let records: Record<string, unknown>;
   try {

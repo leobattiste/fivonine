@@ -5,6 +5,8 @@ const { test } = require("node:test");
 const ts = require("typescript");
 
 const user = { id: "91000000-0000-4000-8000-000000000001", email: "export@example.test", created_at: "2026-01-01T00:00:00Z", email_confirmed_at: "2026-01-01T00:01:00Z", app_metadata: { internal: "excluded" }, identities: [{ secret: "excluded" }] };
+const assuranceModule = { exports: {} };
+new Function("module", "exports", ts.transpileModule(fs.readFileSync(path.resolve(__dirname,"../lib/assurance.ts"),"utf8"), {compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText)(assuranceModule,assuranceModule.exports);
 function snapshot() {
   const names = ["profile", "fundraisers", "bookmarks", "support_records", "vouches", "notifications", "contact_messages", "reports", "appeals", "team_memberships", "authored_updates", "proposed_changes", "deletion_requests", "follows", "profile_messages", "campaign_comments", "profile_message_blocks", "messages", "message_blocks", "owned_fundraiser_private_details", "owned_fundraiser_payment_methods", "owned_campaign_stats"];
   return { ...Object.fromEntries(names.map(name => [name, []])), profile: [{ id: user.id }] };
@@ -19,7 +21,7 @@ function harness({ configured = true, member = user, authError = null, aal = { c
   const filename = path.resolve(__dirname, "../app/api/account/export/route.ts");
   const code = ts.transpileModule(fs.readFileSync(filename, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
   const module = { exports: {} };
-  new Function("require", "module", "exports", code)(name => name === "@/lib/supabase/server" ? { db: async () => configured ? sb : null } : require(name), module, module.exports);
+  new Function("require", "module", "exports", code)(name => name === "@/lib/supabase/server" ? { db: async () => configured ? sb : null } : name === "@/lib/assurance" ? assuranceModule.exports : require(name), module, module.exports);
   return { GET: module.exports.GET, calls };
 }
 function privateHeaders(response) {

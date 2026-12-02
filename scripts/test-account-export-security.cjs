@@ -21,23 +21,22 @@ const check = (label, fn) => { fn(); checks++; console.log(`PASS ${label}`); };
 if (process.env.NODE_TEST_CONTEXT) {
   require("node:test").test("account export database security suite", { skip: "Run node scripts/test-account-export-security.cjs explicitly (requires Docker)." }, () => {});
 } else try {
-  const started = run(["run", "--rm", "-d", "--name", name, "-e", "POSTGRES_PASSWORD=local-test-only", "postgres:17"]);
+  const started = run(["run", "--rm", "-d", "--name", name, "--tmpfs", "/var/lib/postgresql/data:rw,size=256m", "-e", "POSTGRES_PASSWORD=local-test-only", "postgres:17"]);
   if (started.status) throw new Error(started.stderr);
   let ready = false;
-  for (let i=0;i<100;i++) {
+  const deadline=Date.now()+45000;
+  while(Date.now()<deadline) {
     if (run(["exec", name, "pg_isready", "-U", "postgres"]).status===0) { ready=true; break; }
     Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,100);
   }
-  assert.ok(ready, "Isolated PostgreSQL startup timed out");
+  if(!ready) { const logs=run(["logs",name]);throw new Error("Isolated PostgreSQL startup timed out: "+logs.stdout+logs.stderr); }
   sql(fs.readFileSync(path.join(__dirname,"verification-bootstrap.sql"),"utf8"));
   sql(fs.readFileSync(path.join(root,"supabase/schema.sql"),"utf8"));
   // Replay the export's actual dependencies, avoiding the unrelated historical RPC
   // return-type conflicts covered by launch task 12.
-  for (const file of ["20261125071612_account_settings_privacy_security.sql", "20261125072633_enforce_public_profile_privacy_and_deletion_alerts.sql", "20261126054128_fundraiser_country_role_and_ten_photos.sql", "20261127170000_fundraiser_budget_breakdown.sql", "20261201050730_profile_social_actions.sql", "20261201052911_campaign_comments.sql", "20261201053658_comment_permissions_and_admin_roles.sql"]) {
+  for (const file of ["20261125071612_account_settings_privacy_security.sql", "20261125072633_enforce_public_profile_privacy_and_deletion_alerts.sql", "20261126054128_fundraiser_country_role_and_ten_photos.sql", "20261127170000_fundraiser_budget_breakdown.sql", "20261201050730_profile_social_actions.sql", "20261201052911_campaign_comments.sql", "20261201053658_comment_permissions_and_admin_roles.sql", "20261202000318_enforce_session_assurance.sql"]) {
     sql(fs.readFileSync(path.join(root,"supabase/migrations",file),"utf8"));
   }
-  // Minimal protected Auth interface used by the export's MFA check, only locally.
-  sql("create table auth.mfa_factors(id uuid primary key default gen_random_uuid(),user_id uuid references auth.users(id),status text,secret text)");
   sql(fs.readFileSync(path.join(root,"supabase/migrations/20261201230910_account_data_export.sql"),"utf8"));
   sql(`insert into auth.users(id,email,raw_user_meta_data) values
     ('${U}','export-u@example.test','{"display_name":"Export U"}'),('${V}','export-v@example.test','{"display_name":"Export V"}'),
@@ -123,4 +122,4 @@ if (process.env.NODE_TEST_CONTEXT) {
     assert.equal(sql("select has_function_privilege('anon','public.export_my_account_data()','execute')").stdout.trim(),"f");
   });
   console.log(`${checks} isolated export/security checks passed.`);
-} finally { run(["rm","-f",name]); }
+} finally { run(["rm","-f","-v",name]); }

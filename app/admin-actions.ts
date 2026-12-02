@@ -8,6 +8,7 @@ import { isLocale } from "@/lib/i18n";
 import { TIERS } from "@/lib/constants";
 import { locales } from "@/lib/i18n";
 import type { ActionResult } from "@/lib/types";
+import { assuranceSatisfied } from "@/lib/assurance";
 
 const s = (f: FormData, k: string, max = 500) => String(f.get(k) ?? "").trim().slice(0, max);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -18,10 +19,12 @@ const done = (message: string): ActionResult => ({ ok: true, message });
 async function admin() {
   const sb = await db();
   if (!sb) return null;
-  const { data } = await sb.auth.getUser();
-  if (!data.user) return null;
-  const { data: p } = await sb.from("profiles").select("role,banned").eq("id", data.user.id).maybeSingle();
-  if (p?.role !== "admin" || p.banned) return null;
+  const { data, error: authError } = await sb.auth.getUser();
+  if (authError || !data.user) return null;
+  const { data: assurance, error: assuranceError } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (!assuranceSatisfied(assurance, assuranceError)) return null;
+  const { data: p, error: profileError } = await sb.from("profiles").select("role,banned").eq("id", data.user.id).maybeSingle();
+  if (profileError || p?.role !== "admin" || p.banned) return null;
   const log = async (action: string, target_type: string, target_id: string, note = "") => {
     const { error } = await sb.from("audit_log").insert({ actor_id: data.user!.id, action, target_type, target_id: target_id.slice(0, 80), note: note.slice(0, 2000) || null });
     if (error) throw new Error("The operation could not be added to the audit log.");
@@ -64,8 +67,6 @@ export async function setRole(_: ActionResult, f: FormData): Promise<ActionResul
   const id = s(f, "user_id"), role = s(f, "role");
   if (!UUID.test(id) || !["admin", "user"].includes(role)) return fail(c.invalid);
   if (id === a.uid) return fail(c.self);
-  const { data: assurance, error: assuranceError } = await a.sb.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (assuranceError || (assurance?.nextLevel === "aal2" && assurance.currentLevel !== "aal2")) return fail(c.verify);
   const { data, error } = await a.sb.rpc("set_user_role", { target: id, new_role: role });
   if (error) return fail(c.failed);
   if (data === "forbidden") return fail(c.forbidden);

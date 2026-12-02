@@ -47,7 +47,7 @@ const form = (values) => {
 };
 const writes = (h) => h.queries.filter((q) => ["insert", "upsert", "update", "delete"].includes(q.operation));
 
-function harness({ user = { id: OWNER, email: "owner@example.test" }, configured = true, auth = {}, sessionError = null, assurance = { currentLevel: "aal1", nextLevel: "aal1", currentAuthenticationMethods: [] }, resolve, uploaded = true } = {}) {
+function harness({ user = { id: OWNER, email: "owner@example.test" }, configured = true, auth = {}, sessionError = null, assurance = { currentLevel: "aal1", nextLevel: "aal1", currentAuthenticationMethods: [] }, assuranceError = null, resolve, uploaded = true } = {}) {
   const queries = [], calls = [], scheduled = [], assuranceChecks = [];
   const sb = {
     storage: { from: (bucket) => ({ list: async (folder, options) => {
@@ -59,7 +59,7 @@ function harness({ user = { id: OWNER, email: "owner@example.test" }, configured
       getUser: async () => ({ data: { user }, error: sessionError }),
       mfa: { getAuthenticatorAssuranceLevel: async () => {
         assuranceChecks.push(assurance);
-        return { data: assurance, error: null };
+        return { data: assurance, error: assuranceError };
       } },
       ...Object.fromEntries(["signInWithPassword", "signUp", "signInWithOtp", "updateUser", "signOut"].map((name) => [name, async (args) => {
         calls.push({ name, args });
@@ -213,6 +213,44 @@ test("members without an enrolled factor and verified MFA sessions can continue"
     assert.deepEqual(await h.actions.changePassword(null, form({ locale: "en", password: "new-test-password" })), { ok: true, message: t("en").dash.passwordChanged });
     assert.equal(h.calls.filter((call) => call.name === "updateUser").length, 1);
     assert.equal(h.assuranceChecks.length, 2);
+  }
+});
+
+test("member mutations and protected pages fail closed when assurance cannot be verified", async () => {
+  for (const options of [{ assurance: null }, { assurance: {} }, { assurance: { currentLevel: "aal1", nextLevel: null } }, { assuranceError: { code: "unavailable" } }]) {
+    const h = harness(options);
+    assert.equal((await h.actions.changePassword(null, form({ locale: "en", password: "new-test-password" }))).ok, false);
+    assert.equal(h.calls.length, 0); assert.equal(writes(h).length, 0);
+  }
+  for (const options of [{ assurance: null }, { assuranceError: { code: "unavailable" } }]) {
+    await assert.rejects(harness(options).guards.requireViewer("en", "/en/dashboard"), /Security verification is temporarily unavailable/);
+  }
+});
+
+test("every admin action checks assurance before privileged reads, writes or RPC calls", async () => {
+  const input = () => form({ locale: "en", id: CAMPAIGN, user_id: OTHER, decision: "approve", tier: "id_checked", role: "admin", table: "reports", status: "accepted", note: "A valid review note", rate: "131", slug: "medical" });
+  for (const options of [{ assurance: { currentLevel: "aal1", nextLevel: "aal2" } }, { assurance: null }, { assuranceError: { code: "unavailable" } }, { sessionError: { code: "invalid_token" } }]) {
+    const h = harness({ ...options, resolve: q => ({ data: q.table === "profiles" ? { role: "admin", banned: false } : null, error: null }) });
+    for (const [name, action] of Object.entries(h.admin)) {
+      if (typeof action !== "function") continue;
+      if (action.length === 2) await action(null, input()); else await action(input());
+    }
+    assert.equal(h.queries.length, 0, "unverified admin requests must stop before querying protected records");
+    assert.equal(h.calls.length, 0); assert.equal(h.scheduled.length, 0);
+  }
+});
+
+test("verified admins can change roles while failed profile reads and revoked roles cannot", async () => {
+  for (const [currentLevel,nextLevel] of [["aal1","aal1"],["aal2","aal2"]]) {
+    const h=harness({ assurance:{currentLevel,nextLevel}, resolve:q=>({data:q.table==="profiles"?{role:"admin",banned:false}:null,error:null}) });
+    assert.equal((await h.admin.setRole(null,form({locale:"en",user_id:OTHER,role:"admin"}))).ok,true);
+    assert.equal(h.calls.filter(call=>call.name==="set_user_role").length,1);
+    assert.equal(h.assuranceChecks.length,1);
+  }
+  for(const [profile,error] of [[{role:"user",banned:false},null],[{role:"admin",banned:true},null],[{role:"admin",banned:false},{code:"unavailable"}]]) {
+    const h=harness({assurance:{currentLevel:"aal2",nextLevel:"aal2"},resolve:q=>({data:q.table==="profiles"?profile:null,error})});
+    assert.equal((await h.admin.setRole(null,form({locale:"en",user_id:OTHER,role:"admin"}))).ok,false);
+    assert.equal(h.calls.length,0);assert.equal(writes(h).length,0);
   }
 });
 

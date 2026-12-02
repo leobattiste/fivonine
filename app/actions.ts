@@ -1,5 +1,6 @@
 "use server";
 import { isCountry } from "@/lib/countries";
+import { assuranceSatisfied } from "@/lib/assurance";
 import { paymentValid, splitContact } from "@/lib/payment-fields";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -38,8 +39,8 @@ async function ctx(f: FormData) {
   if (auth?.error && !isMissingSession(auth.error)) throw new Error("Authentication is temporarily unavailable. Please try again.");
   let user = auth?.data.user ?? null;
   if (sb && user) {
-    const { data: assurance } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-    if (assurance?.nextLevel === "aal2" && assurance.currentLevel !== "aal2") user = null;
+    const { data: assurance, error: assuranceError } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (!assuranceSatisfied(assurance, assuranceError)) user = null;
   }
   return { locale, d, sb, user };
 }
