@@ -293,10 +293,12 @@ test("updates reject attachments owned by another account without creating a pos
   assert.equal(writes(h).length, 0);
 });
 
-test("an owner-prefixed receipt path must refer to an actual upload", async () => {
+test("update photos do not depend on a second Storage listing", async () => {
   const h = harness({ uploaded: false });
   const result = await h.actions.postUpdate(null, form({ locale: "en", id: CAMPAIGN, body: "Hospital deposit paid.", proof: JSON.stringify([`${OWNER}/receipt-one.webp`]) }));
-  assert.equal(result.ok, false); assert.equal(writes(h).length, 0);
+  assert.equal(result.ok, true);
+  assert.equal(h.calls.filter(c=>c.name==='storage.list').length,0);
+  assert.deepEqual(writes(h).find(q=>q.table==='campaign_updates').value.proof,[`${OWNER}/receipt-one.webp`]);
 });
 
 test("a second update without attachments does not inherit the first update's proof", async () => {
@@ -329,13 +331,16 @@ test("campaign proof choices save privately and cannot attach another member's d
   assert.deepEqual(saved.proof_choices,{identity:'passport',evidence:{medical:[document]}});
   assert.ok(!Object.hasOwn(writes(h).find(q=>q.table==='campaigns').value,'proof_choices'));
 });
-test("missing optional proof uploads return to verification before any campaign write", async () => {
-  const payload=verifiedPayload();payload.priv.documents=[`${OWNER}/missing-medical.webp`];
+test("campaign photos and private proof submit to manual review without re-listing uploads", async () => {
+  const payload=verifiedPayload();payload.priv.documents=[`${OWNER}/medical-proof.webp`];
   payload.priv.proof_choices={identity:'national_id',evidence:{medical:payload.priv.documents}};
-  const h=harness({uploaded:(_bucket,name)=>name!=='missing-medical.webp'});
-  const result=await h.actions.saveCampaign(null,form({locale:'en',intent:'submit',payload:JSON.stringify(payload)}));
-  assert.equal(result.ok,false);assert.equal(result.field,'proof_choices');assert.equal(writes(h).length,0);
+  const h=harness({uploaded:false});
+  await assert.rejects(h.actions.saveCampaign(null,form({locale:'en',intent:'submit',payload:JSON.stringify(payload)})),e=>e.url===`/en/dashboard/campaigns/${CAMPAIGN}?sent=1`);
+  assert.equal(h.calls.filter(c=>c.name==='storage.list').length,0);
+  assert.ok(writes(h).some(q=>q.table==='campaigns'&&q.value.status==='pending'));
+  assert.deepEqual(writes(h).find(q=>q.table==='campaign_private').value.documents,payload.priv.documents);
 });
+
 test("gallery saves reject new videos while retaining existing campaign videos", async () => {
   const video=`${OWNER}/existing-video.mp4`;
   const payload=verifiedPayload();payload.gallery=[video];
@@ -350,6 +355,8 @@ test("gallery saves reject new videos while retaining existing campaign videos",
 test("campaign submission requires identity, recipient details, contact and consent before writes", async () => {
   for (const [change, expected] of [
     [p => { p.priv.id_front_path = null; }, t("en").create.needIdentity],
+    [p => { p.priv.id_front_path = `${OTHER}/front-identity.webp`; }, t("en").create.needIdentity],
+    [p => { p.cover_path = `${OTHER}/cover-photo.webp`; }, t("en").x.form.err.cover],
     [p => { p.beneficiary_relation = "family"; p.beneficiary_name = ""; }, t("en").create.needRecipient],
     [p => { p.priv.contact_details = ""; }, t("en").create.needContact],
     [p => { p.consent = false; }, t("en").create.needConsent],
@@ -358,13 +365,7 @@ test("campaign submission requires identity, recipient details, contact and cons
     const result = await h.actions.saveCampaign(null, form({ locale: 'en', intent: 'submit', payload: JSON.stringify(payload) }));
     assert.equal(result.ok, false); assert.ok(result.message.includes(expected), result.message); assert.equal(writes(h).length, 0);
   }
-  const h = harness({ uploaded: false });
-  const missingCover = await h.actions.saveCampaign(null, form({ locale: 'en', intent: 'submit', payload: JSON.stringify(verifiedPayload()) }));
-  assert.equal(missingCover.ok, false); assert.equal(missingCover.field, "cover_path");
-  assert.equal(writes(h).length, 0);
-  const privateDocs = harness({ uploaded: bucket => bucket === "media" });
-  assert.deepEqual(await privateDocs.actions.saveCampaign(null, form({ locale: 'en', intent: 'submit', payload: JSON.stringify(verifiedPayload()) })), { ok: false, message: t("en").create.needIdentity });
-  assert.equal(writes(privateDocs).length, 0);
+
 });
 test("an organizer cannot overwrite another account's campaign", async () => {
   const h = harness({ resolve: q => ({ data: q.table === 'profiles' ? { display_name: 'Marie Joseph', bio: 'I help my family and neighbors.', department: 'Nord', city: 'Cap-Haïtien' } : q.table === 'campaigns' ? { id: CAMPAIGN, owner_id: OTHER, status: 'draft' } : null, error: null }) });

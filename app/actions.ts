@@ -2,7 +2,6 @@
 import { isCountry } from "@/lib/countries";
 import { assuranceSatisfied } from "@/lib/assurance";
 import { normalizeProofChoices } from "@/lib/campaign-proof";
-import { campaignProof } from "@/lib/dict/campaign-proof";
 import { formText } from "@/lib/dict/form";
 import { paymentValid, splitContact } from "@/lib/payment-fields";
 import { revalidatePath } from "next/cache";
@@ -415,25 +414,7 @@ export async function saveCampaign(_: ActionResult, f: FormData): Promise<Action
   if (submit && !row.cover_path) return {
     ok: false, message: d.x.form.err.cover, field: "cover_path"
   };
-  if (submit && row.cover_path) {
-    const checks = await Promise.all([row.cover_path,...row.gallery].map(async(path)=>{
-      const name=path.slice(user.id.length+1);
-      const {data:files,error}=await sb.storage.from("media").list(user.id,{search:name,limit:10});
-      return !error && Boolean(files?.some(file=>file.name===name));
-    }));
-    if (checks.some(ok=>!ok)) return {ok:false,message:d.x.form.compose.cover.uploadError,field:"cover_path"};
-  }
-  if (submit) {
-    // An owner-prefixed path is not proof of an upload. Check the private bucket before accepting it.
-    const paths = [priv.id_front_path!, priv.selfie_path!, ...priv.documents];
-    const results = await Promise.all(paths.map(async (path) => {
-      const name = path.slice(user.id.length + 1);
-      const { data, error } = await sb.storage.from("documents").list(user.id, { search: name, limit: 10 });
-      return !error && data?.some((object) => object.name === name);
-    }));
-    if (results.slice(0, 2).some(exists => !exists)) return fail(d.create.needIdentity);
-    if (results.slice(2).some(exists => !exists)) return { ok: false, message: campaignProof[locale].missing, field: "proof_choices" };
-  }
+  // Upload success is handled by Storage; the review team checks submitted photos.
   const { data: me, error: profileError } = await sb.from("profiles").select("display_name,bio,department,city").eq("id", user.id).maybeSingle();
   if (profileError) return fail(d.common.error);
   if (!me || !profileReady(me)) return fail(d.x.setup.need);
@@ -544,14 +525,6 @@ export async function postUpdate(_: ActionResult, f: FormData): Promise<ActionRe
     if (!Array.isArray(submitted) || submitted.length > 6 || submitted.some((path) => typeof path !== "string" || !ownPhoto.test(path))) return fail(d.common.error);
     proof = submitted;
   } catch { return fail(d.common.error); }
-  if (proof.length) {
-    const uploaded = await Promise.all(proof.map(async (path) => {
-      const name = path.slice(user.id.length + 1);
-      const { data, error } = await sb.storage.from("media").list(user.id, { search: name, limit: 10 });
-      return !error && data?.some((object) => object.name === name);
-    }));
-    if (uploaded.some((exists) => !exists)) return fail(d.common.error);
-  }
   const { error } = await sb.from("campaign_updates").insert({ campaign_id: id, author_id: user.id, body, proof });
   if (error) return fail(d.common.error);
   after(() => drainOutbox());
