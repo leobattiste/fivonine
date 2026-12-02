@@ -1,4 +1,5 @@
 "use server";
+import { GALLERY_LIMIT } from "@/lib/media-limits";
 import { isCountry } from "@/lib/countries";
 import { assuranceSatisfied } from "@/lib/assurance";
 import { normalizeProofChoices } from "@/lib/campaign-proof";
@@ -366,7 +367,7 @@ export async function saveCampaign(_: ActionResult, f: FormData): Promise<Action
     deadline: /^\d{4}-\d{2}-\d{2}$/.test(str(p.deadline, 10)) ? str(p.deadline, 10) : null,
     urgent: p.urgent === true,
     cover_path: uploadedCoverPath ?? previewCover,
-    gallery: Array.from(new Set((Array.isArray(p.gallery) ? p.gallery : []).map(own).filter((x): x is string => Boolean(x && /\.(webp|jpg|jpeg|png|mp4|webm|mov)$/.test(x) && x !== uploadedCoverPath)))).slice(0, 9),
+    gallery: Array.from(new Set((Array.isArray(p.gallery) ? p.gallery : []).map(own).filter((x): x is string => Boolean(x && /\.(webp|jpg|jpeg|png|mp4|webm|mov)$/.test(x) && x !== uploadedCoverPath)))).slice(0, GALLERY_LIMIT),
     video_url: /^https:\/\/[^\s]+$/.test(video) ? video : null,
     voice_path: own(p.voice_path),
     language: isLocale(str(p.language, 2)) ? str(p.language, 2) : locale,

@@ -96,6 +96,9 @@ async function expectVisible(locator) {
 }
 
 async function checkLayout(page, name) {
+  const mosaic=page.locator('.photo-mosaic > .frame');
+  if(await mosaic.count()>1){const positions=await mosaic.evaluateAll(items=>items.map(item=>Math.round(item.getBoundingClientRect().x)));assert.ok(new Set(positions).size>1,`${name}: gallery should use multiple columns`);}
+
   const overflow = await page.evaluate(() => ({ width: innerWidth, content: document.documentElement.scrollWidth }));
   assert.ok(overflow.content <= overflow.width + 1, `${name}: horizontal page overflow (${overflow.content}/${overflow.width})`);
   await page.screenshot({ path: path.join(output, `${name}.png`), fullPage: true });
