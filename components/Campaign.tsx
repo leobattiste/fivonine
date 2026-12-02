@@ -44,14 +44,14 @@ export function Cover({ c, className = "", sizes = "(min-width: 900px) 33vw, 100
   const url = mediaUrl(c.cover_path);
   const pexelsId = /^pexels:([0-9]{4,10})$/.exec(c.cover_path ?? "")?.[1];
   return url ? (
-    <div className={`frame ${className}`}>
+    <div className={`frame campaign-cover ${className}`}>
       <SafeImg icon={causeIcon[c.cause ?? "other"] ?? "image"} src={url} alt={pexelsId ? "Illustrative stock photo, not a real campaign beneficiary" : ""} sizes={sizes} loading={priority ? "eager" : "lazy"} decoding="async" />
       {pexelsId && <a className="credit-over" href={`https://www.pexels.com/photo/${pexelsId}/`} target="_blank" rel="noopener noreferrer">
         {pexelsDemoCredits[pexelsId] ?? "Photographer"} / Pexels
       </a>}
     </div>
   ) : (
-    <div className={`frame empty ${className}`} aria-hidden="true">{!noIconFallback && <Icon name={causeIcon[c.cause ?? "other"] ?? "hand"} size={44} />}</div>
+    <div className={`frame campaign-cover empty ${className}`} aria-hidden="true">{!noIconFallback && <Icon name={causeIcon[c.cause ?? "other"] ?? "hand"} size={44} />}</div>
   );
 }
 export function FundraiserCard({ c, locale, cats, priority, simplified = false }: { c: Campaign; locale: Locale; cats: Category[]; priority?: boolean; simplified?: boolean }) {
@@ -89,7 +89,7 @@ export function StatusPill({ status, locale }: { status: Campaign["status"]; loc
 export function CardSkeleton() {
   return (
     <div className="fcard" aria-hidden="true">
-      <div className="sk frame" style={{ aspectRatio: "1 / 1" }} />
+      <div className="sk frame campaign-cover" style={{ aspectRatio: "1 / 1" }} />
       <div className="sk sk-line" style={{ width: "40%" }} />
       <div className="sk sk-line" style={{ height: 22, width: "85%" }} />
       <div className="sk sk-line" style={{ width: "95%" }} />

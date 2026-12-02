@@ -32,8 +32,10 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
           </div>
         </div>
         {cover ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={cover} alt="" width={540} height={630} style={{ objectFit: "cover" }} />
+          <div style={{ display: "flex", width: 540, height: 630, alignItems: "center" }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={cover} alt="" width={540} height={540} style={{ objectFit: "cover" }} />
+          </div>
         ) : null}
       </div>
     ),
