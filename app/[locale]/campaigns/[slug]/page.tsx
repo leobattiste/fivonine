@@ -1,3 +1,6 @@
+import { getExternalCampaign, getCurator } from '@/lib/external-data';
+import { localized } from '@/lib/external-campaigns';
+import { ExternalCampaignPage } from '@/components/ExternalCampaign';
 import { formText } from "@/lib/dict/form";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -27,7 +30,7 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!isLocale(locale)) return {};
   const data = await getCampaign(slug);
-  if (!data) return {};
+  if (!data) { const external=await getExternalCampaign(slug); return external ? {title:localized(external.title,locale),description:localized(external.summary,locale),alternates:{canonical:`/${locale}/campaigns/${slug}`}} : {}; }
   const c = data.campaign;
   return { title: c.title, description: storyText(c.story).slice(0, 160), alternates: { canonical: `/${locale}/campaigns/${c.slug}` }, robots: c.status === "live" || c.status === "completed" ? undefined : { index: false } };
 }
@@ -35,7 +38,7 @@ export default async function FundraiserPage({ params, searchParams }: P & { sea
   const { locale, slug } = await params;
   if (!isLocale(locale)) notFound();
   const data = await getCampaign(slug);
-  if (!data) notFound();
+  if (!data) { const external=await getExternalCampaign(slug); if (!external) notFound(); const curator=await getCurator(external.curator_slug); if(!curator)notFound(); return <ExternalCampaignPage campaign={external} curator={curator} locale={locale}/>; }
   const { campaign: c, methods, updates, contributions, vouches, team } = data;
   const d = t(locale), x = d.x.detail;
   const isPublic = c.status === "live" || c.status === "completed";

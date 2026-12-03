@@ -136,6 +136,27 @@ async function anonymousChecks(browser, locales, translate) {
       await checkLayout(page, `${locale}-home-mobile`);
       await page.setViewportSize({ width: 1440, height: 1000 });
     });
+    await check(`${locale}: external campaign source links and curator profile`, async () => {
+      await page.setViewportSize({width:390,height:844});
+      await goto(page, `/${locale}/organizations/yonkoutmen`);
+      assert.equal(await page.locator('.external-card').count(),4);
+      await page.locator('.external-card h3 a').first().click();
+      await page.waitForURL(`**/${locale}/campaigns/external-haiti-family-support`);
+      const donate=page.locator('.external-donate a.btn');
+      assert.equal(await donate.getAttribute('href'),'https://gofundme.com/f/support-for-families-affected-by-haiti-and-crisis');
+      assert.match(await donate.getAttribute('rel'),/noopener/);
+      assert.equal(await page.locator('form').count(),0);
+      await checkLayout(page,`${locale}-external-mobile`);
+      await page.setViewportSize({width:1440,height:1000});
+      await checkLayout(page,`${locale}-external-desktop`);
+      await goto(page,`/${locale}/explore?country=DO`);
+      assert.equal(await page.locator('.external-card').count(),1);
+      assert.match(await page.locator('.external-card').innerText(),/Edlin Veras/);
+      await goto(page,`/${locale}/explore?period=24h`);
+      assert.equal(await page.locator('.external-card').count(),0);
+      await goto(page,`/${locale}/admin/external`);
+      assert.ok(page.url().includes('/login'));
+    });
     await check(`${locale}: category, country and publication filters`, async () => {
       const x = d.x.explore;
       await goto(page, `/${locale}/explore?country=CA&status=completed&place=Nord&page=3`);
@@ -165,7 +186,8 @@ async function anonymousChecks(browser, locales, translate) {
       await page.getByRole("button", { name: x.clearAll, exact: true }).click();
       await page.waitForURL((url) => !url.search);
       await page.getByRole("link", { name: /Yon ane lekòl pou twa timoun/ }).waitFor();
-      assert.equal(await page.locator(".grid-cards > *").count(), 6);
+      assert.equal(await page.locator(".fcard:not(.external-card)").count(), 6);
+      assert.equal(await page.locator(".external-card").count(),4);
       await page.setViewportSize({ width: 1440, height: 1000 });
     });
     await check(`${locale}: search empty state and safety guidance`, async () => {
