@@ -31,7 +31,7 @@ export default async function Admin({ params, searchParams }: { params: Promise<
     <div className="wrap page" style={{ paddingTop: 8 }}>
       {siteSettings.testMode && <div className="notice" role="status"><Icon name="alert" size={18} /><span><strong>Pre-launch test mode is on.</strong> Campaigns from administrators and the listed test account skip ID and recipient checks. <Link href={`${base}?tab=settings`}>Turn it off before launch</Link>.</span></div>}
       <div className="admin-shell">
-        <nav className="side-nav" aria-label="Admin sections">
+        <nav className="side-nav" aria-label="Admin sections"><Link href={`/${locale}/admin/external`}><Icon name="external" size={18}/>External campaigns</Link>
           {TABS.map(([k, label, icon]) => <Link key={k} href={`${base}?tab=${k}`} aria-current={tab === k ? "page" : undefined}><Icon name={icon} size={18} />{label}{badge[k] > 0 && <span className="count">{badge[k]}</span>}</Link>)}
         </nav>
         <div className="stack" style={{ gap: 20, minWidth: 0 }}>
