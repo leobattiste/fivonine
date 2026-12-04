@@ -121,7 +121,6 @@ test("database query combines country fallback, text search, public statuses and
 test("the public page paginates with the new filters and cannot request draft or retired status filters", async () => {
   let requested;
   const { default: Explore } = load("app/[locale]/explore/page.tsx", {
-    "@/lib/external-data": { listExternalCampaigns: async () => [] },
     "next/link": { default: "a" },
     "next/navigation": { notFound: () => { throw new Error("Not found"); } },
     "@/components/Icon": { default: "span" },
@@ -189,7 +188,6 @@ test("an expired database result page retries once at page one while other error
 
 test("an expired page redirects to the first page with its current filters", async () => {
   const { default: Explore } = load("app/[locale]/explore/page.tsx", {
-    "@/lib/external-data": { listExternalCampaigns: async () => [] },
     "next/link": { default: "a" },
     "next/navigation": { redirect: (href) => { throw Object.assign(new Error("Redirect"), { href }); } },
     "@/components/Icon": { default: "span" },
