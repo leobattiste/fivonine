@@ -1,7 +1,3 @@
-import { listExternalCampaigns } from '@/lib/external-data';
-import { matchesExternal } from '@/lib/external-campaigns';
-import { externalCopy } from '@/lib/dict/external-campaigns';
-import { ExternalCampaignCard } from '@/components/ExternalCampaign';
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -25,13 +21,12 @@ export default async function Explore({ params, searchParams }: { params: Promis
   const sp = await searchParams, d = t(locale), x = d.x.explore;
   const requestedPage = Number(sp.page);
   const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
-  const [cats, externalCampaigns] = await Promise.all([getCategories(), listExternalCampaigns()]);
+  const [cats] = await Promise.all([getCategories()]);
   const requestedCategory = sp.category ?? sp.cause;
   const cause = cats.some((c) => c.slug === requestedCategory) ? requestedCategory : undefined;
   const country = isCountry(sp.country) ? sp.country : undefined;
   const publishedSince = periodCutoff(sp.period);
   const { items, total, page: actualPage } = await listCampaigns({ q: sp.q, cause, country, publishedSince, status: "all", emergency: sp.emergency === "1", sort: sp.sort, page });
-  const external=externalCampaigns.filter(c=>matchesExternal(c,{q:sp.q,category:cause,country,since:publishedSince??undefined,emergency:sp.emergency==='1'}));
   const filtered = Boolean(sp.q || cause || country || publishedSince || sp.emergency);
   const pages = Math.ceil(total / PER_PAGE);
   const href = (p: number) => {
@@ -46,7 +41,7 @@ export default async function Explore({ params, searchParams }: { params: Promis
       <ExploreShell locale={locale} options={options}>
         {items.length ? (
           <div className="grid-cards">{items.map((c, i) => <FundraiserCard key={c.id} c={c} locale={locale} cats={cats} priority={i < 3} simplified />)}</div>
-        ) : external.length&&page===1 ? null : (
+        ) : (
           <div className="empty">
             <span className="icon-box"><Icon name="empty" size={26} /></span>
             <h2>{filtered ? x.emptyTitle : x.emptyAllTitle}</h2>
@@ -64,7 +59,6 @@ export default async function Explore({ params, searchParams }: { params: Promis
             {page < pages ? <Link className="btn" href={href(page + 1)}>{x.next}<Icon name="right" size={18} /></Link> : <span />}
           </nav>
         )}
-        {page===1&&external.length>0&&<section className="stack external-discovery"><header className="row spread"><h2>{externalCopy[locale].heading}</h2><Link className="text-link" href={`/${locale}/organizations/yonkoutmen`}>Yonkoutmen</Link></header><div className="grid-cards">{external.map(c=><ExternalCampaignCard key={c.id} campaign={c} locale={locale}/>)}</div></section>}
       </ExploreShell>
     </div>
   );

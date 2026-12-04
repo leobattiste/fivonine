@@ -1404,13 +1404,3 @@ textarea.input { border-radius: var(--r); padding: 14px 18px; }
 .wizard-form .method-groups + .field { margin-top:16px; }
 .wizard-form #s-receive > header { margin-bottom:-16px; }
 .wizard-form .method-pick > legend { margin-bottom:12px; }
-
-.external-card { display:flex; flex-direction:column; gap:16px; }
-.external-cover { width:100%; aspect-ratio:1; display:grid; place-items:center; background:var(--sage); color:var(--muted); border-radius:var(--r); }
-.external-discovery { margin-top:40px; padding-top:32px; border-top:1px solid var(--line); }
-.external-detail-grid { display:grid; gap:40px; align-items:start; min-width:0; }
-.external-detail-grid .external-cover { max-width:480px; }
-.external-donate { padding:24px; border:1px solid var(--line); border-radius:var(--r); }
-.external-admin-form { max-width:900px; display:flex; flex-direction:column; gap:24px; }
-.external-admin-form details > .stack { margin-top:16px; }
-@media(min-width:1000px){.external-detail-grid { grid-template-columns:minmax(0,1fr) 380px; }.external-donate { position:sticky; top:24px; }}
